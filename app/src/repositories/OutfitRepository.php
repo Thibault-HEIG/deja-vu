@@ -12,28 +12,36 @@ class OutfitRepository extends Repository {
     }
 
     public function insert(Outfit $outfit): int {
-        $stmt = $this->pdo->prepare(
-            'INSERT INTO results (id_top, id_bottom, id_shoes, id_jacket, id_accessory, season_harmony, seed_item_id, season_wish_id) ' .
-            'VALUES (:id_top, :id_bottom, :id_shoes, :id_jacket, :id_accessory, :season_harmony, :seed_item_id, :season_wish_id)'
-        );
-        $stmt->execute([
-            ':id_top'         => $outfit->getTop()->getId(),
-            ':id_bottom'      => $outfit->getBottom()->getId(),
-            ':id_shoes'       => $outfit->getShoes()->getId(),
-            ':id_jacket'      => $outfit->getJacket()?->getId(),
-            ':id_accessory'   => $outfit->getAccessory()?->getId(),
-            ':season_harmony' => $outfit->getSeasonHarmony(),
-            ':seed_item_id'   => $outfit->getSeedItemId(),
-            ':season_wish_id' => $outfit->getSeasonWishId(),
-        ]);
-        return (int) $this->pdo->lastInsertId();
+        try {
+            $stmt = $this->pdo->prepare(
+                'INSERT INTO results (id_top, id_bottom, id_shoes, id_jacket, id_accessory, season_harmony, seed_item_id, season_wish_id) ' .
+                'VALUES (:id_top, :id_bottom, :id_shoes, :id_jacket, :id_accessory, :season_harmony, :seed_item_id, :season_wish_id)'
+            );
+            $stmt->execute([
+                ':id_top'         => $outfit->getTop()->getId(),
+                ':id_bottom'      => $outfit->getBottom()->getId(),
+                ':id_shoes'       => $outfit->getShoes()->getId(),
+                ':id_jacket'      => $outfit->getJacket()?->getId(),
+                ':id_accessory'   => $outfit->getAccessory()?->getId(),
+                ':season_harmony' => $outfit->getSeasonHarmony(),
+                ':seed_item_id'   => $outfit->getSeedItemId(),
+                ':season_wish_id' => $outfit->getSeasonWishId(),
+            ]);
+            return (int) $this->pdo->lastInsertId();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
     }
 
     #[Override]
     public function getById(int $id): ?Outfit {
-        $stmt = $this->pdo->prepare('SELECT * FROM results WHERE id = :id');
-        $stmt->execute([':id' => $id]);
-        $row = $stmt->fetch();
+        try {
+            $stmt = $this->pdo->prepare('SELECT * FROM results WHERE id = :id');
+            $stmt->execute([':id' => $id]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
 
         if (!$row) {
             return null;
@@ -43,16 +51,20 @@ class OutfitRepository extends Repository {
     }
 
     public function getLatestOutfitByUserId(int $userId): ?Outfit {
-        $stmt = $this->pdo->prepare('
-            SELECT results.*
-            FROM results
-            JOIN clothes ON results.id_top = clothes.id
-            WHERE clothes.user_id = :user_id
-            ORDER BY results.timestamp DESC, results.id DESC
-            LIMIT 1
-        ');
-        $stmt->execute([':user_id' => $userId]);
-        $row = $stmt->fetch();
+        try {
+            $stmt = $this->pdo->prepare('
+                SELECT results.*
+                FROM results
+                JOIN clothes ON results.id_top = clothes.id
+                WHERE clothes.user_id = :user_id
+                ORDER BY results.timestamp DESC, results.id DESC
+                LIMIT 1
+            ');
+            $stmt->execute([':user_id' => $userId]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
 
         if (!$row) {
             return null;

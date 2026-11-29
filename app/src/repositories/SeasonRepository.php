@@ -5,8 +5,12 @@ require_once __DIR__ . '/../models/Season.php';
 class SeasonRepository extends Repository {
 
     public function getAll(): array {
-        $stmt = $this->pdo->query("SELECT * FROM seasons ORDER BY id;");
-        $rows = $stmt->fetchAll();
+        try {
+            $stmt = $this->pdo->query("SELECT * FROM seasons ORDER BY id;");
+            $rows = $stmt->fetchAll();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
 
         $seasons = [];
         foreach ($rows as $row) {
@@ -22,9 +26,13 @@ class SeasonRepository extends Repository {
 
     #[Override]
     public function getById(int $seasonId): ?Season {
-        $stmt = $this->pdo->prepare("SELECT * FROM seasons WHERE id = :id");
-        $stmt->execute(['id' => $seasonId]);
-        $row = $stmt->fetch();
+        try {
+            $stmt = $this->pdo->prepare("SELECT * FROM seasons WHERE id = :id");
+            $stmt->execute(['id' => $seasonId]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
         if (!$row) {
             return null;
         }
@@ -32,8 +40,12 @@ class SeasonRepository extends Repository {
     }
 
     public function getMaxTemperatureDifference(): int {
-        $stmt = $this->pdo->query("SELECT MAX(avg_temperature) AS max, MIN(avg_temperature) AS min FROM seasons;");
-        $results = $stmt->fetch();
+        try {
+            $stmt = $this->pdo->query("SELECT MAX(avg_temperature) AS max, MIN(avg_temperature) AS min FROM seasons;");
+            $results = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
         return (int) $results['max'] - (int) $results['min'];
     }
 }
