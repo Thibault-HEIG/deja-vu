@@ -16,7 +16,7 @@ $userRepo = new UserRepository();
 
 $seasons = $seasonRepo->getAll();
 
-$currentUserId = 4; // ID de l'utilisateur actuel
+$currentUserId = 1; // ID de l'utilisateur actuel
 $user = $userRepo->getById($currentUserId);
 
 $latestOutfit = $outfitRepo->getLatestOutfitByUserId($user->getId());

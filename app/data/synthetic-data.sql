@@ -20,7 +20,7 @@
     (2, 'Bob',   'bob.dupont@example.com',   '$2y$12$e8Yk1m4gA27YnIuN2xZ/g.wZkQ52kC76F8M.                 
   G/Jk2X7x9wL40mYqK', 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p5'),                                                                               
     (3, 'Chloé',  'chloe.viret@example.com',  '$2y$12$e8Yk1m4gA27YnIuN2xZ/g.wZkQ52kC76F8M.
-  G/Jk2X7x9wL40mYqK', 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6');
+  G/Jk2X7x9wL40mYqK', 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6'),
     (4, 'Loana',  'loana.babey@heig-vd.ch',  '$2y$12$e8Yk1m4gA27YnIuN2xZ/g.wZkQ52kC76F8M.
   G/Jk2X7x9wL40mYqK', 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p7');
   

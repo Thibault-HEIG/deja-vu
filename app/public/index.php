@@ -8,9 +8,11 @@ require_once __DIR__ . '/../src/constants.php';
 $userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
 
-$currentUserId = 4; // ID de l'utilisateur actuel
+$currentUserId = 1; // ID de l'utilisateur actuel
 $user = $userRepo->getById($currentUserId);
 $name = $user->getName();
+
+$errors = [];
 
 $latestOutfit = $outfitRepo->getLatestOutfitByUserId($user->getId());
 
@@ -19,6 +21,38 @@ $bottom = $latestOutfit?->getBottom();
 $shoes = $latestOutfit?->getShoes();
 $jacket = $latestOutfit?->getJacket();
 $accessory = $latestOutfit?->getAccessory();
+
+// Reroll
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    if (!isset($latestOutfit)) {
+        $errors[] = "Aucun paramètre défini.";
+    }
+
+    $seedItemId = $latestOutfit->getSeedItemId();
+    $seedItem = $itemRepo->getById($seedItemId);
+    $seasonId = $latestOutfit->getSeasonWishId();
+    $seasonHarmony = $latestOutfit->getSeasonHarmony();
+    $colorHarmony = $latestOutfit->getColorHarmony();
+
+    $errors = getErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
+
+    if (empty($errors)) {
+        $outfitGenerator = new OutfitGenerator(
+            $user->getId(),
+            $colorHarmony,
+            $seasonHarmony,
+            $seedItem,
+            $seasonId
+        );
+        try {
+            $outfit = $outfitGenerator->generateOutfit();
+            $outfitRepo->insert($outfit);
+        } catch (RuntimeException $e) {
+            $errors[] = $e->getMessage();
+        }
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -61,8 +95,10 @@ $accessory = $latestOutfit?->getAccessory();
                     </div>
                 </div>
                 <div class="buttons">
-                    <a href="index.php"><button id="reroll">Créer une tenue</button></a>
-                    <a href="generateOutfit.php"><button id="change-param">Changer les paramètres</button></a>
+                    <form action="generateOutfit.php" method="POST" class="reroll-form">
+                        <button type="submit" id="reroll">Nouvelle Tenue</button>
+                    </form>
+                    <a href="generateOutfit.php" id="change-param" class="action-button">Changer les paramètres</a>
                 </div>
             <?php } else { ?>
                 <p>Ajoute des vêtement à ta garde-robe pour créer des outfits !</p>
