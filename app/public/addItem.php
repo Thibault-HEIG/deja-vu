@@ -6,6 +6,7 @@ require_once __DIR__ . '/../src/repositories/UserRepository.php';
 require_once __DIR__ . '/../src/constants.php';
 require_once __DIR__ . '/../src/databaseSecurity.php';
 require_once __DIR__ . '/../src/ErrorHandler.php';
+require_once __DIR__ . '/../src/lang.php';
 
 $currentUserId = 4; // ID de l'utilisateur actuel (à remplacer par la session plus tard)
 
@@ -46,26 +47,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: wardrobe.php');
             exit;
         }
-        $errors[] = "Erreur lors du déplacement de l'image vers le dossier final.";
+        $errors[] = $translations[$language]['error_image_move'];
     }
 }
 
 ?>
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= $language ?>">
 
-<?php render('head', ['title' => 'Ajouter un vêtement', 'description' => 'Deja-Vu - Ajouter un vêtement']); ?>
+<?php render('head', ['title' => $translations[$language]['add_item'], 'description' => $translations[$language]['add_item_description']]); ?>
 
 <body>
     <link rel="stylesheet" href="css/colorPicker.css">
     <header id="addItem-header">
         <a href="wardrobe.php">
-            <span>← Annuler</span>
+            <span><?= $translations[$language]['cancel'] ?></span>
         </a>
+        <div style="display: flex; flex-direction: row; gap: 0.5rem; align-items: center;"> <!-- Provisoire pour tester-->
+            <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
+        </div>
     </header>
     <section id="hero">
-        <h1>Ajouter un vêtement</h1>
+        <h1><?= $translations[$language]['add_item'] ?></h1>
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
@@ -76,38 +80,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <form method="post" enctype="multipart/form-data">
 
         <div class="photo-upload">
-            <label for="photo">Photo</label>
+            <label for="photo"><?= $translations[$language]['photo'] ?></label>
             <input type="file" id="photo" name="photo" accept="image/*" <?= !empty($tmpFile) ? '' : 'required' ?>>
             <!-- Filled by addItem.js once the API returns the processed PNG path -->
             <input type="hidden" id="tmp_file" name="tmp_file" value="<?= htmlspecialchars($tmpFile) ?>">
 
             <!-- Preview + status shown after file selection -->
-            <p id="photo-status" data-state="<?= !empty($tmpFile) ? 'done' : 'idle' ?>"><?= !empty($tmpFile) ? 'Fond supprimé ✓' : '' ?></p>
-            <img id="photo-preview" src="<?= htmlspecialchars($tmpFile) ?>" alt="Aperçu" <?= !empty($tmpFile) ? '' : 'hidden' ?>>
+            <p id="photo-status" data-state="<?= !empty($tmpFile) ? 'done' : 'idle' ?>"><?= !empty($tmpFile) ? $translations[$language]['bg_removed'] : '' ?></p>
+            <img id="photo-preview" src="<?= htmlspecialchars($tmpFile) ?>" alt="<?= $translations[$language]['preview'] ?>" <?= !empty($tmpFile) ? '' : 'hidden' ?>>
         </div>
 
         <div class="category-select">
-            <label for="category">Type</label>
+            <label for="category"><?= $translations[$language]['type'] ?></label>
             <select id="category" name="category" required>
-                <option value="">-- Choisir --</option>
+                <option value=""><?= $translations[$language]['choose'] ?></option>
                 <?php foreach (CATEGORIES as $value => $label): ?>
                     <option value="<?= htmlspecialchars($value) ?>" <?= $category === $value ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($label) ?>
+                        <?= htmlspecialchars($translations[$language]['cat_' . $value]) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
         </div>
 
         <div class="season-select">
-            <legend>Saison</legend>
+            <legend><?= $translations[$language]['season'] ?></legend>
             <?php foreach ($seasons as $season): ?>
                 <input type="radio" name="season_id" value="<?= $season->getId() ?>" required <?= $season_id === $season->getId() ? "checked" : "" ?>>
-                <label for="season_id"><?= htmlspecialchars($season->getName()) ?></label>
+                <label for="season_id"><?= $translations[$language]['season_' . $season->getId()] ?></label>
             <?php endforeach; ?>
         </div>
 
         <div class="color-select">
-            <label>Couleur</label>
+            <label><?= $translations[$language]['color'] ?></label>
             <div class="hsv-picker">
                 <div class="zone" id="zone">
                     <canvas id="carre" width="260" height="200"></canvas>
@@ -124,14 +128,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="rate-select">
-            <label>Note</label>
-            <p class="tip">Plus la note est haute, plus le vêtement te sera proposé souvent</p>
+            <label><?= $translations[$language]['rating'] ?></label>
+            <p class="tip"><?= $translations[$language]['rating_tip'] ?></p>
             <?php for ($i = 1; $i <= 5; $i++): ?>
                 <input type="radio" name="rate" value="<?= $i ?>" required <?= $rate === $i ? "checked" : "" ?>><span><?= $i ?>★</span>
             <?php endfor; ?>
         </div>
 
-        <button type="submit">Ajouter</button>
+        <button type="submit"><?= $translations[$language]['btn_add'] ?></button>
     </form>
     <?php render('footer'); ?>
     <script src="js/colorPicker.js"></script>
