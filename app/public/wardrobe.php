@@ -4,7 +4,6 @@ require_once __DIR__ . '/../src/repositories/ItemRepository.php';
 require_once __DIR__ . '/../src/models/Item.php';
 require_once __DIR__ . '/../src/lang.php';
 
-
 $itemRepo = new ItemRepository();
 
 $currentUserId = 4; // ID de l'utilisateur actuel

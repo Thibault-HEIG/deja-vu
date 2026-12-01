@@ -127,7 +127,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     <label for="season_id"><?= htmlspecialchars($translations[$language]['season_' . $season->getId()]) ?></label>
                 <?php endforeach; ?>
             </div>
-            <button type="submit"><?= $translations[$language]['generate_h1'] ?></button>
+            <button type="submit"><?= $translations[$language]['btn_new_outfit'] ?></button>
         </form>
     </section>
 

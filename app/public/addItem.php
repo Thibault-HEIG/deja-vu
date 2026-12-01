@@ -21,7 +21,7 @@ $category = $_POST['category'] ?? '';
 
 $season_id = isset($_POST['season_id']) ? (int) $_POST['season_id'] : 1; // Spring (default)
 
-$hue        = isset($_POST['hue']) ? (int) $_POST['hue'] : 0;
+$hue = isset($_POST['hue']) ? (int) $_POST['hue'] : 0;
 $saturation = isset($_POST['saturation']) ? (int) $_POST['saturation'] : 0;
 $brightness = isset($_POST['brightness']) ? (int) $_POST['brightness'] : 0;
 
