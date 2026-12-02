@@ -147,7 +147,8 @@ class OutfitGenerator {
         }
 
         if ($slots['top'] === null || $slots['bottom'] === null || $slots['shoes'] === null) {
-            throw new RuntimeException("Impossible de générer une tenue : haut, bas et chaussures sont obligatoires.");
+            global $language;
+            throw new RuntimeException(TRANSLATIONS[$language]['err_missing_pieces_in_outfit']);
         }
 
         return new Outfit(

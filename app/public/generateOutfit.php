@@ -8,6 +8,7 @@ require_once __DIR__ . '/../src/models/User.php';
 require_once __DIR__ . '/../src/databaseSecurity.php';
 require_once __DIR__ . '/../src/algorithm/OutfitGenerator.php';
 require_once __DIR__ . '/../src/ErrorHandler.php';
+require_once __DIR__ . '/../src/lang.php';
 
 $seasonRepo = new SeasonRepository();
 $itemRepo = new ItemRepository();
@@ -16,7 +17,7 @@ $userRepo = new UserRepository();
 
 $seasons = $seasonRepo->getAll();
 
-$currentUserId = 4; // ID de l'utilisateur actuel
+$currentUserId = 1; // ID de l'utilisateur actuel
 $user = $userRepo->getById($currentUserId);
 
 $latestOutfit = $outfitRepo->getLatestOutfitByUserId($user->getId());
@@ -31,20 +32,21 @@ $colorHarmony = (float) 1.0 - $seasonHarmony;
 $seasonId = isset($_POST['season_id']) ? (int) $_POST['season_id'] : ($latestOutfit?->getSeasonWishId() ?? null);
 
 function getErrors(?int $seedItemId, ?int $seasonId, float $colorHarmony, float $seasonHarmony): array {
+    global $language;
     $itemRepo = new ItemRepository();
     $seasonRepo = new SeasonRepository();
     $errors = [];
     if (isset($seedItemId) && $itemRepo->getById($seedItemId) === null) {
-        $errors[] = "Le vêtement n'a pas été trouvé dans votre garde-robe.";
+        $errors[] = TRANSLATIONS[$language]['err_item_not_found'];
     }
     if (isset($seasonId) && $seasonRepo->getById($seasonId) === null) {
-        $errors[] = "La saison n'est pas valide.";
+        $errors[] = TRANSLATIONS[$language]['err_season_invalid'];
     }
     if ($colorHarmony > 1 || $colorHarmony < 0) {
-        $errors[] = "L'harmonie de couleur n'est pas valide.";
+        $errors[] = TRANSLATIONS[$language]['err_color_harmony'];
     }
     if ($seasonHarmony > 1 || $seasonHarmony < 0) {
-        $errors[] = "L'harmonie de saison n'est pas valide.";
+        $errors[] = TRANSLATIONS[$language]['err_season_harmony'];
     }
     return $errors;
 }
@@ -78,18 +80,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 ?>
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= $language ?>">
 
-<?php render('head', ['title' => "Créer un outfit sur mesure", 'description' => "Clothes Match - La bonne tenue au bon moment"]); ?>
+<?php render('head', ['title' => TRANSLATIONS[$language]['generate_title'], 'description' => TRANSLATIONS[$language]['site_description']]); ?>
 
 <body>
     <header id="generateOutfit-header">
         <a href="index.php">
-            <span>← Retour</span>
+            <span><?= TRANSLATIONS[$language]['back'] ?></span>
         </a>
+        <div style="display: flex; flex-direction: row; gap: 0.5rem; align-items: center;"> <!-- Provisoire pour tester-->
+            <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
+        </div>
+        </div>
     </header>
     <section id="hero">
-        <h1>Créer un outfit</h1>
+        <h1><?= TRANSLATIONS[$language]['generate_h1'] ?></h1>
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
@@ -98,30 +104,30 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <form action="./generateOutfit.php" method="POST">
             <div class="seed-item">
-                <span>Optionnel</span>
-                <label>Vêtement de départ</label>
+                <span><?= TRANSLATIONS[$language]['optional'] ?></span>
+                <label><?= TRANSLATIONS[$language]['seed_item'] ?></label>
                 <!-- Hidden input carrying the selected item ID -->
                 <input type="hidden" id="seed-item-id" name="seed_item_id" value="">
                 <!-- Button that opens the wardrobe popup -->
                 <div class="seed-trigger">
-                    <img src="" alt="Aperçu">
-                    <span>Sélectionner</span>
+                    <img src="" alt="<?= TRANSLATIONS[$language]['preview'] ?>">
+                    <span><?= TRANSLATIONS[$language]['select'] ?></span>
                 </div>
             </div>
             <div class="harmony-slider">
-                <label for="harmony">Harmonie</label>
-                <span>de couleur</span>
+                <label for="harmony"><?= TRANSLATIONS[$language]['harmony'] ?></label>
+                <span><?= TRANSLATIONS[$language]['harmony_color'] ?></span>
                 <input type="range" id="harmony" name="harmony" min="0" max="1" step="0.01" value="<?= htmlspecialchars($seasonHarmony) ?>">
-                <span>de saison</span>
+                <span><?= TRANSLATIONS[$language]['harmony_season'] ?></span>
             </div>
             <div class="season-select">
-                <legend>Saison de préférence</legend>
+                <legend><?= TRANSLATIONS[$language]['season_preference'] ?></legend>
                 <?php foreach ($seasons as $season): ?>
                     <input type="radio" name="season_id" value="<?= $season->getId() ?>" required <?= $seasonId === $season->getId() ? "checked" : "" ?>>
-                    <label for="season_id"><?= htmlspecialchars($season->getName()) ?></label>
+                    <label for="season_id"><?= htmlspecialchars(TRANSLATIONS[$language]['season_' . $season->getId()]) ?></label>
                 <?php endforeach; ?>
             </div>
-            <button type="submit">Créer un outfit</button>
+            <button type="submit"><?= TRANSLATIONS[$language]['btn_new_outfit'] ?></button>
         </form>
     </section>
 
@@ -129,19 +135,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="popup-overlay">
         <div class="popup-panel">
             <header>
-                <h3>Ma garde-robe</h3>
+                <h3><?= TRANSLATIONS[$language]['my_wardrobe'] ?></h3>
                 <button class="popup-close" type="button">✕</button>
             </header>
             <div class="popup-grid">
                 <?php foreach ($allItems as $item): ?>
                     <img
                         src="<?= htmlspecialchars($item->getImgUrl()) ?>"
-                        alt="<?= htmlspecialchars($item->getCategory()) ?>"
+                        alt="<?= htmlspecialchars(TRANSLATIONS[$language]['categories'][$item->getCategory()]) ?>"
                         data-id="<?= $item->getId() ?>">
                 <?php endforeach; ?>
             </div>
             <div class="popup-footer">
-                <button class="popup-clear" type="button">Aucune sélection</button>
+                <button class="popup-clear" type="button"><?= TRANSLATIONS[$language]['no_selection'] ?></button>
             </div>
         </div>
     </div>

@@ -4,11 +4,12 @@ require_once __DIR__ . '/../src/repositories/UserRepository.php';
 require_once __DIR__ . '/../src/repositories/OutfitRepository.php';
 require_once __DIR__ . '/../src/algorithm/OutfitGenerator.php';
 require_once __DIR__ . '/../src/constants.php';
+require_once __DIR__ . '/../src/lang.php';
 
 $userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
 
-$currentUserId = 4; // ID de l'utilisateur actuel
+$currentUserId = 1; // ID de l'utilisateur actuel
 $user = $userRepo->getById($currentUserId);
 $name = $user->getName();
 
@@ -22,24 +23,27 @@ $accessory = $latestOutfit?->getAccessory();
 ?>
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= $language ?>">
 
-<?php render('head', ['title' => "On porte quoi aujourd'hui ?", 'description' => "Déjà-vu - La bonne tenue au bon moment"]); ?>
+<?php render('head', ['title' => TRANSLATIONS[$language]['index_title'], 'description' => TRANSLATIONS[$language]['site_description']]); ?>
 
 <body>
     <header>
         <img src="img/logo_light.svg" id="logo">
         <a href="wardrobe.php">
             <img src="img/icons/hanger.svg" id="wardrobe-icon">
-            <span>Garde-robe</span>
+            <span><?= TRANSLATIONS[$language]['nav_wardrobe'] ?></span>
         </a>
+        <div style="display: flex; flex-direction: row; gap: 0.5rem; align-items: center;"> <!-- Provisoire pour tester-->
+            <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
+        </div>
     </header>
     <main>
         <section id="hero">
-            <span class="date"><?= DAYS_FR[date('w')] . ' ' . date('j') . ' ' . MONTHS_FR[date('n')] ?></span>
-            <h1>Bonjour <?= htmlspecialchars($name) ?></h1>
-            <h2>On porte quoi aujourd'hui?</h2>
-            <p>Une tenue pensée à partir de ce que vous possédez déjà</p>
+            <span class="date"><?= TRANSLATIONS[$language]['days'][date('N') - 1] . ' ' . date('j') . ' ' . TRANSLATIONS[$language]['months'][date('n')] ?></span>
+            <h1><?= TRANSLATIONS[$language]['hello'] ?> <?= htmlspecialchars($name) ?></h1>
+            <h2><?= TRANSLATIONS[$language]['index_title'] ?></h2>
+            <p><?= TRANSLATIONS[$language]['index_subtitle'] ?></p>
         </section>
         <section id="outfit">
             <?php if (isset($latestOutfit)) { ?>
@@ -61,11 +65,11 @@ $accessory = $latestOutfit?->getAccessory();
                     </div>
                 </div>
                 <div class="buttons">
-                    <a href="index.php"><button id="reroll">Créer une tenue</button></a>
-                    <a href="generateOutfit.php"><button id="change-param">Changer les paramètres</button></a>
+                    <a href="index.php"><button id="reroll"><?= TRANSLATIONS[$language]['btn_new_outfit'] ?></button></a>
+                    <a href="generateOutfit.php"><button id="change-param"><?= TRANSLATIONS[$language]['btn_change_params'] ?></button></a>
                 </div>
             <?php } else { ?>
-                <p>Ajoute des vêtement à ta garde-robe pour créer des outfits !</p>
+                <p><?= TRANSLATIONS[$language]['empty_wardrobe'] ?></p>
             <?php } ?>
         </section>
     </main>
