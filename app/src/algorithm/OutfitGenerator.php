@@ -147,8 +147,8 @@ class OutfitGenerator {
         }
 
         if ($slots['top'] === null || $slots['bottom'] === null || $slots['shoes'] === null) {
-            global $language;
-            throw new RuntimeException(TRANSLATIONS[$language]['err_missing_pieces_in_outfit']);
+            global $t;
+            throw new RuntimeException($t['err_missing_pieces_in_outfit']);
         }
 
         return new Outfit(
@@ -177,7 +177,7 @@ class OutfitGenerator {
         if (empty($candidates)) {
             return null;
         }
-        
+
         // temp ≈ 0 → always the best (and avoids division by zero)
         if ($this->modelTemperature <= 0.01) {
             return $candidates[0]['item'];

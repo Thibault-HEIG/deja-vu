@@ -1,5 +1,8 @@
 <?php
 
+const AVAILABLE_LANGUAGES = ['fr', 'en', 'de'];
+const DEFAULT_LANGUAGE = 'fr';
+
 const LIMITS = [
     'h' => [0, 360],   // teinte en degrés
     's' => [0, 70],  // saturation en %

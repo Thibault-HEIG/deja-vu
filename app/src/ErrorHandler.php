@@ -6,9 +6,9 @@ class ErrorHandler {
      * Display form errors
      */
     public static function displayErrors(array $errors): void {
-        global $language;
+        global $t;
         if (!empty($errors)) {
-            echo "<p>" . htmlspecialchars(TRANSLATIONS[$language]['form_has_errors']) . "</p>";
+            echo "<p>" . htmlspecialchars($t['form_has_errors']) . "</p>";
             echo "<ul>";
             foreach ($errors as $error) {
                 echo "<li>" . htmlspecialchars($error) . "</li>";

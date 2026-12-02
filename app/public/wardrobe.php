@@ -2,11 +2,12 @@
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/repositories/ItemRepository.php';
 require_once __DIR__ . '/../src/models/Item.php';
-require_once __DIR__ . '/../src/i18n/lang.php';
+require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 
 $itemRepo = new ItemRepository();
 
 $currentUserId = 1; // ID de l'utilisateur actuel
+$t = getTranslations();
 
 $clothesCount = $itemRepo->getItemsCountByUserId($currentUserId);
 
@@ -14,14 +15,14 @@ $category = $_GET['category'] ?? '';
 ?>
 
 <!DOCTYPE html>
-<html lang="<?= $language ?>">
+<html lang="<?= htmlspecialchars($t['lang']) ?>">
 
-<?php render('head', ['title' => TRANSLATIONS[$language]['my_wardrobe'], 'description' => TRANSLATIONS[$language]['site_description']]); ?>
+<?php render('head', ['title' => $t['my_wardrobe'], 'description' => $t['site_description']]); ?>
 
 <body>
     <header id="wardrobe-header">
         <a href="index.php">
-            <span><?= TRANSLATIONS[$language]['back'] ?></span>
+            <span><?= $t['back'] ?></span>
         </a>
         <div style="display: flex; flex-direction: row; gap: 0.5rem; align-items: center;"> <!-- Provisoire pour tester-->
             <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
@@ -29,22 +30,22 @@ $category = $_GET['category'] ?? '';
     </header>
     <section id="wardrobe">
         <div>
-            <h2><?= TRANSLATIONS[$language]['my_wardrobe'] ?></h2>
-            <span><?= $clothesCount ?> <?= TRANSLATIONS[$language]['items_ready'] ?></span>
+            <h2><?= $t['my_wardrobe'] ?></h2>
+            <span><?= $clothesCount ?> <?= $t['items_ready'] ?></span>
         </div>
         <div id="wardrobe-container">
             <nav>
-                <a href="wardrobe.php#wardrobe" <?= $category === '' ? 'aria-current="true"' : '' ?>><?= TRANSLATIONS[$language]['filter_all'] ?></a>
-                <a href="?category=top#wardrobe" <?= $category === 'top' ? 'aria-current="true"' : '' ?>><?= TRANSLATIONS[$language]['filter_top'] ?></a>
-                <a href="?category=bottom#wardrobe" <?= $category === 'bottom' ? 'aria-current="true"' : '' ?>><?= TRANSLATIONS[$language]['filter_bottom'] ?></a>
-                <a href="?category=jacket#wardrobe" <?= $category === 'jacket' ? 'aria-current="true"' : '' ?>><?= TRANSLATIONS[$language]['filter_jacket'] ?></a>
-                <a href="?category=accessory#wardrobe" <?= $category === 'accessory' ? 'aria-current="true"' : '' ?>><?= TRANSLATIONS[$language]['filter_accessory'] ?></a>
-                <a href="?category=shoes#wardrobe" <?= $category === 'shoes' ? 'aria-current="true"' : '' ?>><?= TRANSLATIONS[$language]['filter_shoes'] ?></a>
+                <a href="wardrobe.php#wardrobe" <?= $category === '' ? 'aria-current="true"' : '' ?>><?= $t['filter_all'] ?></a>
+                <a href="?category=top#wardrobe" <?= $category === 'top' ? 'aria-current="true"' : '' ?>><?= $t['filter_top'] ?></a>
+                <a href="?category=bottom#wardrobe" <?= $category === 'bottom' ? 'aria-current="true"' : '' ?>><?= $t['filter_bottom'] ?></a>
+                <a href="?category=jacket#wardrobe" <?= $category === 'jacket' ? 'aria-current="true"' : '' ?>><?= $t['filter_jacket'] ?></a>
+                <a href="?category=accessory#wardrobe" <?= $category === 'accessory' ? 'aria-current="true"' : '' ?>><?= $t['filter_accessory'] ?></a>
+                <a href="?category=shoes#wardrobe" <?= $category === 'shoes' ? 'aria-current="true"' : '' ?>><?= $t['filter_shoes'] ?></a>
             </nav>
             <div id="wardrobe-items">
                 <div class="wardrobe-item-container">
                     <a href="addItem.php" id="add-item" class="wardrobe-item">
-                        <img src="img/icons/add.svg" alt="<?= TRANSLATIONS[$language]['add_item'] ?>">
+                        <img src="img/icons/add.svg" alt="<?= $t['add_item'] ?>">
                     </a>
                 </div>
                 <?php
