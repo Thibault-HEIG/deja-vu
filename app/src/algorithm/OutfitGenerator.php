@@ -147,8 +147,8 @@ class OutfitGenerator {
         }
 
         if ($slots['top'] === null || $slots['bottom'] === null || $slots['shoes'] === null) {
-            global $translations, $language;
-            throw new RuntimeException($translations[$language]['err_missing_pieces_in_outfit']);
+            global $language;
+            throw new RuntimeException(TRANSLATIONS[$language]['err_missing_pieces_in_outfit']);
         }
 
         return new Outfit(
