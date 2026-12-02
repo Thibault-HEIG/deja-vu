@@ -6,7 +6,7 @@ require_once __DIR__ . '/../src/repositories/UserRepository.php';
 require_once __DIR__ . '/../src/constants.php';
 require_once __DIR__ . '/../src/databaseSecurity.php';
 require_once __DIR__ . '/../src/ErrorHandler.php';
-require_once __DIR__ . '/../src/lang.php';
+require_once __DIR__ . '/../src/i18n/lang.php';
 
 $currentUserId = 1; // ID de l'utilisateur actuel (à remplacer par la session plus tard)
 
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 
 <!DOCTYPE html>
-<html lang="<?= $language ?>">
+<html lang="<?= htmlspecialchars($language) ?>">
 
 <?php render('head', ['title' => TRANSLATIONS[$language]['add_item'], 'description' => TRANSLATIONS[$language]['add_item_description']]); ?>
 
@@ -62,14 +62,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="css/colorPicker.css">
     <header id="addItem-header">
         <a href="wardrobe.php">
-            <span><?= TRANSLATIONS[$language]['cancel'] ?></span>
+            <span><?= htmlspecialchars(TRANSLATIONS[$language]['cancel']) ?></span>
         </a>
         <div style="display: flex; flex-direction: row; gap: 0.5rem; align-items: center;"> <!-- Provisoire pour tester-->
             <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
         </div>
     </header>
     <section id="hero">
-        <h1><?= TRANSLATIONS[$language]['add_item'] ?></h1>
+        <h1><?= htmlspecialchars(TRANSLATIONS[$language]['add_item']) ?></h1>
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
@@ -80,20 +80,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <form method="post" enctype="multipart/form-data">
 
         <div class="photo-upload">
-            <label for="photo"><?= TRANSLATIONS[$language]['photo'] ?></label>
+            <label for="photo"><?= htmlspecialchars(TRANSLATIONS[$language]['photo']) ?></label>
             <input type="file" id="photo" name="photo" accept="image/*" <?= !empty($tmpFile) ? '' : 'required' ?>>
             <!-- Filled by addItem.js once the API returns the processed PNG path -->
             <input type="hidden" id="tmp_file" name="tmp_file" value="<?= htmlspecialchars($tmpFile) ?>">
 
             <!-- Preview + status shown after file selection -->
-            <p id="photo-status" data-state="<?= !empty($tmpFile) ? 'done' : 'idle' ?>"><?= !empty($tmpFile) ? TRANSLATIONS[$language]['bg_removed'] : '' ?></p>
-            <img id="photo-preview" src="<?= htmlspecialchars($tmpFile) ?>" alt="<?= TRANSLATIONS[$language]['preview'] ?>" <?= !empty($tmpFile) ? '' : 'hidden' ?>>
+            <p id="photo-status" data-state="<?= !empty($tmpFile) ? 'done' : 'idle' ?>"
+                data-error="<?= htmlspecialchars(TRANSLATIONS[$language]['remove_background_error']) ?>"
+                data-done="<?= htmlspecialchars(TRANSLATIONS[$language]['bg_removed']) ?>"
+                data-loading="<?= htmlspecialchars(TRANSLATIONS[$language]['removing_background']) ?>"><?= !empty($tmpFile) ? htmlspecialchars(TRANSLATIONS[$language]['bg_removed']) : '' ?></p>
+            <img id="photo-preview" src="<?= htmlspecialchars($tmpFile) ?>" alt="<?= htmlspecialchars(TRANSLATIONS[$language]['preview']) ?>" <?= !empty($tmpFile) ? '' : 'hidden' ?>>
         </div>
 
         <div class="category-select">
-            <label for="category"><?= TRANSLATIONS[$language]['type'] ?></label>
+            <label for="category"><?= htmlspecialchars(TRANSLATIONS[$language]['type']) ?></label>
             <select id="category" name="category" required>
-                <option value=""><?= TRANSLATIONS[$language]['choose'] ?></option>
+                <option value=""><?= htmlspecialchars(TRANSLATIONS[$language]['choose']) ?></option>
                 <?php foreach (TRANSLATIONS[$language]['categories'] as $value => $label): ?>
                     <option value="<?= htmlspecialchars($value) ?>" <?= $category === $value ? 'selected' : '' ?>>
                         <?= htmlspecialchars($label) ?>
@@ -103,15 +106,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="season-select">
-            <legend><?= TRANSLATIONS[$language]['season'] ?></legend>
+            <legend><?= htmlspecialchars(TRANSLATIONS[$language]['season']) ?></legend>
             <?php foreach ($seasons as $season): ?>
                 <input type="radio" name="season_id" value="<?= $season->getId() ?>" required <?= $season_id === $season->getId() ? "checked" : "" ?>>
-                <label for="season_id"><?= TRANSLATIONS[$language]['season_' . $season->getId()] ?></label>
+                <label for="season_id"><?= htmlspecialchars(TRANSLATIONS[$language]['season_' . $season->getId()]) ?></label>
             <?php endforeach; ?>
         </div>
 
         <div class="color-select">
-            <label><?= TRANSLATIONS[$language]['color'] ?></label>
+            <label><?= htmlspecialchars(TRANSLATIONS[$language]['color']) ?></label>
             <div class="hsv-picker">
                 <div class="zone" id="zone">
                     <canvas id="carre" width="260" height="200"></canvas>
@@ -128,14 +131,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="rate-select">
-            <label><?= TRANSLATIONS[$language]['rating'] ?></label>
-            <p class="tip"><?= TRANSLATIONS[$language]['rating_tip'] ?></p>
+            <label><?= htmlspecialchars(TRANSLATIONS[$language]['rating']) ?></label>
+            <p class="tip"><?= htmlspecialchars(TRANSLATIONS[$language]['rating_tip']) ?></p>
             <?php for ($i = 1; $i <= 5; $i++): ?>
                 <input type="radio" name="rate" value="<?= $i ?>" required <?= $rate === $i ? "checked" : "" ?>><span><?= $i ?>★</span>
             <?php endfor; ?>
         </div>
 
-        <button type="submit"><?= TRANSLATIONS[$language]['btn_add'] ?></button>
+        <button type="submit"><?= htmlspecialchars(TRANSLATIONS[$language]['btn_add']) ?></button>
     </form>
     <?php render('footer'); ?>
     <script src="js/colorPicker.js"></script>

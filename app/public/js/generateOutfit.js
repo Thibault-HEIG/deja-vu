@@ -48,7 +48,7 @@ items.forEach(function (img) {
         // Show a thumbnail preview in the trigger button
         thumbnail.src = img.src;
         trigger.classList.add('has-selection');
-        label.textContent = 'Changer le vêtement';
+        label.textContent = trigger.dataset.labelSelected;
 
         // Close the popup
         overlay.classList.remove('open');
@@ -60,6 +60,6 @@ clearBtn.addEventListener('click', function () {
     hiddenInput.value = '';
     thumbnail.src = '';
     trigger.classList.remove('has-selection');
-    label.textContent = 'Sélectionner';
+    label.textContent = trigger.dataset.labelEmpty;
     overlay.classList.remove('open');
 });

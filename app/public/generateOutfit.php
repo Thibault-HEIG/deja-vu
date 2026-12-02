@@ -8,7 +8,7 @@ require_once __DIR__ . '/../src/models/User.php';
 require_once __DIR__ . '/../src/databaseSecurity.php';
 require_once __DIR__ . '/../src/algorithm/OutfitGenerator.php';
 require_once __DIR__ . '/../src/ErrorHandler.php';
-require_once __DIR__ . '/../src/lang.php';
+require_once __DIR__ . '/../src/i18n/lang.php';
 
 $seasonRepo = new SeasonRepository();
 $itemRepo = new ItemRepository();
@@ -109,8 +109,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <!-- Hidden input carrying the selected item ID -->
                 <input type="hidden" id="seed-item-id" name="seed_item_id" value="">
                 <!-- Button that opens the wardrobe popup -->
-                <div class="seed-trigger">
-                    <img src="" alt="<?= TRANSLATIONS[$language]['preview'] ?>">
+                <div class="seed-trigger" data-label-empty="<?= TRANSLATIONS[$language]['select'] ?>" data-label-selected="<?= TRANSLATIONS[$language]['change_item'] ?>>
+                    <img src="" alt=" <?= TRANSLATIONS[$language]['preview'] ?>">
                     <span><?= TRANSLATIONS[$language]['select'] ?></span>
                 </div>
             </div>

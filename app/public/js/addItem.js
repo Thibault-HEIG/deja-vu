@@ -19,7 +19,7 @@ photoInput.addEventListener('change', async () => {
     let file = photoInput.files[0];
     if (!file) return;
 
-    setStatus('loading', 'Suppression du fond en cours…');
+    setStatus('loading', photoStatus.dataset.loading);
     submitBtn.disabled = true;
 
     try {
@@ -43,18 +43,18 @@ photoInput.addEventListener('change', async () => {
         const data = await response.json();
 
         if (!response.ok || data.error) {
-            throw new Error(data.error || 'Erreur lors du traitement de l’image.');
+            throw new Error(data.error || photoStatus.dataset.error);
         }
 
         // Show transparent PNG and set path for form submission
         previewImg.src      = data.tmpFile;
         tmpFileInput.value  = data.tmpFile;
         photoInput.required = false;
-        setStatus('done', 'Fond supprimé ✓');
+        setStatus('done', photoStatus.dataset.done);
 
     } catch (err) {
         console.error('Erreur traitement photo:', err);
-        setStatus('error', `Échec : ${err.message}`);
+        setStatus('error', photoStatus.dataset.error);
         // Fallback: clear temp path so form submits the raw file
         tmpFileInput.value  = '';
         photoInput.required = true;
