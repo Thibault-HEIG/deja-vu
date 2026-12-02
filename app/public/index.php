@@ -4,7 +4,7 @@ require_once __DIR__ . '/../src/repositories/UserRepository.php';
 require_once __DIR__ . '/../src/repositories/OutfitRepository.php';
 require_once __DIR__ . '/../src/algorithm/OutfitGenerator.php';
 require_once __DIR__ . '/../src/constants.php';
-require_once __DIR__ . '/../src/lang.php';
+require_once __DIR__ . '/../src/i18n/lang.php';
 
 $userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
