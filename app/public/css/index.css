@@ -150,16 +150,27 @@ header {
 		justify-content: center;
 		margin-top: var(--gap-md);
 
-		a {
+		.reroll-form,
+		.action-button {
 			width: 90%;
 		}
 
-		button {
+		button,
+		.action-button {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
 			width: 100%;
+			min-height: 3.25rem;
+			box-sizing: border-box;
+			appearance: none;
 			font-family: var(--font-sans);
 			font-size: 0.82rem;
 			font-weight: 600;
 			letter-spacing: 0.04em;
+			line-height: 1.5;
+			text-align: center;
+			text-decoration: none;
 			padding: 1rem 1.5rem;
 			border-radius: var(--radius-pill);
 			border: none;

@@ -14,6 +14,8 @@ $t = getTranslations();
 $user = $userRepo->getById($currentUserId);
 $name = $user->getName();
 
+$errors = [];
+
 $latestOutfit = $outfitRepo->getLatestOutfitByUserId($user->getId());
 
 $top = $latestOutfit?->getTop();
@@ -21,6 +23,38 @@ $bottom = $latestOutfit?->getBottom();
 $shoes = $latestOutfit?->getShoes();
 $jacket = $latestOutfit?->getJacket();
 $accessory = $latestOutfit?->getAccessory();
+
+// Reroll
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    if (!isset($latestOutfit)) {
+        $errors[] = "Aucun paramètre défini.";
+    }
+
+    $seedItemId = $latestOutfit->getSeedItemId();
+    $seedItem = $itemRepo->getById($seedItemId);
+    $seasonId = $latestOutfit->getSeasonWishId();
+    $seasonHarmony = $latestOutfit->getSeasonHarmony();
+    $colorHarmony = $latestOutfit->getColorHarmony();
+
+    $errors = getErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
+
+    if (empty($errors)) {
+        $outfitGenerator = new OutfitGenerator(
+            $user->getId(),
+            $colorHarmony,
+            $seasonHarmony,
+            $seedItem,
+            $seasonId
+        );
+        try {
+            $outfit = $outfitGenerator->generateOutfit();
+            $outfitRepo->insert($outfit);
+        } catch (RuntimeException $e) {
+            $errors[] = $e->getMessage();
+        }
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -66,7 +100,9 @@ $accessory = $latestOutfit?->getAccessory();
                     </div>
                 </div>
                 <div class="buttons">
-                    <a href="index.php"><button id="reroll"><?= $t['btn_new_outfit'] ?></button></a>
+                    <form action="generateOutfit.php" method="POST" class="reroll-form">
+                        <button type="submit" id="reroll"><?= $t['btn_new_outfit'] ?></button>
+                    </form>
                     <a href="generateOutfit.php"><button id="change-param"><?= $t['btn_change_params'] ?></button></a>
                 </div>
             <?php } else { ?>
