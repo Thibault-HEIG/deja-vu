@@ -13,6 +13,7 @@ function getInputErrors(array $upload, string $tmpFile, string $category, int $s
 }
 
 function getImgInputErrors(array $upload, string $tmpFile = ''): array {
+    global $t;
     // 1. Image processed by ClearBackdrop API
     $tmpFilename = basename($tmpFile);
     $tmpPath     = __DIR__ . '/../public/img/tmp/' . $tmpFilename;
@@ -20,23 +21,24 @@ function getImgInputErrors(array $upload, string $tmpFile = ''): array {
     if ($tmpFilename !== '' && file_exists($tmpPath)) { // The PNG lives in /public/img/tmp/
         return []; // return early and don't even analyse raw image
     } else if ($tmpFilename !== '' && !file_exists($tmpPath)) { // The PNG was supposed to be in /public/img/tmp/ but it's not there
-        return ["L'image n'a pas été trouvée. Veuillez réessayer."];
+        return [$t['err_img_not_found']];
     }
 
     // 2. Fallback: raw image uploaded through form
     if (empty($upload['tmp_name']) || $upload['error'] !== UPLOAD_ERR_OK) { // Problem
-        return ["Format de photo non accepté ou erreur lors du téléchargement."];
+        return [$t['err_img_format']];
     }
 
     $mime = mime_content_type($upload['tmp_name']);
     if (!array_key_exists($mime, ALLOWED_IMAGE_TYPES)) { // Type not allowed
-        return ["Format de photo non accepté ou erreur lors du téléchargement."];
+        return [$t['err_img_format']];
     }
 
     return [];
 }
 
 function getColorInputErrors(Color $color): array {
+    global $t;
     $hue = $color->getHue();
     $saturation = $color->getSaturation();
     $brightness = $color->getBrightness();
@@ -44,36 +46,39 @@ function getColorInputErrors(Color $color): array {
     // Par défaut, il n'y a pas d'erreurs
     $errors = [];
     if ($hue < LIMITS['h'][0] || $hue > LIMITS['h'][1]) {
-        $errors[] = "La valeur de teinte n'est pas valide.";
+        $errors[] = $t['err_hue'];
     }
     if ($saturation < LIMITS['s'][0] || $saturation > LIMITS['s'][1]) {
-        $errors[] = "La valeur de saturation n'est pas valide.";
+        $errors[] = $t['err_saturation'];
     }
     if ($brightness < LIMITS['v'][0] || $brightness > LIMITS['v'][1]) {
-        $errors[] = "La valeur de luminosité n'est pas valide.";
+        $errors[] = $t['err_brightness'];
     }
     return $errors;
 }
 
 function getCategoryInputErrors(string $category): array {
-    if (!array_key_exists($category, CATEGORIES)) {
-        return ["La catégorie sélectionnée n'est pas valide."];
+    global $t;
+    if (!array_key_exists($category, $t['categories'])) {
+        return [$t['err_category']];
     } else {
         return [];
     }
 }
 
 function getSeasonInputErrors(int $season_id): array {
+    global $t;
     if ($season_id < 1 || $season_id > 4) {
-        return ["La saison sélectionnée n'est pas valide."];
+        return [$t['err_season']];
     } else {
         return [];
     }
 }
 
 function getRateInputErrors(int $rate): array {
+    global $t;
     if ($rate < 1 || $rate > 5) {
-        return ["La note sélectionnée n'est pas entre 1 et 5."];
+        return [$t['err_rate']];
     } else {
         return [];
     }

@@ -4,11 +4,13 @@ require_once __DIR__ . '/../src/repositories/UserRepository.php';
 require_once __DIR__ . '/../src/repositories/OutfitRepository.php';
 require_once __DIR__ . '/../src/algorithm/OutfitGenerator.php';
 require_once __DIR__ . '/../src/constants.php';
+require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 
 $userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
 
 $currentUserId = 1; // ID de l'utilisateur actuel
+$t = getTranslations();
 $user = $userRepo->getById($currentUserId);
 $name = $user->getName();
 
@@ -56,24 +58,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 ?>
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars($t['lang']) ?>">
 
-<?php render('head', ['title' => "On porte quoi aujourd'hui ?", 'description' => "Déjà-vu - La bonne tenue au bon moment"]); ?>
+<?php render('head', ['title' => $t['index_title'], 'description' => $t['site_description']]); ?>
 
 <body>
     <header>
         <img src="img/logo_light.svg" id="logo">
         <a href="wardrobe.php">
             <img src="img/icons/hanger.svg" id="wardrobe-icon">
-            <span>Garde-robe</span>
+            <span><?= $t['nav_wardrobe'] ?></span>
         </a>
+        <div style="display: flex; flex-direction: row; gap: 0.5rem; align-items: center;"> <!-- TO-DO remove inline CSS -->
+            <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
+        </div>
     </header>
     <main>
         <section id="hero">
-            <span class="date"><?= DAYS_FR[date('w')] . ' ' . date('j') . ' ' . MONTHS_FR[date('n')] ?></span>
-            <h1>Bonjour <?= htmlspecialchars($name) ?></h1>
-            <h2>On porte quoi aujourd'hui?</h2>
-            <p>Une tenue pensée à partir de ce que vous possédez déjà</p>
+            <span class="date"><?= $t['days'][date('N') - 1] . ' ' . date('j') . ' ' . $t['months'][date('n')] ?></span>
+            <h1><?= $t['hello'] ?> <?= htmlspecialchars($name) ?></h1>
+            <h2><?= $t['index_title'] ?></h2>
+            <p><?= $t['index_subtitle'] ?></p>
         </section>
         <section id="outfit">
             <?php if (isset($latestOutfit)) { ?>
@@ -96,12 +101,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
                 <div class="buttons">
                     <form action="generateOutfit.php" method="POST" class="reroll-form">
-                        <button type="submit" id="reroll">Nouvelle Tenue</button>
+                        <button type="submit" id="reroll"><?= $t['btn_new_outfit'] ?></button>
                     </form>
-                    <a href="generateOutfit.php" id="change-param" class="action-button">Changer les paramètres</a>
+                    <a href="generateOutfit.php"><button id="change-param"><?= $t['btn_change_params'] ?></button></a>
                 </div>
             <?php } else { ?>
-                <p>Ajoute des vêtement à ta garde-robe pour créer des outfits !</p>
+                <p><?= $t['empty_wardrobe'] ?></p>
             <?php } ?>
         </section>
     </main>

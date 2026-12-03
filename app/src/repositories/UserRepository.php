@@ -10,9 +10,13 @@ class UserRepository extends Repository implements IDelete {
 
     #[Override]
     public function getById(int $userId): ?User {
-        $stmt = $this->pdo->prepare("SELECT * FROM users WHERE id = :id");
-        $stmt->execute(['id' => $userId]);
-        $row = $stmt->fetch();
+        try {
+            $stmt = $this->pdo->prepare("SELECT * FROM users WHERE id = :id");
+            $stmt->execute(['id' => $userId]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
 
         if (!$row) {
             return null;
@@ -41,9 +45,13 @@ class UserRepository extends Repository implements IDelete {
     }
 
     public function getSecretToken(int $userId): ?string {
-        $stmt = $this->pdo->prepare("SELECT secret_token FROM users WHERE id = :id");
-        $stmt->execute(['id' => $userId]);
-        $row = $stmt->fetch();
+        try {
+            $stmt = $this->pdo->prepare("SELECT secret_token FROM users WHERE id = :id");
+            $stmt->execute(['id' => $userId]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
 
         if (!$row) {
             return null;

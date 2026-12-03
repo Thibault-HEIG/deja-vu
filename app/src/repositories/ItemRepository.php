@@ -14,12 +14,16 @@ class ItemRepository extends Repository implements IDelete {
 
     #[Override]
     public function getById(int $id): ?Item {
-        $stmt = $this->pdo->prepare("SELECT clothes.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_url
+        try {
+            $stmt = $this->pdo->prepare("SELECT clothes.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_url
     FROM clothes
     JOIN seasons ON clothes.season_id = seasons.id
     WHERE clothes.id = :id");
-        $stmt->execute(['id' => $id]);
-        $row = $stmt->fetch();
+            $stmt->execute(['id' => $id]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
 
         if (!$row) {
             return null;
@@ -35,29 +39,37 @@ class ItemRepository extends Repository implements IDelete {
     }
 
     public function getItemsCountByUserId(int $userId): int {
-        $stmt = $this->pdo->prepare("SELECT COUNT(*) as count FROM clothes WHERE user_id = :user_id");
-        $stmt->execute(['user_id' => $userId]);
-        $row = $stmt->fetch();
+        try {
+            $stmt = $this->pdo->prepare("SELECT COUNT(*) as count FROM clothes WHERE user_id = :user_id");
+            $stmt->execute(['user_id' => $userId]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
 
         return (int)$row['count'];
     }
 
     public function getAllByUserIdAndCategory(int $userId, string $category = ''): array {
 
-        if ($category !== '') {
-            $stmt = $this->pdo->prepare("SELECT clothes.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_url
+        try {
+            if ($category !== '') {
+                $stmt = $this->pdo->prepare("SELECT clothes.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_url
     FROM clothes
     JOIN seasons ON clothes.season_id = seasons.id
     WHERE clothes.category = :category AND clothes.user_id = :user_id");
-            $stmt->execute(['category' => $category, 'user_id' => $userId]);
-        } else {
-            $stmt = $this->pdo->prepare("SELECT clothes.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_url
+                $stmt->execute(['category' => $category, 'user_id' => $userId]);
+            } else {
+                $stmt = $this->pdo->prepare("SELECT clothes.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_url
     FROM clothes
     JOIN seasons ON clothes.season_id = seasons.id
     WHERE clothes.user_id = :user_id");
-            $stmt->execute(['user_id' => $userId]);
+                $stmt->execute(['user_id' => $userId]);
+            }
+            $rows = $stmt->fetchAll();
+        } catch (PDOException $exception) {
+            throw $exception;
         }
-        $rows = $stmt->fetchAll();
 
         $items = [];
         foreach ($rows as $row) {
@@ -76,21 +88,25 @@ class ItemRepository extends Repository implements IDelete {
     /*Ajoute un vêtement en base et retourne son id.*/
     public function insert(Item $item, int $userId): int {
 
-        $stmt = $this->pdo->prepare(
-            'INSERT INTO clothes (img_url, category, season_id, hue, saturation, brightness, user_rate, user_id)
+        try {
+            $stmt = $this->pdo->prepare(
+                'INSERT INTO clothes (img_url, category, season_id, hue, saturation, brightness, user_rate, user_id)
          VALUES (:img_url, :category, :season_id, :hue, :saturation, :brightness, :user_rate, :user_id)'
-        );
-        $stmt->execute([
-            ':img_url'    => $item->getImgUrl(),
-            ':category'   => $item->getCategory(),
-            ':season_id'  => $item->getSeason()->getId(),
-            ':hue'        => $item->getColor()->getHue(),
-            ':saturation' => $item->getColor()->getSaturation(),
-            ':brightness' => $item->getColor()->getBrightness(),
-            ':user_rate'  => $item->getRate(),
-            ':user_id'    => $userId,
-        ]);
-        return (int) $this->pdo->lastInsertId();
+            );
+            $stmt->execute([
+                ':img_url'    => $item->getImgUrl(),
+                ':category'   => $item->getCategory(),
+                ':season_id'  => $item->getSeason()->getId(),
+                ':hue'        => $item->getColor()->getHue(),
+                ':saturation' => $item->getColor()->getSaturation(),
+                ':brightness' => $item->getColor()->getBrightness(),
+                ':user_rate'  => $item->getRate(),
+                ':user_id'    => $userId,
+            ]);
+            return (int) $this->pdo->lastInsertId();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
     }
 
     /* Modifie un vêtement en base avec de nouvelles données.*/
@@ -151,10 +167,14 @@ class ItemRepository extends Repository implements IDelete {
             return false;
         }
 
-        $stmt = $this->pdo->prepare('UPDATE clothes SET img_url = :img_url WHERE id = :id');
-        return $stmt->execute([
-            ':img_url' => $dbPath,
-            ':id'      => $itemId,
-        ]);
+        try {
+            $stmt = $this->pdo->prepare('UPDATE clothes SET img_url = :img_url WHERE id = :id');
+            return $stmt->execute([
+                ':img_url' => $dbPath,
+                ':id'      => $itemId,
+            ]);
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
     }
 }
