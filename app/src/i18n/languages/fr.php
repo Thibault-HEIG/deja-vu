@@ -123,4 +123,20 @@ return [
     'err_email_taken' => 'Cette adresse e-mail est déjà utilisée.',
     'register_success' => 'Compte créé avec succès !',
     'register_success_link' => 'Vous pouvez maintenant vous connecter.',
+
+    // login.php
+    'login_title' => 'Se connecter',
+    'password' => 'Mot de passe',
+    'btn_login' => 'Se connecter',
+    'err_login_empty' => 'Tous les champs sont obligatoires.',
+    'err_login_invalid' => 'E-mail ou mot de passe incorrect.',
+    'no_account' => 'Pas encore de compte ?',
+    'register_link' => 'Créer un compte',
+
+    // logout.php
+    'logout_title' => 'Déconnexion réussie',
+    'logout_message' => 'Vous avez été déconnecté·e avec succès.',
+    'back_home' => "Retour à l'accueil",
+    'login_again' => 'Se connecter à nouveau',
+    'logout' => 'Se déconnecter',
     ];

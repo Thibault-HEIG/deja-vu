@@ -8,7 +8,18 @@ require_once __DIR__ . '/../src/databaseSecurity.php';
 require_once __DIR__ . '/../src/ErrorHandler.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 
-$currentUserId = 1; // ID de l'utilisateur actuel (à remplacer par la session plus tard)
+    // Démarre la session
+    session_start();
+
+    // Vérifie si l'utilisateur est authentifié
+    $currentUserId = $_SESSION['user_id'] ?? null;
+
+    // L'utilisateur n'est pas authentifié
+    if (!$currentUserId) {
+        // Redirige vers la page de connexion
+        header('Location: login.php');
+        exit();
+    }
 $t = getTranslations();
 
 $seasonRepo = new SeasonRepository();

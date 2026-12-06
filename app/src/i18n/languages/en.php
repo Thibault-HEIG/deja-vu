@@ -121,4 +121,20 @@ return [
     'err_email_taken' => 'This email address is already in use.',
     'register_success' => 'Account created successfully!',
     'register_success_link' => 'You can now log in.',
+
+    // login.php
+    'login_title' => 'Log in',
+    'password' => 'Password',
+    'btn_login' => 'Log in',
+    'err_login_empty' => 'All fields are required.',
+    'err_login_invalid' => 'Incorrect email or password.',
+    'no_account' => "Don't have an account yet?",
+    'register_link' => 'Create an account',
+
+    // logout.php
+    'logout_title' => 'Logged out',
+    'logout_message' => 'You have been logged out successfully.',
+    'back_home' => 'Back to home',
+    'login_again' => 'Log in again',
+    'logout' => 'Log out',
     ];

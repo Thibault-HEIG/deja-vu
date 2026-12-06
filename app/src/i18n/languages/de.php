@@ -121,4 +121,20 @@ return [
     'err_email_taken' => 'Diese E-Mail-Adresse wird bereits verwendet.',
     'register_success' => 'Konto erfolgreich erstellt!',
     'register_success_link' => 'Du kannst dich jetzt anmelden.',
+
+    // login.php
+    'login_title' => 'Anmelden',
+    'password' => 'Passwort',
+    'btn_login' => 'Anmelden',
+    'err_login_empty' => 'Alle Felder sind erforderlich.',
+    'err_login_invalid' => 'E-Mail oder Passwort falsch.',
+    'no_account' => 'Noch kein Konto?',
+    'register_link' => 'Konto erstellen',
+
+    // logout.php
+    'logout_title' => 'Erfolgreich abgemeldet',
+    'logout_message' => 'Du wurdest erfolgreich abgemeldet.',
+    'back_home' => 'Zurück zur Startseite',
+    'login_again' => 'Erneut anmelden',
+    'logout' => 'Abmelden',
     ];

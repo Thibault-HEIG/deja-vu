@@ -17,7 +17,18 @@ $userRepo = new UserRepository();
 
 $seasons = $seasonRepo->getAll();
 
-$currentUserId = 1; // ID de l'utilisateur actuel
+    // Démarre la session
+    session_start();
+
+    // Vérifie si l'utilisateur est authentifié
+    $currentUserId = $_SESSION['user_id'] ?? null;
+
+    // L'utilisateur n'est pas authentifié
+    if (!$currentUserId) {
+        // Redirige vers la page de connexion
+        header('Location: login.php');
+        exit();
+    }
 $t = getTranslations();
 $user = $userRepo->getById($currentUserId);
 
