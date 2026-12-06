@@ -28,11 +28,44 @@ class UserRepository extends Repository implements IDelete {
         );
     }
 
+
+    public function getByEmail(string $email): ?User {
+        try {
+            $stmt = $this->pdo->prepare("SELECT * FROM users WHERE email = :email");
+            $stmt->execute(['email' => $email]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+
+        if (!$row) {
+            return null;
+        }
+        return new User(
+            $row['name'],
+            (int)$row['id'],
+            $row['secret_token'] ?? '',
+            $row['email'],
+            $row['password']
+        );
+    }
+
     public function insert(User $user): int {
         // Try to generate the token from the email for reproducability
         $secretToken = bin2hex(random_bytes(16)); // Generate a random secret token
-        
-        return 0; // Not implemented yet
+        try {
+            $stmt = $this->pdo->prepare("INSERT INTO users (name, email, password, secret_token) VALUES (:name, :email, :password, :secret_token)");
+            $stmt->execute([
+                'name' => $user->getName(),
+                'email' => $user->getEmail(),
+                'password' => $user->getPassword(),
+                'secret_token' => $secretToken,
+            ]);
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+
+        return (int) $this->pdo->lastInsertId();
     }
 
     public function update(User $user): bool {

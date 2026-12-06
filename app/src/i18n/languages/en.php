@@ -104,4 +104,21 @@ return [
     'err_color_harmony' => 'The color harmony is not valid.',
     'err_season_harmony' => 'The season harmony is not valid.',
     'err_missing_pieces_in_outfit' => 'Unable to create an outfit: a top, a bottom and shoes are required.',
-];
+    
+    // register.php
+    'register_title' => 'Create an account',
+    'name' => 'Name',
+    'email' => 'Email',
+    'password_hint' => 'Password (min. 8 characters)',
+    'confirm_password' => 'Confirm password',
+    'btn_register' => 'Create my account',
+    'already_account' => 'Already have an account?',
+    'login_link' => 'Log in',
+    'err_register_empty' => 'All fields are required.',
+    'err_email_invalid' => 'The email address is not valid.',
+    'err_password_match' => 'The passwords do not match.',
+    'err_password_length' => 'The password must be at least 8 characters long.',
+    'err_email_taken' => 'This email address is already in use.',
+    'register_success' => 'Account created successfully!',
+    'register_success_link' => 'You can now log in.',
+    ];
