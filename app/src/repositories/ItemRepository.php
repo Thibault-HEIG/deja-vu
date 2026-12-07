@@ -7,6 +7,33 @@ require_once __DIR__ . '/../constants.php';
  */
 class ItemRepository extends Repository implements IDelete {
 
+    public function getTotalCount(): int {
+        try {
+            $row = (int) $this->pdo->query('SELECT COUNT(*) AS total FROM clothes')->fetch();
+            return $row['total'] ?? 0;
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+    }
+
+    public function getCountByCategory(): array {
+        try {
+            $stmt = $this->pdo->query(
+                'SELECT category, COUNT(*) AS count FROM clothes GROUP BY category'
+            );
+            $rows = $stmt->fetchAll();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[$row['category']] = (int) $row['count'];
+        }
+
+        return $counts;
+    }
+
     #[Override]
     public function getById(int $id): ?Item {
         try {
@@ -33,7 +60,7 @@ class ItemRepository extends Repository implements IDelete {
         );
     }
 
-    public function getItemsCountByUserId(int $userId): int {
+    public function getCountByUserId(int $userId): int {
         try {
             $stmt = $this->pdo->prepare("SELECT COUNT(*) as count FROM clothes WHERE user_id = :user_id");
             $stmt->execute(['user_id' => $userId]);

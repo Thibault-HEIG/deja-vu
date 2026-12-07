@@ -6,9 +6,9 @@ require_once __DIR__ . '/../src/utilsFunctions.php';
 $itemRepo = new ItemRepository();
 
 $currentUserId = verifyLogin();
-$t = getTranslations();
+$t = setAndGetTranslations();
 
-$clothesCount = $itemRepo->getItemsCountByUserId($currentUserId);
+$clothesCount = $itemRepo->getCountByUserId($currentUserId);
 
 $category = $_GET['category'] ?? '';
 ?>

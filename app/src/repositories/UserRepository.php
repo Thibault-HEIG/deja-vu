@@ -6,6 +6,15 @@ require_once __DIR__ . '/../utilsFunctions.php';
  */
 class UserRepository extends Repository implements IDelete {
 
+    public function getTotalCount(): int {
+        try {
+            $row = (int) $this->pdo->query('SELECT COUNT(*) AS total FROM users')->fetch();
+            return $row['total'] ?? 0;
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+    }
+
     #[Override]
     public function getById(int $userId): ?User {
         try {
@@ -24,7 +33,8 @@ class UserRepository extends Repository implements IDelete {
             $row['email'],
             $row['password'],
             (int)$row['id'],
-            $row['secret_token'] ?? ''
+            $row['secret_token'] ?? '',
+            $row['role']
         );
     }
 
@@ -46,7 +56,8 @@ class UserRepository extends Repository implements IDelete {
             $row['email'],
             $row['password'],
             (int)$row['id'],
-            $row['secret_token'] ?? ''
+            $row['secret_token'] ?? '',
+            $row['role']
         );
     }
 
@@ -54,12 +65,13 @@ class UserRepository extends Repository implements IDelete {
         // Try to generate the token from the email for reproducability
         $secretToken = bin2hex(random_bytes(16)); // Generate a random secret token
         try {
-            $stmt = $this->pdo->prepare("INSERT INTO users (name, email, password, secret_token) VALUES (:name, :email, :password, :secret_token)");
+            $stmt = $this->pdo->prepare("INSERT INTO users (name, email, password, secret_token, role) VALUES (:name, :email, :password, :secret_token, :role)");
             $stmt->execute([
                 'name' => $user->getName(),
                 'email' => $user->getEmail(),
                 'password' => $user->getPassword(),
                 'secret_token' => $secretToken,
+                'role' => $user->getRole(),
             ]);
         } catch (PDOException $exception) {
             throw $exception;
@@ -69,7 +81,24 @@ class UserRepository extends Repository implements IDelete {
     }
 
     public function update(User $user): bool {
-        return false; // Not implemented yet
+        if ($user->getId() === null) {
+            return false;
+        }
+
+        try {
+            $stmt = $this->pdo->prepare(
+                'UPDATE users SET name = :name, email = :email, password = :password, role = :role WHERE id = :id'
+            );
+            return $stmt->execute([
+                'name' => $user->getName(),
+                'email' => $user->getEmail(),
+                'password' => $user->getPassword(),
+                'role' => $user->getRole(),
+                'id' => $user->getId(),
+            ]);
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
     }
 
     #[Override]

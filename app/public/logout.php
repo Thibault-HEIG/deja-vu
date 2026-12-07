@@ -7,7 +7,7 @@ require_once __DIR__ . '/../src/utilsFunctions.php';
 session_start();
 
 
-$t = getTranslations();
+$t = setAndGetTranslations();
 
 // Vérifie si l'utilisateur est authentifié
 $userId = $_SESSION['user_id'] ?? null;

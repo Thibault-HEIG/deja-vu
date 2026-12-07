@@ -15,7 +15,7 @@ function getTargetLanguage(): string {
 }
 
 // Load translation for the given language, or fallback to default if not found
-function getTranslations(): array {
+function setAndGetTranslations(): array {
     $lang = getTargetLanguage();
     $lang_file = __DIR__ . "/languages/{$lang}.php";
 

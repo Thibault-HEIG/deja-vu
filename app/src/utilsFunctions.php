@@ -45,21 +45,41 @@ function errorHandler(array $errors): void {
  * Sinon, redirige vers la page de connexion.
  * Retourne l'id de l'utilisateur connecté.
  */
-    function verifyLogin(): int {
-        // Démarre la session si elle n'est pas déjà démarrée
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
-
-        // Vérifie si l'utilisateur est authentifié
-        $userId = $_SESSION['user_id'] ?? null;
-
-        // L'utilisateur n'est pas authentifié
-        if (!$userId) {
-            header('Location: login.php');
-            exit();
-        }
-
-        return $userId;
+function verifyLogin(): int {
+    // Démarre la session si elle n'est pas déjà démarrée
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
     }
 
+    // Vérifie si l'utilisateur est authentifié
+    $userId = $_SESSION['user_id'] ?? null;
+
+    // L'utilisateur n'est pas authentifié
+    if (!$userId) {
+        header('Location: login.php');
+        exit();
+    }
+
+    return $userId;
+}
+
+function verifyAdmin(): void {
+    // Démarre la session si elle n'est pas déjà démarrée
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    // Vérifie si l'utilisateur est authentifié et est un admin
+    $userId = $_SESSION['user_id'] ?? null;
+    $userRole = $_SESSION['role'] ?? null;
+
+    if (!$userId) {
+        header('Location: login.php');
+        exit();
+    }
+
+    if ($userRole !== 'admin') {
+        // Refuse l'accès avec une erreur 403 Forbidden
+        header('Location: 403.php');
+    }
+}

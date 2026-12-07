@@ -7,7 +7,7 @@ require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 session_start();
 
 
-$t = getTranslations();
+$t = setAndGetTranslations();
 
 
 $errors = [];

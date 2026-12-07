@@ -11,14 +11,11 @@ if (isset($_SESSION['user_id'])) {
     exit();
 }
 
-
-$t = getTranslations();
-
+$t = setAndGetTranslations();
 
 $errors = [];
 
 $email = $_POST['email'] ?? '';
-
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
@@ -36,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Authentification réussie : stocker les informations dans la session
             $_SESSION['user_id'] = $user->getId();
             $_SESSION['username'] = $user->getName();
+            $_SESSION['role'] = $user->getRole();
 
             // Rediriger vers la page d'accueil
             header('Location: index.php');

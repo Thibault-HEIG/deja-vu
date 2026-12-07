@@ -6,7 +6,7 @@ require_once __DIR__ . '/../src/utilsFunctions.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 
 $currentUserId = verifyLogin();
-$t = getTranslations();
+$t = setAndGetTranslations();
 
 $seasonRepo = new SeasonRepository();
 $itemRepo  = new ItemRepository();

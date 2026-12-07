@@ -12,10 +12,10 @@ $userRepo = new UserRepository();
 $seasons = $seasonRepo->getAll();
 
 $currentUserId = verifyLogin();
-$t = getTranslations();
+$t = setAndGetTranslations();
 $user = $userRepo->getById($currentUserId);
 
-$latestOutfit = $outfitRepo->getLatestOutfitByUserId($user->getId());
+$latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
 $errors   = [];
 
 $allItems = $itemRepo->getAllByUserIdAndCategory($user->getId());
@@ -86,7 +86,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </a>
         <div style="display: flex; flex-direction: row; gap: 0.5rem; align-items: center;"> <!-- Provisoire pour tester-->
             <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
-        </div>
         </div>
     </header>
     <section id="hero">

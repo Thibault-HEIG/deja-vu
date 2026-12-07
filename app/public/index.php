@@ -8,11 +8,11 @@ $userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
 
 $currentUserId = verifyLogin();
-$t = getTranslations();
+$t = setAndGetTranslations();
 $user = $userRepo->getById($currentUserId);
 $name = $user->getName();
 
-$latestOutfit = $outfitRepo->getLatestOutfitByUserId($user->getId());
+$latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
 
 $top = $latestOutfit?->getTop();
 $bottom = $latestOutfit?->getBottom();
