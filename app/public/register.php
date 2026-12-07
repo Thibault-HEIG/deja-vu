@@ -41,12 +41,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
             // Insérer le nouvel utilisateur
-            $userRepo->insert(new User($name, $email, $hashedPassword));
+            $userId = $userRepo->insert(new User($name, $email, $hashedPassword));
+            $user = $userRepo->getById($userId);
 
             $success = $t['register_success'];
-
             $name = '';
             $email = '';
+
+            $_SESSION['user_id'] = $user->getId();
+            $_SESSION['username'] = $user->getName();
+            $_SESSION['role'] = $user->getRole();
+            
+            verifyLogin(); // Connecte automatiquement l'utilisateur après l'inscription
+
+            // Rediriger vers la page d'accueil
+            header('Location: index.php');
+            exit();
         }
     }
 }
