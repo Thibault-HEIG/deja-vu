@@ -1,7 +1,5 @@
 <?php
-require_once __DIR__ . '/Repository.php';
-require_once __DIR__ . '/ItemRepository.php';
-require_once __DIR__ . '/../models/Outfit.php';
+require_once __DIR__ . '/../utilsFunctions.php';
 
 class OutfitRepository extends Repository {
     private ItemRepository $itemRepo;

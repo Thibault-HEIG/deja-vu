@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../models/Color.php';
+require_once __DIR__ . '/../utilsFunctions.php';
 
 /**
  * ColorModel — predicts color harmony score between two colors

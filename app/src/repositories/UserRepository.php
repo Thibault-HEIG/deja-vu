@@ -1,7 +1,5 @@
 <?php
-require_once __DIR__ . '/Repository.php';
-require_once __DIR__ . '/IDelete.php';
-require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../utilsFunctions.php';
 
 /**
  * User repository : functions to manage users in the database.

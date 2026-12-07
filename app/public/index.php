@@ -1,8 +1,5 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/repositories/UserRepository.php';
-require_once __DIR__ . '/../src/repositories/OutfitRepository.php';
-require_once __DIR__ . '/../src/algorithm/OutfitGenerator.php';
 require_once __DIR__ . '/../src/constants.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 require_once __DIR__ . '/../src/utilsFunctions.php';

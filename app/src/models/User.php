@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../utilsFunctions.php';
 
 /**
  * User class representing a user.

@@ -1,10 +1,6 @@
 <?php
+require_once __DIR__ . '/../utilsFunctions.php';
 require_once __DIR__ . '/../constants.php';
-require_once __DIR__ . '/../models/Item.php';
-require_once __DIR__ . '/../models/Outfit.php';
-require_once __DIR__ . '/../repositories/ItemRepository.php';
-require_once __DIR__ . '/../repositories/SeasonRepository.php';
-require_once __DIR__ . '/ColorModel.php';
 
 /**
  * OutfitGenerator — picks one item per category to build a coherent outfit.

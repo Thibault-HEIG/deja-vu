@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../utilsFunctions.php';
 
 /*Season : représente une saison (printemps, été, automne, hiver).*/
 class Season {

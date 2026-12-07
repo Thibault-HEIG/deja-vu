@@ -1,12 +1,6 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/repositories/ItemRepository.php';
-require_once __DIR__ . '/../src/repositories/SeasonRepository.php';
-require_once __DIR__ . '/../src/repositories/OutfitRepository.php';
-require_once __DIR__ . '/../src/repositories/UserRepository.php';
-require_once __DIR__ . '/../src/models/User.php';
 require_once __DIR__ . '/../src/databaseSecurity.php';
-require_once __DIR__ . '/../src/algorithm/OutfitGenerator.php';
 require_once __DIR__ . '/../src/utilsFunctions.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 

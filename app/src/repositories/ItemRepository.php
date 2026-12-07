@@ -1,11 +1,6 @@
 <?php
-require_once __DIR__ . '/Repository.php';
-require_once __DIR__ . '/IDelete.php';
-require_once __DIR__ . '/../Database.php';
+require_once __DIR__ . '/../utilsFunctions.php';
 require_once __DIR__ . '/../constants.php';
-require_once __DIR__ . '/../models/Item.php';
-require_once __DIR__ . '/../models/Season.php';
-require_once __DIR__ . '/../models/Color.php';
 
 /**
  * Item repository : functions to manage items in the database.
