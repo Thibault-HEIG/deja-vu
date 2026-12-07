@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/repositories/UserRepository.php';
-require_once __DIR__ . '/../src/ErrorHandler.php';
+require_once __DIR__ . '/../src/utilsFunctions.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 
 session_start();
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <main>
         <h1><?= $t['login_title'] ?></h1>
 
-        <?php ErrorHandler::displayErrors($errors); ?>
+        <?php errorHandler($errors); ?>
 
         <form method="post">
             <label for="email"><?= $t['email'] ?></label>

@@ -34,7 +34,7 @@ session_destroy();
 
         <p><?= $t['logout_message'] ?></p>
 
-        <p><a href="index.php"><?= $t['back_home'] ?></a> | <a href="login.php"><?= $t['login_again'] ?></a></p>
+        <p><a href="login.php"><?= $t['login_again'] ?></a></p>
     </main>
     <?php render('footer'); ?>
 </body>

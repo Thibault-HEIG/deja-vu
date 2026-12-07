@@ -11,11 +11,12 @@ class User {
     private string $email;
     private string $password;
 
-    public function __construct(string $name, ?int $id = null, string $secretToken = '', string $email = '', string $password = '') {        $this->id = $id;
+    public function __construct(string $name, string $email = '', string $hashedPassword = '', ?int $id = null, string $secretToken = '') {
+        $this->id = $id;
         $this->name = $name;
         $this->secretToken = $secretToken;
         $this->email = $email;
-        $this->password = $password;
+        $this->password = $hashedPassword;
     }
 
     public function getId(): ?int {

@@ -5,22 +5,12 @@ require_once __DIR__ . '/../src/repositories/OutfitRepository.php';
 require_once __DIR__ . '/../src/algorithm/OutfitGenerator.php';
 require_once __DIR__ . '/../src/constants.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/utilsFunctions.php';
 
 $userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
 
-    // Démarre la session
-    session_start();
-
-    // Vérifie si l'utilisateur est authentifié
-    $currentUserId = $_SESSION['user_id'] ?? null;
-
-    // L'utilisateur n'est pas authentifié
-    if (!$currentUserId) {
-        // Redirige vers la page de connexion
-        header('Location: login.php');
-        exit();
-    }
+$currentUserId = verifyLogin();
 $t = getTranslations();
 $user = $userRepo->getById($currentUserId);
 $name = $user->getName();

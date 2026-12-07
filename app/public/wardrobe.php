@@ -3,21 +3,11 @@ require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/repositories/ItemRepository.php';
 require_once __DIR__ . '/../src/models/Item.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/utilsFunctions.php';
 
 $itemRepo = new ItemRepository();
 
-    // Démarre la session
-    session_start();
-
-    // Vérifie si l'utilisateur est authentifié
-    $currentUserId = $_SESSION['user_id'] ?? null;
-
-    // L'utilisateur n'est pas authentifié
-    if (!$currentUserId) {
-        // Redirige vers la page de connexion
-        header('Location: login.php');
-        exit();
-    }
+$currentUserId = verifyLogin();
 $t = getTranslations();
 
 $clothesCount = $itemRepo->getItemsCountByUserId($currentUserId);

@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/repositories/UserRepository.php';
-require_once __DIR__ . '/../src/ErrorHandler.php';
+require_once __DIR__ . '/../src/utilsFunctions.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 
 
@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $userRepo = new UserRepository();
 
-        
+
         if ($userRepo->getByEmail($email)) {
             $errors[] = $t['err_email_taken'];
         } else {
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
             // Insérer le nouvel utilisateur
-            $userRepo->insert(new User($name, null, '', $email, $hashedPassword));
+            $userRepo->insert(new User($name, $email, $hashedPassword));
 
             $success = $t['register_success'];
 
@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <main>
         <h1><?= $t['register_title'] ?></h1>
 
-        <?php ErrorHandler::displayErrors($errors); ?>
+        <?php errorHandler($errors); ?>
 
         <?php if ($success) { ?>
             <p><?= htmlspecialchars($success) ?> <a href="login.php"><?= $t['register_success_link'] ?></a></p>

@@ -23,6 +23,8 @@ class UserRepository extends Repository implements IDelete {
         }
         return new User(
             $row['name'],
+            $row['email'],
+            $row['password'],
             (int)$row['id'],
             $row['secret_token'] ?? ''
         );
@@ -43,10 +45,10 @@ class UserRepository extends Repository implements IDelete {
         }
         return new User(
             $row['name'],
-            (int)$row['id'],
-            $row['secret_token'] ?? '',
             $row['email'],
-            $row['password']
+            $row['password'],
+            (int)$row['id'],
+            $row['secret_token'] ?? ''
         );
     }
 

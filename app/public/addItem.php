@@ -5,21 +5,10 @@ require_once __DIR__ . '/../src/repositories/SeasonRepository.php';
 require_once __DIR__ . '/../src/repositories/UserRepository.php';
 require_once __DIR__ . '/../src/constants.php';
 require_once __DIR__ . '/../src/databaseSecurity.php';
-require_once __DIR__ . '/../src/ErrorHandler.php';
+require_once __DIR__ . '/../src/utilsFunctions.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 
-    // Démarre la session
-    session_start();
-
-    // Vérifie si l'utilisateur est authentifié
-    $currentUserId = $_SESSION['user_id'] ?? null;
-
-    // L'utilisateur n'est pas authentifié
-    if (!$currentUserId) {
-        // Redirige vers la page de connexion
-        header('Location: login.php');
-        exit();
-    }
+$currentUserId = verifyLogin();
 $t = getTranslations();
 
 $seasonRepo = new SeasonRepository();
@@ -85,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
-            <?php ErrorHandler::displayErrors($errors) ?>
+            <?php errorHandler($errors) ?>
         <?php } ?>
     </section>
 
