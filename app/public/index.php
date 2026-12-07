@@ -100,7 +100,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     </div>
                 </div>
                 <div class="buttons">
-                    <form action="generateOutfit.php" method="POST" class="reroll-form">
+                    <form action="index.php" method="POST" class="reroll-form">
                         <button type="submit" id="reroll"><?= $t['btn_new_outfit'] ?></button>
                     </form>
                     <a href="generateOutfit.php"><button id="change-param"><?= $t['btn_change_params'] ?></button></a>
