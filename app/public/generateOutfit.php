@@ -1,13 +1,7 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/repositories/ItemRepository.php';
-require_once __DIR__ . '/../src/repositories/SeasonRepository.php';
-require_once __DIR__ . '/../src/repositories/OutfitRepository.php';
-require_once __DIR__ . '/../src/repositories/UserRepository.php';
-require_once __DIR__ . '/../src/models/User.php';
 require_once __DIR__ . '/../src/databaseSecurity.php';
-require_once __DIR__ . '/../src/algorithm/OutfitGenerator.php';
-require_once __DIR__ . '/../src/ErrorHandler.php';
+require_once __DIR__ . '/../src/utilsFunctions.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 
 $seasonRepo = new SeasonRepository();
@@ -17,11 +11,11 @@ $userRepo = new UserRepository();
 
 $seasons = $seasonRepo->getAll();
 
-$currentUserId = 1; // ID de l'utilisateur actuel
-$t = getTranslations();
+$currentUserId = verifyLogin();
+$t = setAndGetTranslations();
 $user = $userRepo->getById($currentUserId);
 
-$latestOutfit = $outfitRepo->getLatestOutfitByUserId($user->getId());
+$latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
 $errors   = [];
 
 $allItems = $itemRepo->getAllByUserIdAndCategory($user->getId());
@@ -73,14 +67,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <div style="display: flex; flex-direction: row; gap: 0.5rem; align-items: center;"> <!-- Provisoire pour tester-->
             <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
         </div>
-        </div>
     </header>
     <section id="hero">
         <h1><?= $t['generate_h1'] ?></h1>
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
-            <?php ErrorHandler::displayErrors($errors) ?>
+            <?php errorHandler($errors) ?>
         <?php } ?>
 
         <form action="./generateOutfit.php" method="POST">

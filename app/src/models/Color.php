@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../utilsFunctions.php';
 
 class Color {
     private int $hue;

@@ -1,7 +1,5 @@
 <?php
-require_once __DIR__ . '/Repository.php';
-require_once __DIR__ . '/ItemRepository.php';
-require_once __DIR__ . '/../models/Outfit.php';
+require_once __DIR__ . '/../utilsFunctions.php';
 
 class OutfitRepository extends Repository {
     private ItemRepository $itemRepo;
@@ -9,6 +7,15 @@ class OutfitRepository extends Repository {
     public function __construct(?ItemRepository $itemRepo = null) {
         parent::__construct();
         $this->itemRepo = $itemRepo ?? new ItemRepository();
+    }
+
+    public function getTotalCount(): int {
+        try {
+            $row = (int) $this->pdo->query('SELECT COUNT(*) AS total FROM results')->fetch();
+            return $row['total'] ?? 0;
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
     }
 
     public function insert(Outfit $outfit): int {
@@ -47,10 +54,10 @@ class OutfitRepository extends Repository {
             return null;
         }
 
-        return $this->createOutfitFromItemIds($row);
+        return $this->createFromItemIds($row);
     }
 
-    public function getLatestOutfitByUserId(int $userId): ?Outfit {
+    public function getLatestByUserId(int $userId): ?Outfit {
         try {
             $stmt = $this->pdo->prepare('
                 SELECT results.*
@@ -70,13 +77,30 @@ class OutfitRepository extends Repository {
             return null;
         }
 
-        return $this->createOutfitFromItemIds($row);
+        return $this->createFromItemIds($row);
+    }
+
+    public function getCountByUserId(int $userId): int {
+        try {
+            $stmt = $this->pdo->prepare('
+                SELECT COUNT(*) AS count
+                FROM results
+                JOIN clothes ON results.id_top = clothes.id
+                WHERE clothes.user_id = :user_id
+            ');
+            $stmt->execute([':user_id' => $userId]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+
+        return (int) ($row['count'] ?? 0);
     }
 
     /**
      * Creates an Outfit entity from a results table row.
      */
-    private function createOutfitFromItemIds(array $row): ?Outfit {
+    private function createFromItemIds(array $row): ?Outfit {
         $top = $this->itemRepo->getById((int)$row['id_top']);
         $bottom = $this->itemRepo->getById((int)$row['id_bottom']);
         $shoes = $this->itemRepo->getById((int)$row['id_shoes']);

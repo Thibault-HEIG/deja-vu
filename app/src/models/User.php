@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../utilsFunctions.php';
 
 /**
  * User class representing a user.
@@ -8,11 +9,24 @@ class User {
     private ?int $id;
     private string $name;
     private string $secretToken;
+    private string $email;
+    private string $password;
+    private string $role;
 
-    public function __construct(string $name, ?int $id = null, string $secretToken = '') {
+    public function __construct(
+        string $name,
+        string $email = '',
+        string $hashedPassword = '',
+        ?int $id = null,
+        string $secretToken = '',
+        string $role = 'user'
+    ) {
         $this->id = $id;
         $this->name = $name;
         $this->secretToken = $secretToken;
+        $this->email = $email;
+        $this->password = $hashedPassword;
+        $this->role = $role;
     }
 
     public function getId(): ?int {
@@ -25,5 +39,17 @@ class User {
 
     public function getSecretToken(): string {
         return $this->secretToken;
+    }
+
+    public function getEmail(): string {
+        return $this->email;
+    }
+
+    public function getPassword(): string {
+        return $this->password;
+    }
+
+    public function getRole(): string {
+        return $this->role;
     }
 }

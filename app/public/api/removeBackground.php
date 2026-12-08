@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../src/utilsFunctions.php';
 
 /**
  * Proxy endpoint: calls ClearBackdrop API to remove the background of an uploaded photo.
@@ -9,7 +10,7 @@
  *            JSON { "error": "Description" } on failure
  */
 require_once __DIR__ . '/../../src/i18n/translationsLoader.php';
-$t = getTranslations();
+$t = setAndGetTranslations();
 
 header('Content-Type: application/json');
 

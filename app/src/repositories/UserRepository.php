@@ -1,12 +1,19 @@
 <?php
-require_once __DIR__ . '/Repository.php';
-require_once __DIR__ . '/IDelete.php';
-require_once __DIR__ . '/../models/User.php';
+require_once __DIR__ . '/../utilsFunctions.php';
 
 /**
  * User repository : functions to manage users in the database.
  */
 class UserRepository extends Repository implements IDelete {
+
+    public function getTotalCount(): int {
+        try {
+            $row = (int) $this->pdo->query('SELECT COUNT(*) AS total FROM users')->fetch();
+            return $row['total'] ?? 0;
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+    }
 
     #[Override]
     public function getById(int $userId): ?User {
@@ -23,20 +30,75 @@ class UserRepository extends Repository implements IDelete {
         }
         return new User(
             $row['name'],
+            $row['email'],
+            $row['password'],
             (int)$row['id'],
-            $row['secret_token'] ?? ''
+            $row['secret_token'] ?? '',
+            $row['role']
+        );
+    }
+
+
+    public function getByEmail(string $email): ?User {
+        try {
+            $stmt = $this->pdo->prepare("SELECT * FROM users WHERE email = :email");
+            $stmt->execute(['email' => $email]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+
+        if (!$row) {
+            return null;
+        }
+        return new User(
+            $row['name'],
+            $row['email'],
+            $row['password'],
+            (int)$row['id'],
+            $row['secret_token'] ?? '',
+            $row['role']
         );
     }
 
     public function insert(User $user): int {
         // Try to generate the token from the email for reproducability
         $secretToken = bin2hex(random_bytes(16)); // Generate a random secret token
-        
-        return 0; // Not implemented yet
+        try {
+            $stmt = $this->pdo->prepare("INSERT INTO users (name, email, password, secret_token, role) VALUES (:name, :email, :password, :secret_token, :role)");
+            $stmt->execute([
+                'name' => $user->getName(),
+                'email' => $user->getEmail(),
+                'password' => $user->getPassword(),
+                'secret_token' => $secretToken,
+                'role' => $user->getRole(),
+            ]);
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+
+        return (int) $this->pdo->lastInsertId();
     }
 
     public function update(User $user): bool {
-        return false; // Not implemented yet
+        if ($user->getId() === null) {
+            return false;
+        }
+
+        try {
+            $stmt = $this->pdo->prepare(
+                'UPDATE users SET name = :name, email = :email, password = :password, role = :role WHERE id = :id'
+            );
+            return $stmt->execute([
+                'name' => $user->getName(),
+                'email' => $user->getEmail(),
+                'password' => $user->getPassword(),
+                'role' => $user->getRole(),
+                'id' => $user->getId(),
+            ]);
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
     }
 
     #[Override]

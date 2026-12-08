@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS users (
     name VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-    secret_token VARCHAR(32) NOT NULL UNIQUE
+    secret_token VARCHAR(32) NOT NULL UNIQUE,
+    role VARCHAR(20) NOT NULL DEFAULT 'user'
 );
 
 

@@ -1,25 +1,21 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/repositories/UserRepository.php';
-require_once __DIR__ . '/../src/repositories/OutfitRepository.php';
-require_once __DIR__ . '/../src/repositories/ItemRepository.php';
-require_once __DIR__ . '/../src/algorithm/OutfitGenerator.php';
 require_once __DIR__ . '/../src/constants.php';
 require_once __DIR__ . '/../src/databaseSecurity.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/utilsFunctions.php';
 
 $userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
 $itemRepo = new ItemRepository();
 
-$currentUserId = 1; // ID de l'utilisateur actuel
-$t = getTranslations();
+$currentUserId = verifyLogin();
+$t = setAndGetTranslations();
 $user = $userRepo->getById($currentUserId);
 $name = $user->getName();
 
+$latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
 $errors = [];
-
-$latestOutfit = $outfitRepo->getLatestOutfitByUserId($user->getId());
 
 $top = $latestOutfit?->getTop();
 $bottom = $latestOutfit?->getBottom();
