@@ -1,11 +1,13 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/constants.php';
+require_once __DIR__ . '/../src/databaseSecurity.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 require_once __DIR__ . '/../src/utilsFunctions.php';
 
 $userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
+$itemRepo = new ItemRepository();
 
 $currentUserId = verifyLogin();
 $t = setAndGetTranslations();
@@ -13,12 +15,47 @@ $user = $userRepo->getById($currentUserId);
 $name = $user->getName();
 
 $latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
+$errors = [];
 
 $top = $latestOutfit?->getTop();
 $bottom = $latestOutfit?->getBottom();
 $shoes = $latestOutfit?->getShoes();
 $jacket = $latestOutfit?->getJacket();
 $accessory = $latestOutfit?->getAccessory();
+
+// Reroll
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
+    if (!isset($latestOutfit)) {
+        $errors[] = "Aucun paramètre défini."; // TODO : Translate at merge
+    } else {
+        $seedItemId = $latestOutfit->getSeedItemId();
+        $seedItem = isset($seedItemId) ? $itemRepo->getById($seedItemId) : null;
+        $seasonId = $latestOutfit->getSeasonWishId();
+        $seasonHarmony = $latestOutfit->getSeasonHarmony();
+        $colorHarmony = $latestOutfit->getColorHarmony();
+
+        $errors = getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
+
+        if (empty($errors)) {
+            $outfitGenerator = new OutfitGenerator(
+                $user->getId(),
+                $colorHarmony,
+                $seasonHarmony,
+                $seedItem,
+                $seasonId
+            );
+            try {
+                $outfit = $outfitGenerator->generateOutfit();
+                $outfitRepo->insert($outfit);
+                header('Location: index.php');
+                exit;
+            } catch (RuntimeException $e) {
+                $errors[] = $e->getMessage();
+            }
+        }
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -64,7 +101,9 @@ $accessory = $latestOutfit?->getAccessory();
                     </div>
                 </div>
                 <div class="buttons">
-                    <a href="index.php"><button id="reroll"><?= $t['btn_new_outfit'] ?></button></a>
+                    <form action="index.php" method="POST" class="reroll-form">
+                        <button type="submit" id="reroll"><?= $t['btn_new_outfit'] ?></button>
+                    </form>
                     <a href="generateOutfit.php"><button id="change-param"><?= $t['btn_change_params'] ?></button></a>
                 </div>
             <?php } else { ?>

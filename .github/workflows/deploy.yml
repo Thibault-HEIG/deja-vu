@@ -45,3 +45,5 @@ jobs:
             links.md
             compose.yaml
             README.md
+            AGENTS.md
+            **/AGENTS.md
