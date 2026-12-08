@@ -62,7 +62,7 @@ class OutfitGenerator {
         $this->seasonHarmonyWeight = $seasonHarmonyWeight;
         $this->seedItem = $seedItem;
         $this->seasonWishId = $seasonWishId;
-        $this->seasonWish = isset($this->seasonWish) ? $seasonRepo->getById($seasonWishId)->getAvgTemperature() : null;
+        $this->seasonWish = isset($this->seasonWishId) ? $seasonRepo->getById($seasonWishId)->getAvgTemperature() : null;
         $this->modelTemperature = $modelTemperature;
         $this->maxTemperatureDifference = $seasonRepo->getMaxTemperatureDifference();
         $this->colorModel = new ColorModel(__DIR__ . '/model.json');
@@ -250,7 +250,7 @@ class OutfitGenerator {
      */
     private function computeSeasonScoreAbsolute(int $seasonTemp): float {
         $tempDifference = abs($seasonTemp - $this->seasonWish);
-        return $tempDifference / $this->maxTemperatureDifference;
+        return 1.0 - ($tempDifference / $this->maxTemperatureDifference);
     }
 
     /**
@@ -259,7 +259,7 @@ class OutfitGenerator {
      */
     private function computeSeasonScoreRelative(int $seasonTemp1, int $seasonTemp2): float {
         $tempDifference = abs($seasonTemp1 - $seasonTemp2);
-        return $tempDifference / $this->maxTemperatureDifference;
+        return 1.0 - ($tempDifference / $this->maxTemperatureDifference);
     }
 
     /**

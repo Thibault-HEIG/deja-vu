@@ -32,33 +32,13 @@ $seasonHarmony = isset($_POST['harmony']) ? (float) $_POST['harmony'] : ($latest
 $colorHarmony = (float) 1.0 - $seasonHarmony;
 $seasonId = isset($_POST['season_id']) ? (int) $_POST['season_id'] : ($latestOutfit?->getSeasonWishId() ?? null);
 
-function getErrors(?int $seedItemId, ?int $seasonId, float $colorHarmony, float $seasonHarmony): array {
-    global $t;
-    $itemRepo = new ItemRepository();
-    $seasonRepo = new SeasonRepository();
-    $errors = [];
-    if (isset($seedItemId) && $itemRepo->getById($seedItemId) === null) {
-        $errors[] = $t['err_item_not_found'];
-    }
-    if (isset($seasonId) && $seasonRepo->getById($seasonId) === null) {
-        $errors[] = $t['err_season_invalid'];
-    }
-    if ($colorHarmony > 1 || $colorHarmony < 0) {
-        $errors[] = $t['err_color_harmony'];
-    }
-    if ($seasonHarmony > 1 || $seasonHarmony < 0) {
-        $errors[] = $t['err_season_harmony'];
-    }
-    return $errors;
-}
-
 // Gestion de la soumission du formulaire
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $seedItem = isset($seedItemId) ? $itemRepo->getById($seedItemId) : null;
     $seasonWish = isset($seasonId) ? $seasonRepo->getById($seasonId)->getAvgTemperature() : null;
 
-    $errors = getErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
+    $errors = getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
 
     if (empty($errors)) {
         $outfitGenerator = new OutfitGenerator(

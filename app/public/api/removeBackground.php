@@ -8,8 +8,8 @@
  * Response : JSON { "tmpFile": "img/tmp/tmp_xyz.png" } on success
  *            JSON { "error": "Description" } on failure
  */
-require_once __DIR__ . '/../../src/i18n/lang.php';
-global $t;
+require_once __DIR__ . '/../../src/i18n/translationsLoader.php';
+$t = getTranslations();
 
 header('Content-Type: application/json');
 

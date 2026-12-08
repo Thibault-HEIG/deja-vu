@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../src/constants.php';
+require_once __DIR__ . '/repositories/ItemRepository.php';
+require_once __DIR__ . '/repositories/SeasonRepository.php';
 
 function getInputErrors(array $upload, string $tmpFile, string $category, int $season_id, Color $color, int $rate): array {
     $errors = array_merge(
@@ -82,4 +84,24 @@ function getRateInputErrors(int $rate): array {
     } else {
         return [];
     }
+}
+
+function getOutfitGenErrors(?int $seedItemId, ?int $seasonId, float $colorHarmony, float $seasonHarmony): array {
+    global $t;
+    $itemRepo = new ItemRepository();
+    $seasonRepo = new SeasonRepository();
+    $errors = [];
+    if (isset($seedItemId) && $itemRepo->getById($seedItemId) === null) {
+        $errors[] = $t['err_item_not_found'];
+    }
+    if (isset($seasonId) && $seasonRepo->getById($seasonId) === null) {
+        $errors[] = $t['err_season_invalid'];
+    }
+    if ($colorHarmony > 1 || $colorHarmony < 0) {
+        $errors[] = $t['err_color_harmony'];
+    }
+    if ($seasonHarmony > 1 || $seasonHarmony < 0) {
+        $errors[] = $t['err_season_harmony'];
+    }
+    return $errors;
 }

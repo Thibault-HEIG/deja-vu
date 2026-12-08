@@ -1,5 +1,9 @@
 # App de garde-robe
 
+> [!CAUTION]
+>
+> This version is not up-to-date. Don't consider it as a source of truth !
+
 Une garde-robe numérique qui regroupe tous vos vêtements en photo et vous suggère des tenues harmonieuses au quotidien.
 
 **Membres de l'équipe**

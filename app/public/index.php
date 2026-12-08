@@ -2,12 +2,15 @@
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/repositories/UserRepository.php';
 require_once __DIR__ . '/../src/repositories/OutfitRepository.php';
+require_once __DIR__ . '/../src/repositories/ItemRepository.php';
 require_once __DIR__ . '/../src/algorithm/OutfitGenerator.php';
 require_once __DIR__ . '/../src/constants.php';
+require_once __DIR__ . '/../src/databaseSecurity.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 
 $userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
+$itemRepo = new ItemRepository();
 
 $currentUserId = 1; // ID de l'utilisateur actuel
 $t = getTranslations();
@@ -28,30 +31,32 @@ $accessory = $latestOutfit?->getAccessory();
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if (!isset($latestOutfit)) {
-        $errors[] = "Aucun paramètre défini.";
-    }
+        $errors[] = "Aucun paramètre défini."; // TODO : Translate at merge
+    } else {
+        $seedItemId = $latestOutfit->getSeedItemId();
+        $seedItem = isset($seedItemId) ? $itemRepo->getById($seedItemId) : null;
+        $seasonId = $latestOutfit->getSeasonWishId();
+        $seasonHarmony = $latestOutfit->getSeasonHarmony();
+        $colorHarmony = $latestOutfit->getColorHarmony();
 
-    $seedItemId = $latestOutfit->getSeedItemId();
-    $seedItem = $itemRepo->getById($seedItemId);
-    $seasonId = $latestOutfit->getSeasonWishId();
-    $seasonHarmony = $latestOutfit->getSeasonHarmony();
-    $colorHarmony = $latestOutfit->getColorHarmony();
+        $errors = getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
 
-    $errors = getErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
-
-    if (empty($errors)) {
-        $outfitGenerator = new OutfitGenerator(
-            $user->getId(),
-            $colorHarmony,
-            $seasonHarmony,
-            $seedItem,
-            $seasonId
-        );
-        try {
-            $outfit = $outfitGenerator->generateOutfit();
-            $outfitRepo->insert($outfit);
-        } catch (RuntimeException $e) {
-            $errors[] = $e->getMessage();
+        if (empty($errors)) {
+            $outfitGenerator = new OutfitGenerator(
+                $user->getId(),
+                $colorHarmony,
+                $seasonHarmony,
+                $seedItem,
+                $seasonId
+            );
+            try {
+                $outfit = $outfitGenerator->generateOutfit();
+                $outfitRepo->insert($outfit);
+                header('Location: index.php');
+                exit;
+            } catch (RuntimeException $e) {
+                $errors[] = $e->getMessage();
+            }
         }
     }
 }
