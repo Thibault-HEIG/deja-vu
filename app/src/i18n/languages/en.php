@@ -37,6 +37,8 @@ return [
     'add_item_description' => 'Déjà-vu - Add an item',
     'photo' => 'Photo',
     'preview' => 'Preview',
+    'removing_background' => 'Removing background...',
+    'bg_removed' => 'Background removed ✓',
 
     // addItem.php: category-select form group
     'type' => 'Type',
@@ -104,6 +106,9 @@ return [
     'err_color_harmony' => 'The color harmony is not valid.',
     'err_season_harmony' => 'The season harmony is not valid.',
     'err_missing_pieces_in_outfit' => 'Unable to create an outfit: a top, a bottom and shoes are required.',
+
+    // Error messages: index.php reroll
+    'err_no_params_defined' => 'No settings are defined to create an outfit.',
     
     // register.php
     'register_title' => 'Create an account',

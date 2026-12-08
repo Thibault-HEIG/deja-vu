@@ -27,7 +27,7 @@ $accessory = $latestOutfit?->getAccessory();
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if (!isset($latestOutfit)) {
-        $errors[] = "Aucun paramètre défini."; // TODO : Translate at merge
+        $errors[] = $t['err_no_params_defined'];
     } else {
         $seedItemId = $latestOutfit->getSeedItemId();
         $seedItem = isset($seedItemId) ? $itemRepo->getById($seedItemId) : null;
@@ -70,7 +70,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <img src="img/icons/hanger.svg" id="wardrobe-icon">
             <span><?= $t['nav_wardrobe'] ?></span>
         </a>
-        <div style="display: flex; flex-direction: row; gap: 0.5rem; align-items: center;"> <!-- TO-DO remove inline CSS -->
+        <div>
             <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
         </div>
     </header>
@@ -80,6 +80,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <h1><?= $t['hello'] ?> <?= htmlspecialchars($name) ?></h1>
             <h2><?= $t['index_title'] ?></h2>
             <p><?= $t['index_subtitle'] ?></p>
+            <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
+                <?php ErrorHandler::displayErrors($errors) ?>
+            <?php } ?>
         </section>
         <section id="outfit">
             <?php if (isset($latestOutfit)) { ?>

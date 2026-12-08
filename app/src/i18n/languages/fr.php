@@ -106,6 +106,9 @@ return [
     'err_color_harmony' => "L'harmonie de couleur n'est pas valide.",
     'err_season_harmony' => "L'harmonie de saison n'est pas valide.",
     'err_missing_pieces_in_outfit' => 'Impossible de générer une tenue : haut, bas et chaussures sont obligatoires.',
+
+    // Error messages: index.php reroll
+    'err_no_params_defined' => "Aucun paramètre n'est défini pour créer une tenue.",
     
     // register.php
     'register_title' => 'Créer un compte',

@@ -37,6 +37,8 @@ return [
     'add_item_description' => 'Déjà-vu - Kleidungsstück hinzufügen',
     'photo' => 'Foto',
     'preview' => 'Vorschau',
+    'removing_background' => 'Hintergrund wird entfernt...',
+    'bg_removed' => 'Hintergrund entfernt ✓',
 
     // addItem.php: category-select form group
     'type' => 'Art',
@@ -104,6 +106,9 @@ return [
     'err_color_harmony' => 'Die Farbharmonie ist ungültig.',
     'err_season_harmony' => 'Die Jahreszeitenharmonie ist ungültig.',
     'err_missing_pieces_in_outfit' => 'Outfit kann nicht erstellt werden: Oberteil, Unterteil und Schuhe sind erforderlich.',
+
+    // Error messages: index.php reroll
+    'err_no_params_defined' => 'Es sind keine Einstellungen festgelegt, um ein Outfit zu erstellen.',
     
     // register.php
     'register_title' => 'Konto erstellen',
