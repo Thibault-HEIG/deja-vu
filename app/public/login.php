@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <main>
         <h1><?= $t['login_title'] ?></h1>
 
-        <?php displayErrors($errors); ?>
+        <?php (new Message('error', $errors))->display(); ?>
 
         <form method="post">
             <label for="email"><?= $t['email'] ?></label>

@@ -25,22 +25,6 @@ spl_autoload_register(function (string $class): void {
 });
 
 /**
- * Affiche les erreurs d'un formulaire.
- */
-function displayErrors(array $errors): void {
-    global $t;
-    if (!empty($errors)) {
-        echo "<p>" . htmlspecialchars($t['form_has_errors']) . "</p>";
-        echo "<ul>";
-        foreach ($errors as $error) {
-            echo "<li>" . htmlspecialchars($error) . "</li>";
-        }
-        echo "</ul>";
-    }
-}
-
-
-/**
  * Vérifie que l'utilisateur est connecté.
  * Sinon, redirige vers la page de connexion.
  * Retourne l'id de l'utilisateur connecté.

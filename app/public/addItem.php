@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
-            <?php displayErrors($errors) ?>
+            <?php (new Message('error', $errors))->display(); ?>
         <?php } ?>
     </section>
 

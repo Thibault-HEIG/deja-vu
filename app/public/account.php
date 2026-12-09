@@ -80,7 +80,7 @@ $outfitsCount = $outfitRepo->getCountByUserId($userId);
             <p><?= htmlspecialchars($user->getEmail()) ?></p>
         </div>
 
-        <?php displayErrors($errors); ?>
+        <?php (new Message('error', $errors))->display(); ?>
 
         <form class="account-section" method="post">
             <h2><?= $t['account_profile'] ?></h2>

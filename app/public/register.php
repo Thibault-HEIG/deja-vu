@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <main>
         <h1><?= $t['register_title'] ?></h1>
 
-        <?php displayErrors($errors); ?>
+        <?php (new Message('error', $errors))->display(); ?>
 
         <form method="post">
             <label for="name"><?= $t['name'] ?></label>
