@@ -69,10 +69,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <?php displayErrors($errors); ?>
 
-        <?php if ($success) { ?>
-            <p><?= htmlspecialchars($success) ?> <a href="login.php"><?= $t['register_success_link'] ?></a></p>
-        <?php } ?>
-
         <form method="post">
             <label for="name"><?= $t['name'] ?></label>
             <input type="text" id="name" name="name" value="<?= htmlspecialchars($name) ?>" required autofocus>
