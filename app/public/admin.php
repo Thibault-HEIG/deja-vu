@@ -40,7 +40,7 @@ $categories = [
     <main>
         <h1><?= htmlspecialchars($t['admin_dashboard']) ?></h1>
 
-        <section aria-label="<?= htmlspecialchars($t['admin_statistics']) ?>">
+        <section>
             <article>
                 <h2><?= htmlspecialchars($t['admin_registered_users']) ?></h2>
                 <p><?= htmlspecialchars($userCount) ?></p>
@@ -59,8 +59,8 @@ $categories = [
             </div>
         </section>
 
-        <section aria-labelledby="category-distribution">
-            <h2 id="category-distribution"><?= htmlspecialchars($t['admin_category_distribution']) ?></h2>
+        <section>
+            <h2><?= htmlspecialchars($t['admin_category_distribution']) ?></h2>
             <?php foreach ($categories as $category => $label) {
                 $count = (int) ($categoryCounts[$category] ?? 0);
                 $percentage = $itemCount > 0 ? $count / $itemCount * 100 : 0;
