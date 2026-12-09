@@ -12,7 +12,6 @@ $userId = verifyLogin();
 $user = $userRepo->getById($userId);
 
 $errors = [];
-$success = '';
 $name = $user->getName();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -23,7 +22,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $updatedUser = new User($name, $user->getEmail(), $user->getPassword(), $user->getId(), $user->getSecretToken(), $user->getRole());
             if ($userRepo->update($updatedUser)) {
-                $success = $t['account_profile_updated'];
                 $_SESSION['username'] = $name;
                 $user = $updatedUser;
             }
@@ -48,7 +46,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $user->getRole()
             );
             if ($userRepo->update($updatedUser)) {
-                $success = $t['account_password_updated'];
                 $user = $updatedUser;
             }
         }
@@ -84,9 +81,6 @@ $outfitsCount = $outfitRepo->getCountByUserId($userId);
         </div>
 
         <?php displayErrors($errors); ?>
-        <?php if ($success !== '') { ?>
-            <p class="account-success" role="status"><?= htmlspecialchars($success) ?></p>
-        <?php } ?>
 
         <form class="account-section" method="post">
             <h2><?= $t['account_profile'] ?></h2>
