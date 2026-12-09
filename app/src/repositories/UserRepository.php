@@ -62,8 +62,7 @@ class UserRepository extends Repository implements IDelete {
     }
 
     public function insert(User $user): int {
-        // Try to generate the token from the email for reproducability
-        $secretToken = bin2hex(random_bytes(16)); // Generate a random secret token
+        $secretToken = bin2hex(random_bytes(16)); 
         try {
             $stmt = $this->pdo->prepare("INSERT INTO users (name, email, password, secret_token, role) VALUES (:name, :email, :password, :secret_token, :role)");
             $stmt->execute([

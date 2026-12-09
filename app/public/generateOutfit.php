@@ -83,7 +83,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <!-- Hidden input carrying the selected item ID -->
                 <input type="hidden" id="seed-item-id" name="seed_item_id" value="">
                 <!-- Button that opens the wardrobe popup -->
-                <div class="seed-trigger" data-label-empty="<?= $t['select'] ?>" data-label-selected="<?= $t['change_item'] ?>>
+                <div class="seed-trigger" data-label-empty="<?= $t['select'] ?>" data-label-selected="<?= $t['change_item'] ?>">
                     <img src="" alt=" <?= $t['preview'] ?>">
                     <span><?= $t['select'] ?></span>
                 </div>

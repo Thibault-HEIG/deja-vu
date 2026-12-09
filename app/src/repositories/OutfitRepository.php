@@ -11,8 +11,8 @@ class OutfitRepository extends Repository {
 
     public function getTotalCount(): int {
         try {
-            $row = (int) $this->pdo->query('SELECT COUNT(*) AS total FROM results')->fetch();
-            return $row['total'] ?? 0;
+            $row = $this->pdo->query('SELECT COUNT(*) AS total FROM results')->fetch();
+            return (int) $row['total'] ?? 0;
         } catch (PDOException $exception) {
             throw $exception;
         }
