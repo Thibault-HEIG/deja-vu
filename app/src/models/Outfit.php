@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../utilsFunctions.php';
 
 /**
  * Outfit class representing an outfit and its generation metadata.

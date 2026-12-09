@@ -1,6 +1,5 @@
 <?php
-require_once __DIR__ . '/IGet.php';
-require_once __DIR__ . '/../Database.php';
+require_once __DIR__ . '/../utilsFunctions.php';
 
 abstract class Repository implements IGet {
     protected PDO $pdo;

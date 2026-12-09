@@ -1,6 +1,5 @@
 <?php
-require_once __DIR__ . '/Repository.php';
-require_once __DIR__ . '/../models/Season.php';
+require_once __DIR__ . '/../utilsFunctions.php';
 
 class SeasonRepository extends Repository {
 

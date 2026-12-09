@@ -1,10 +1,6 @@
 <?php
+require_once __DIR__ . '/../utilsFunctions.php';
 require_once __DIR__ . '/../constants.php';
-require_once __DIR__ . '/../models/Item.php';
-require_once __DIR__ . '/../models/Outfit.php';
-require_once __DIR__ . '/../repositories/ItemRepository.php';
-require_once __DIR__ . '/../repositories/SeasonRepository.php';
-require_once __DIR__ . '/ColorModel.php';
 
 /**
  * OutfitGenerator — picks one item per category to build a coherent outfit.
@@ -62,7 +58,7 @@ class OutfitGenerator {
         $this->seasonHarmonyWeight = $seasonHarmonyWeight;
         $this->seedItem = $seedItem;
         $this->seasonWishId = $seasonWishId;
-        $this->seasonWish = isset($this->seasonWish) ? $seasonRepo->getById($seasonWishId)->getAvgTemperature() : null;
+        $this->seasonWish = isset($this->seasonWishId) ? $seasonRepo->getById($seasonWishId)->getAvgTemperature() : null;
         $this->modelTemperature = $modelTemperature;
         $this->maxTemperatureDifference = $seasonRepo->getMaxTemperatureDifference();
         $this->colorModel = new ColorModel(__DIR__ . '/model.json');
@@ -147,8 +143,8 @@ class OutfitGenerator {
         }
 
         if ($slots['top'] === null || $slots['bottom'] === null || $slots['shoes'] === null) {
-            global $language;
-            throw new RuntimeException(TRANSLATIONS[$language]['err_missing_pieces_in_outfit']);
+            global $t;
+            throw new RuntimeException($t['err_missing_pieces_in_outfit']);
         }
 
         return new Outfit(
@@ -177,7 +173,7 @@ class OutfitGenerator {
         if (empty($candidates)) {
             return null;
         }
-        
+
         // temp ≈ 0 → always the best (and avoids division by zero)
         if ($this->modelTemperature <= 0.01) {
             return $candidates[0]['item'];
@@ -250,7 +246,7 @@ class OutfitGenerator {
      */
     private function computeSeasonScoreAbsolute(int $seasonTemp): float {
         $tempDifference = abs($seasonTemp - $this->seasonWish);
-        return $tempDifference / $this->maxTemperatureDifference;
+        return 1.0 - ($tempDifference / $this->maxTemperatureDifference);
     }
 
     /**
@@ -259,7 +255,7 @@ class OutfitGenerator {
      */
     private function computeSeasonScoreRelative(int $seasonTemp1, int $seasonTemp2): float {
         $tempDifference = abs($seasonTemp1 - $seasonTemp2);
-        return $tempDifference / $this->maxTemperatureDifference;
+        return 1.0 - ($tempDifference / $this->maxTemperatureDifference);
     }
 
     /**

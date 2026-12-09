@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/Season.php';
+require_once __DIR__ . '/../utilsFunctions.php';
 require_once __DIR__ . '/../constants.php';
 /**
  * Item class representing an item.

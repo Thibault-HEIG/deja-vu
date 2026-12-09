@@ -1,16 +1,38 @@
 <?php
-require_once __DIR__ . '/Repository.php';
-require_once __DIR__ . '/IDelete.php';
-require_once __DIR__ . '/../Database.php';
+require_once __DIR__ . '/../utilsFunctions.php';
 require_once __DIR__ . '/../constants.php';
-require_once __DIR__ . '/../models/Item.php';
-require_once __DIR__ . '/../models/Season.php';
-require_once __DIR__ . '/../models/Color.php';
 
 /**
  * Item repository : functions to manage items in the database.
  */
 class ItemRepository extends Repository implements IDelete {
+
+    public function getTotalCount(): int {
+        try {
+            $row = $this->pdo->query('SELECT COUNT(*) AS total FROM clothes')->fetch();
+            return (int) $row['total'] ?? 0;
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+    }
+
+    public function getCountByCategory(): array {
+        try {
+            $stmt = $this->pdo->query(
+                'SELECT category, COUNT(*) AS count FROM clothes GROUP BY category'
+            );
+            $rows = $stmt->fetchAll();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[$row['category']] = (int) $row['count'];
+        }
+
+        return $counts;
+    }
 
     #[Override]
     public function getById(int $id): ?Item {
@@ -38,7 +60,7 @@ class ItemRepository extends Repository implements IDelete {
         );
     }
 
-    public function getItemsCountByUserId(int $userId): int {
+    public function getCountByUserId(int $userId): int {
         try {
             $stmt = $this->pdo->prepare("SELECT COUNT(*) as count FROM clothes WHERE user_id = :user_id");
             $stmt->execute(['user_id' => $userId]);

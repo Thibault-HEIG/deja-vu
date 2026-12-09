@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/utilsFunctions.php';
 /**
  * Database class for managing the PDO connection.
  */
