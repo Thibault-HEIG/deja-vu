@@ -73,7 +73,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
-            <?php errorHandler($errors) ?>
+            <?php displayErrors($errors) ?>
         <?php } ?>
 
         <form action="./generateOutfit.php" method="POST">

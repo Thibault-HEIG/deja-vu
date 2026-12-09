@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['user_id'] = $user->getId();
             $_SESSION['username'] = $user->getName();
             $_SESSION['role'] = $user->getRole();
-            
+
             verifyLogin(); // Connecte automatiquement l'utilisateur après l'inscription
 
             // Rediriger vers la page d'accueil
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <main>
         <h1><?= $t['register_title'] ?></h1>
 
-        <?php errorHandler($errors); ?>
+        <?php displayErrors($errors); ?>
 
         <?php if ($success) { ?>
             <p><?= htmlspecialchars($success) ?> <a href="login.php"><?= $t['register_success_link'] ?></a></p>

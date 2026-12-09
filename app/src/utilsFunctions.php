@@ -27,7 +27,7 @@ spl_autoload_register(function (string $class): void {
 /**
  * Affiche les erreurs d'un formulaire.
  */
-function errorHandler(array $errors): void {
+function displayErrors(array $errors): void {
     global $t;
     if (!empty($errors)) {
         echo "<p>" . htmlspecialchars($t['form_has_errors']) . "</p>";

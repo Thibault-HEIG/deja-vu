@@ -81,7 +81,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <h2><?= $t['index_title'] ?></h2>
             <p><?= $t['index_subtitle'] ?></p>
             <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
-                <?php ErrorHandler::displayErrors($errors) ?>
+                <?php displayErrors($errors) ?>
             <?php } ?>
         </section>
         <section id="outfit">

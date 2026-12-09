@@ -83,7 +83,7 @@ $outfitsCount = $outfitRepo->getCountByUserId($userId);
             <p><?= htmlspecialchars($user->getEmail()) ?></p>
         </div>
 
-        <?php errorHandler($errors); ?>
+        <?php displayErrors($errors); ?>
         <?php if ($success !== '') { ?>
             <p class="account-success" role="status"><?= htmlspecialchars($success) ?></p>
         <?php } ?>
