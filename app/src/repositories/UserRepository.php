@@ -119,4 +119,18 @@ class UserRepository extends Repository implements IDelete {
         }
         return $row['secret_token'];
     }
+
+    public function getDemoUserId(): int {
+        try {
+            $stmt = $this->pdo->query("SELECT id FROM users WHERE role = 'demo' LIMIT 1");
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+
+        if (!$row) {
+            throw new Exception("Demo user not found.");
+        }
+        return (int) $row['id'];
+    }
 }

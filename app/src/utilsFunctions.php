@@ -40,7 +40,7 @@ function verifyLogin(): int {
 
     // L'utilisateur n'est pas authentifié
     if (!$userId) {
-        header('Location: login.php');
+        header('Location: welcome.php');
         exit();
     }
 

@@ -1,18 +1,25 @@
 <?php
-require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/constants.php';
-require_once __DIR__ . '/../src/databaseSecurity.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
+require_once __DIR__ . '/../../src/renderer.php';
+require_once __DIR__ . '/../../src/constants.php';
+require_once __DIR__ . '/../../src/databaseSecurity.php';
+require_once __DIR__ . '/../../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../../src/utilsFunctions.php';
 
 $userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
 $itemRepo = new ItemRepository();
 
-$currentUserId = verifyLogin();
+$currentUserId = $userRepo->getDemoUserId();
 $t = setAndGetTranslations();
 $user = $userRepo->getById($currentUserId);
 $name = $user->getName();
+if ($user->getRole() !== 'demo') {
+    header('Location: welcome.php');
+    exit();
+}
+$_SESSION['user_id'] = $currentUserId;
+$_SESSION['username'] = $name;
+$_SESSION['role'] = $user->getRole();
 
 $latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
 $errors = [];
@@ -48,7 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             try {
                 $outfit = $outfitGenerator->generateOutfit();
                 $outfitRepo->insert($outfit);
-                header('Location: index.php');
+                header('Location: demo.php');
                 exit;
             } catch (RuntimeException $e) {
                 $errors[] = $e->getMessage();
@@ -61,14 +68,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($t['lang']) ?>">
 
-<?php render('head', ['title' => $t['index_title'], 'description' => $t['site_description']]); ?>
+<?php render('head', ['title' => '', 'Page de démo' => 'Cette page permet de tester l\'application sans créer de compte.']); ?>
 
 <body>
     <header>
         <img src="img/logo_light.svg" id="logo">
-        <a href="wardrobe.php">
-            <img src="img/icons/hanger.svg" id="wardrobe-icon">
-            <span><?= $t['nav_wardrobe'] ?></span>
+        <a href="register.php">
+            <img src="img/icons/settings.svg">
+            <span>Créer un compte</span>
         </a>
         <div>
             <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
