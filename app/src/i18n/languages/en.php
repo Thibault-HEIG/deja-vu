@@ -175,4 +175,11 @@ return [
     'admin_added_items' => 'Items added',
     'admin_items_per_account' => 'Items per account',
     'admin_category_distribution' => 'Item distribution',
+
+    // editItem.php
+    'edit_item' => 'Edit item',
+    'edit_item_description' => 'Déjà-vu - Edit an item',
+    'btn_save' => 'Save',
+    'err_item_update' => 'Error while saving the item.',
+    'err_item_forbidden' => 'You are not allowed to edit this item.',
     ];
