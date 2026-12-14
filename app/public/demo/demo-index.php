@@ -9,17 +9,9 @@ $userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
 $itemRepo = new ItemRepository();
 
-$currentUserId = $userRepo->getDemoUserId();
 $t = setAndGetTranslations();
-$user = $userRepo->getById($currentUserId);
-$name = $user->getName();
-if ($user->getRole() !== 'demo') {
-    header('Location: welcome.php');
-    exit();
-}
-$_SESSION['user_id'] = $currentUserId;
-$_SESSION['username'] = $name;
-$_SESSION['role'] = $user->getRole();
+
+$user = setAndGetDemoUser();
 
 $latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
 $errors = [];
@@ -55,7 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             try {
                 $outfit = $outfitGenerator->generateOutfit();
                 $outfitRepo->insert($outfit);
-                header('Location: demo.php');
+                header('Location: demo-index.php');
                 exit;
             } catch (RuntimeException $e) {
                 $errors[] = $e->getMessage();
@@ -72,9 +64,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 <body>
     <header>
-        <img src="img/logo_light.svg" id="logo">
-        <a href="register.php">
-            <img src="img/icons/settings.svg">
+        <img src="../img/logo_light.svg" id="logo">
+        <a href="../register.php">
+            <img src="../img/icons/settings.svg">
             <span>Créer un compte</span>
         </a>
         <div>
@@ -84,7 +76,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <main>
         <section id="hero">
             <span class="date"><?= $t['days'][date('N') - 1] . ' ' . date('j') . ' ' . $t['months'][date('n')] ?></span>
-            <h1><?= $t['hello'] ?> <?= htmlspecialchars($name) ?></h1>
+            <h1><?= $t['hello'] ?> <?= htmlspecialchars($user->getName()) ?></h1>
             <h2><?= $t['index_title'] ?></h2>
             <p><?= $t['index_subtitle'] ?></p>
             <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>

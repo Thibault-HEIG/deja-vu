@@ -71,6 +71,19 @@ function verifyAdmin(): void {
     }
 }
 
+function setAndGetDemoUser(): User {
+    $userRepo = new UserRepository();
+
+    $currentUserId = $userRepo->getDemoUserId();
+    $user = $userRepo->getById($currentUserId);
+
+    $_SESSION['user_id'] = $currentUserId;
+    $_SESSION['username'] = $user->getName();
+    $_SESSION['role'] = $user->getRole();
+
+    return $user;
+}
+
 /**
  * Envoie un e-mail avec PHPMailer.
  * La configuration vient des variables d'environnement :
