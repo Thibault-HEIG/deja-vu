@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../utilsFunctions.php';
 
-abstract class Repository implements IGet {
+abstract class Repository {
     protected PDO $pdo;
 
     public function __construct() {

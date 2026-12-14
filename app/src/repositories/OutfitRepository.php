@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../utilsFunctions.php';
 
-class OutfitRepository extends Repository {
+class OutfitRepository extends Repository implements IGet {
     private ItemRepository $itemRepo;
 
     public function __construct(?ItemRepository $itemRepo = null) {

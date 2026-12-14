@@ -19,3 +19,6 @@ tests
 # Variables d'envrionnement
 .env
 .env.prod
+
+# External libraries
+src/PHPMailer

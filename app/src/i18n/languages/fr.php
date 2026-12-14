@@ -182,4 +182,7 @@ return [
     'btn_save' => 'Enregistrer',
     'err_item_update' => "Erreur lors de l'enregistrement du vêtement.",
     'err_item_forbidden' => "Vous n'avez pas le droit de modifier ce vêtement.",
+    'edit' => 'Modifier',
+    'btn_delete' => 'Supprimer',
+    'err_item_delete' => "Erreur lors de la suppression du vêtement.",
     ];

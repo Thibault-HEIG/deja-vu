@@ -5,8 +5,9 @@ require_once __DIR__ . '/../constants.php';
 /**
  * Item repository : functions to manage items in the database.
  */
-class ItemRepository extends Repository implements IDelete {
+class ItemRepository extends Repository implements IDelete, IGet {
 
+    #[Override]
     public function getTotalCount(): int {
         try {
             $row = $this->pdo->query('SELECT COUNT(*) AS total FROM clothes')->fetch();
@@ -170,7 +171,12 @@ class ItemRepository extends Repository implements IDelete {
     /* Supprime un vêtement en base avec de nouvelles données.*/
     #[Override]
     public function deleteById(int $itemId): bool {
-        return false; // Not implemented yet
+        try {
+            $stmt = $this->pdo->prepare('DELETE FROM clothes WHERE id = :id');
+            return $stmt->execute([':id' => $itemId]);
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
     }
 
     /**

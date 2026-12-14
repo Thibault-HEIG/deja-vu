@@ -4,7 +4,7 @@ require_once __DIR__ . '/../utilsFunctions.php';
 /**
  * User repository : functions to manage users in the database.
  */
-class UserRepository extends Repository implements IDelete {
+class UserRepository extends Repository implements IDelete, IGet {
 
     public function getTotalCount(): int {
         try {
@@ -103,21 +103,6 @@ class UserRepository extends Repository implements IDelete {
     #[Override]
     public function deleteById(int $userId): bool {
         return false; // Not implemented yet
-    }
-
-    public function getSecretToken(int $userId): ?string {
-        try {
-            $stmt = $this->pdo->prepare("SELECT secret_token FROM users WHERE id = :id");
-            $stmt->execute(['id' => $userId]);
-            $row = $stmt->fetch();
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
-
-        if (!$row) {
-            return null;
-        }
-        return $row['secret_token'];
     }
 
     public function getDemoUserId(): int {

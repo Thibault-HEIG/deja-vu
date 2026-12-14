@@ -10,6 +10,7 @@ $t = setAndGetTranslations();
 
 $seasonRepo = new SeasonRepository();
 $itemRepo  = new ItemRepository();
+$userRepo  = new UserRepository();
 
 $seasons = $seasonRepo->getAll();
 $errors  = [];
@@ -40,6 +41,8 @@ if (!$isOwner) {
 // ---------------------------------------------------------------------------
 // 3. Valeurs du formulaire : celles envoyées, sinon celles du vêtement
 // ---------------------------------------------------------------------------
+$rawImg = $_FILES['photo'] ?? [];
+$tmpFile = $_POST['tmp_file'] ?? $item->getImgUrl();
 $category   = $_POST['category'] ?? $item->getCategory();
 $season_id  = isset($_POST['season_id']) ? (int) $_POST['season_id'] : $item->getSeason()->getId();
 $hue        = isset($_POST['hue']) ? (int) $_POST['hue'] : (int) $item->getColor()->getHue();
@@ -51,25 +54,41 @@ $rate       = isset($_POST['rate']) ? (int) $_POST['rate'] : $item->getRate();
 // 4. POST : vérifier puis enregistrer
 // ---------------------------------------------------------------------------
 if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $color = new Color($hue, $saturation, $brightness);
-
-    $errors = array_merge(
-        getCategoryInputErrors($category),
-        getSeasonInputErrors($season_id),
-        getColorInputErrors($color),
-        getRateInputErrors($rate)
-    );
-
-    if (empty($errors)) {
-        // On garde la même image et le même id
-        $updatedItem = new Item($category, new Season($season_id), $color, $rate, $item->getImgUrl(), $itemId);
-
-        if ($itemRepo->update($updatedItem)) {
+    if (isset($_POST['delete_item'])) {
+        if ($itemRepo->deleteById($itemId)) {
             header('Location: wardrobe.php');
             exit;
+        } else {
+            $errors[] = $t['err_item_delete'];
         }
-        $errors[] = $t['err_item_update'];
+    }
+
+    if (isset($_POST['update_item'])) {
+        $color = new Color($hue, $saturation, $brightness);
+        $errors = getInputErrors($rawImg, $tmpFile, $category, $season_id, $color, $rate);
+
+        if (empty($errors)) {
+            $updatedItem = new Item($category, new Season($season_id), $color, $rate, $item->getImgUrl(), $itemId);
+
+            if ($itemRepo->update($updatedItem)) {
+                // Image unchanged : we can skip the move operation.
+                $imageChanged = $tmpFile !== $item->getImgUrl();
+                if (!$imageChanged) {
+                    header('Location: wardrobe.php');
+                    exit;
+                }
+
+                // Image changed : move the new image to the right folder
+                $userToken = $userRepo->getById($currentUserId)->getSecretToken();
+                if ($itemRepo->moveToActualImgPath(!empty($tmpFile) ? $tmpFile : $rawImg, $userToken, $itemId)) {
+                    header('Location: wardrobe.php');
+                    exit;
+                }
+                $errors[] = $t['error_image_move'];
+            } else {
+                $errors[] = $t['err_item_update'];
+            }
+        }
     }
 }
 ?>
@@ -93,15 +112,30 @@ if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
         <h1><?= htmlspecialchars($t['edit_item']) ?></h1>
 
         <!-- Affichage dynamique des erreurs -->
-        <?php displayErrors($errors) ?>
+        <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
+            <?php (new Message('error', $errors))->display(); ?>
+        <?php } ?>
     </section>
 
     <?php if ($isOwner): ?>
         <form method="post">
+            <button type="submit" name="delete_item"><?= htmlspecialchars($t['btn_delete']) ?></button>
+        </form>
 
-            <!-- Photo actuelle (non modifiable) -->
+        <form method="post" enctype="multipart/form-data" name="update_item">
+
             <div class="photo-upload">
-                <img id="photo-preview" src="<?= htmlspecialchars($item->getImgUrl()) ?>" alt="<?= htmlspecialchars($t['preview']) ?>">
+                <label for="photo"><?= htmlspecialchars($t['edit']) . " " . htmlspecialchars($t['photo']) ?></label> <!-- TODO: make translations robust (different words order in German) -->
+                <input type="file" id="photo" name="photo" accept="image/*">
+                <!-- Filled by addItem.js once the API returns the processed PNG path -->
+                <input type="hidden" id="tmp_file" name="tmp_file" value="<?= htmlspecialchars($tmpFile) ?>">
+
+                <!-- Preview + status shown after file selection -->
+                <p id="photo-status" data-state="<?= (!empty($tmpFile)) ? 'done' : 'idle' ?>"
+                    data-error="<?= htmlspecialchars($t['remove_background_error']) ?>"
+                    data-done="<?= htmlspecialchars($t['bg_removed']) ?>"
+                    data-loading="<?= htmlspecialchars($t['removing_background']) ?>"><?= ($tmpFile !== $item->getImgUrl()) ? htmlspecialchars($t['bg_removed']) : '' ?></p>
+                <img id="photo-preview" src="<?= htmlspecialchars($tmpFile) ?>" alt="<?= htmlspecialchars($t['preview']) ?>">
             </div>
 
             <div class="category-select">
@@ -154,6 +188,7 @@ if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
     <?php render('footer'); ?>
     <script src="js/colorPicker.js"></script>
+    <script src="js/addItem.js"></script>
 </body>
 
 </html>

@@ -182,4 +182,7 @@ return [
     'btn_save' => 'Speichern',
     'err_item_update' => 'Fehler beim Speichern des Kleidungsstücks.',
     'err_item_forbidden' => 'Du darfst dieses Kleidungsstück nicht bearbeiten.',
+    'edit' => 'Bearbeiten',
+    'btn_delete' => 'Löschen',
+    'err_item_delete' => 'Fehler beim Löschen des Kleidungsstücks.',
     ];

@@ -182,4 +182,7 @@ return [
     'btn_save' => 'Save',
     'err_item_update' => 'Error while saving the item.',
     'err_item_forbidden' => 'You are not allowed to edit this item.',
+    'edit' => 'Edit',
+    'btn_delete' => 'Delete',
+    'err_item_delete' => 'Error while deleting the item.',
     ];
