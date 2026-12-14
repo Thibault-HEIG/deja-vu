@@ -110,3 +110,23 @@ function getOutfitGenErrors(?int $seedItemId, ?int $seasonId, float $colorHarmon
     }
     return $errors;
 }
+
+function getPasswordInputErrors(string $name, string $email, string $password, string $confirmPassword): array {
+    global $t;
+    $errors = [];
+
+    if (empty($name) || empty($email) || empty($password) || empty($confirmPassword)) {
+        $errors[] = $t['err_register_empty'];
+    } else {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = $t['err_email_invalid'];
+        }
+        if ($password !== $confirmPassword) {
+            $errors[] = $t['err_password_match'];
+        }
+        if (strlen($password) < 8) {
+            $errors[] = $t['err_password_length'];
+        }
+    }
+    return $errors;
+}

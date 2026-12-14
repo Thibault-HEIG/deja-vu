@@ -2,36 +2,24 @@
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/utilsFunctions.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
-
+require_once __DIR__ . '/../src/databaseSecurity.php';
 
 session_start();
 
-
 $t = setAndGetTranslations();
-
 
 $errors = [];
 
 $name = $_POST['name'] ?? '';
 $email = $_POST['email'] ?? '';
 
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
 
-    // Validation des données
-    if (empty($name) || empty($email) || empty($password) || empty($confirmPassword)) {
-        $errors[] = $t['err_register_empty'];
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = $t['err_email_invalid'];
-    } elseif ($password !== $confirmPassword) {
-        $errors[] = $t['err_password_match'];
-    } elseif (strlen($password) < 8) {
-        $errors[] = $t['err_password_length'];
-    } else {
+    $errors = getPasswordInputErrors($name, $email, $password, $confirmPassword);
+    if (empty($errors)) {
         $userRepo = new UserRepository();
-
 
         if ($userRepo->getByEmail($email)) {
             $errors[] = $t['err_email_taken'];
@@ -49,6 +37,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['user_id'] = $user->getId();
             $_SESSION['username'] = $user->getName();
             $_SESSION['role'] = $user->getRole();
+
+            // Email - TODO : edit translations
+            $subject = "Welcome" . $user->getName();
+            $htmlBody = "<h1>Coucou !</h1><p>Bienvenue sur l'app.</p>";
+            $textBody = "Coucou ! Bienvenue sur l'app.";
+            sendMail($user->getEmail(), $subject, $htmlBody, $textBody);
 
             // Rediriger vers la page d'accueil
             header('Location: index.php');
