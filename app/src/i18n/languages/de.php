@@ -181,4 +181,5 @@ return [
     'edit_item_description' => 'Déjà-vu - Kleidungsstück bearbeiten',
     'btn_save' => 'Speichern',
     'err_item_update' => 'Fehler beim Speichern des Kleidungsstücks.',
+    'err_item_forbidden' => 'Du darfst dieses Kleidungsstück nicht bearbeiten.',
     ];

@@ -181,4 +181,5 @@ return [
     'edit_item_description' => 'Déjà-vu - Modifier un vêtement',
     'btn_save' => 'Enregistrer',
     'err_item_update' => "Erreur lors de l'enregistrement du vêtement.",
+    'err_item_forbidden' => "Vous n'avez pas le droit de modifier ce vêtement.",
     ];

@@ -29,9 +29,12 @@ if ($item === null) {
 // ---------------------------------------------------------------------------
 // 2. Autorisation : le vêtement doit appartenir à l'utilisateur connecté
 // ---------------------------------------------------------------------------
-if (!$itemRepo->isOwnedBy($itemId, $currentUserId)) {
-    header('Location: 403.php');
-    exit;
+$isOwner = $itemRepo->isOwnedBy($itemId, $currentUserId);
+
+if (!$isOwner) {
+    // L'action est interdite : code 403 + message d'erreur (pas de redirection)
+    http_response_code(403);
+    $errors[] = $t['err_item_forbidden'];
 }
 
 // ---------------------------------------------------------------------------
@@ -47,7 +50,7 @@ $rate       = isset($_POST['rate']) ? (int) $_POST['rate'] : $item->getRate();
 // ---------------------------------------------------------------------------
 // 4. POST : vérifier puis enregistrer
 // ---------------------------------------------------------------------------
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $color = new Color($hue, $saturation, $brightness);
 
@@ -80,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="css/colorPicker.css">
     <header id="addItem-header">
         <a href="wardrobe.php">
-            <span><?= htmlspecialchars($t['cancel']) ?></span>
+            <span><?= htmlspecialchars($t['back']) ?></span>
         </a>
         <div>
             <a href="?id=<?= $itemId ?>&lang=fr">FR</a> | <a href="?id=<?= $itemId ?>&lang=en">EN</a> | <a href="?id=<?= $itemId ?>&lang=de">DE</a>
@@ -90,65 +93,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h1><?= htmlspecialchars($t['edit_item']) ?></h1>
 
         <!-- Affichage dynamique des erreurs -->
-        <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
-            <?php displayErrors($errors) ?>
-        <?php } ?>
+        <?php displayErrors($errors) ?>
     </section>
 
-    <form method="post">
+    <?php if ($isOwner): ?>
+        <form method="post">
 
-        <!-- Photo actuelle (non modifiable) -->
-        <div class="photo-upload">
-            <img id="photo-preview" src="<?= htmlspecialchars($item->getImgUrl()) ?>" alt="<?= htmlspecialchars($t['preview']) ?>">
-        </div>
+            <!-- Photo actuelle (non modifiable) -->
+            <div class="photo-upload">
+                <img id="photo-preview" src="<?= htmlspecialchars($item->getImgUrl()) ?>" alt="<?= htmlspecialchars($t['preview']) ?>">
+            </div>
 
-        <div class="category-select">
-            <label for="category"><?= htmlspecialchars($t['type']) ?></label>
-            <select id="category" name="category" required>
-                <option value=""><?= htmlspecialchars($t['choose']) ?></option>
-                <?php foreach ($t['categories'] as $value => $label): ?>
-                    <option value="<?= htmlspecialchars($value) ?>" <?= $category === $value ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($label) ?>
-                    </option>
+            <div class="category-select">
+                <label for="category"><?= htmlspecialchars($t['type']) ?></label>
+                <select id="category" name="category" required>
+                    <option value=""><?= htmlspecialchars($t['choose']) ?></option>
+                    <?php foreach ($t['categories'] as $value => $label): ?>
+                        <option value="<?= htmlspecialchars($value) ?>" <?= $category === $value ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($label) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="season-select">
+                <legend><?= htmlspecialchars($t['season']) ?></legend>
+                <?php foreach ($seasons as $season): ?>
+                    <input type="radio" name="season_id" value="<?= $season->getId() ?>" required <?= $season_id === $season->getId() ? "checked" : "" ?>>
+                    <label for="season_id"><?= htmlspecialchars($t['season_' . $season->getId()]) ?></label>
                 <?php endforeach; ?>
-            </select>
-        </div>
+            </div>
 
-        <div class="season-select">
-            <legend><?= htmlspecialchars($t['season']) ?></legend>
-            <?php foreach ($seasons as $season): ?>
-                <input type="radio" name="season_id" value="<?= $season->getId() ?>" required <?= $season_id === $season->getId() ? "checked" : "" ?>>
-                <label for="season_id"><?= htmlspecialchars($t['season_' . $season->getId()]) ?></label>
-            <?php endforeach; ?>
-        </div>
+            <div class="color-select">
+                <label><?= htmlspecialchars($t['color']) ?></label>
+                <div class="hsv-picker">
+                    <div class="zone" id="zone">
+                        <canvas id="carre" width="260" height="200"></canvas>
+                        <div class="rond" id="rond"></div>
+                    </div>
 
-        <div class="color-select">
-            <label><?= htmlspecialchars($t['color']) ?></label>
-            <div class="hsv-picker">
-                <div class="zone" id="zone">
-                    <canvas id="carre" width="260" height="200"></canvas>
-                    <div class="rond" id="rond"></div>
-                </div>
+                    <input type="range" id="h" name="hue" value="<?= htmlspecialchars($hue) ?>">
+                    <input type="hidden" id="s" name="saturation" value="<?= htmlspecialchars($saturation) ?>">
+                    <input type="hidden" id="v" name="brightness" value="<?= htmlspecialchars($brightness) ?>">
 
-                <input type="range" id="h" name="hue" value="<?= htmlspecialchars($hue) ?>">
-                <input type="hidden" id="s" name="saturation" value="<?= htmlspecialchars($saturation) ?>">
-                <input type="hidden" id="v" name="brightness" value="<?= htmlspecialchars($brightness) ?>">
-
-                <div class="apercu" id="apercu">
+                    <div class="apercu" id="apercu">
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="rate-select">
-            <label><?= htmlspecialchars($t['rating']) ?></label>
-            <p class="tip"><?= htmlspecialchars($t['rating_tip']) ?></p>
-            <?php for ($i = 1; $i <= 5; $i++): ?>
-                <input type="radio" name="rate" value="<?= $i ?>" required <?= $rate === $i ? "checked" : "" ?>><span><?= $i ?>★</span>
-            <?php endfor; ?>
-        </div>
+            <div class="rate-select">
+                <label><?= htmlspecialchars($t['rating']) ?></label>
+                <p class="tip"><?= htmlspecialchars($t['rating_tip']) ?></p>
+                <?php for ($i = 1; $i <= 5; $i++): ?>
+                    <input type="radio" name="rate" value="<?= $i ?>" required <?= $rate === $i ? "checked" : "" ?>><span><?= $i ?>★</span>
+                <?php endfor; ?>
+            </div>
 
-        <button type="submit"><?= htmlspecialchars($t['btn_save']) ?></button>
-    </form>
+            <button type="submit"><?= htmlspecialchars($t['btn_save']) ?></button>
+        </form>
+    <?php endif; ?>
     <?php render('footer'); ?>
     <script src="js/colorPicker.js"></script>
 </body>
