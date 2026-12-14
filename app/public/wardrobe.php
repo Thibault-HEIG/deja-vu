@@ -51,7 +51,9 @@ $category = $_GET['category'] ?? '';
                 $items = $itemRepo->getAllByUserIdAndCategory($currentUserId, $category);
                 foreach ($items as $item) {
                     echo '<div class="wardrobe-item-container">';
+                    echo '<a href="editItem.php?id=' . (int) $item->getId() . '">';
                     echo '<img src="' . htmlspecialchars($item->getImgUrl()) . '" class="wardrobe-item" data-category="' . htmlspecialchars($item->getCategory()) . '">';
+                    echo '</a>';
                     $rate = (int) $item->getRate();
                     echo '<span class="stars" style="--rate:' . htmlspecialchars($rate) . '" role="img"></span>';
                     echo '</div>';

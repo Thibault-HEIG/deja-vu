@@ -175,4 +175,10 @@ return [
     'admin_added_items' => 'Hinzugefügte Teile',
     'admin_items_per_account' => 'Teile pro Konto',
     'admin_category_distribution' => 'Verteilung der Teile',
+
+    // editItem.php
+    'edit_item' => 'Kleidungsstück bearbeiten',
+    'edit_item_description' => 'Déjà-vu - Kleidungsstück bearbeiten',
+    'btn_save' => 'Speichern',
+    'err_item_update' => 'Fehler beim Speichern des Kleidungsstücks.',
     ];

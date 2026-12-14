@@ -175,4 +175,10 @@ return [
     'admin_added_items' => 'Pièces ajoutées',
     'admin_items_per_account' => 'Pièces par compte',
     'admin_category_distribution' => 'Répartition des pièces',
+
+    // editItem.php
+    'edit_item' => 'Modifier le vêtement',
+    'edit_item_description' => 'Déjà-vu - Modifier un vêtement',
+    'btn_save' => 'Enregistrer',
+    'err_item_update' => "Erreur lors de l'enregistrement du vêtement.",
     ];

@@ -60,6 +60,19 @@ class ItemRepository extends Repository implements IDelete {
         );
     }
 
+    /* Vérifie qu'un vêtement appartient bien à un utilisateur. */
+    public function isOwnedBy(int $itemId, int $userId): bool {
+        try {
+            $stmt = $this->pdo->prepare("SELECT COUNT(*) AS count FROM clothes WHERE id = :id AND user_id = :user_id");
+            $stmt->execute(['id' => $itemId, 'user_id' => $userId]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+
+        return (int) $row['count'] > 0;
+    }
+
     public function getCountByUserId(int $userId): int {
         try {
             $stmt = $this->pdo->prepare("SELECT COUNT(*) as count FROM clothes WHERE user_id = :user_id");
@@ -133,7 +146,25 @@ class ItemRepository extends Repository implements IDelete {
 
     /* Modifie un vêtement en base avec de nouvelles données.*/
     public function update(Item $item): bool {
-        return false; // Not implemented yet
+        try {
+            $stmt = $this->pdo->prepare(
+                'UPDATE clothes
+                 SET category = :category, season_id = :season_id, hue = :hue,
+                     saturation = :saturation, brightness = :brightness, user_rate = :user_rate
+                 WHERE id = :id'
+            );
+            return $stmt->execute([
+                ':category'   => $item->getCategory(),
+                ':season_id'  => $item->getSeason()->getId(),
+                ':hue'        => $item->getColor()->getHue(),
+                ':saturation' => $item->getColor()->getSaturation(),
+                ':brightness' => $item->getColor()->getBrightness(),
+                ':user_rate'  => $item->getRate(),
+                ':id'         => $item->getId(),
+            ]);
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
     }
 
     /* Supprime un vêtement en base avec de nouvelles données.*/
