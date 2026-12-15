@@ -38,10 +38,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['username'] = $user->getName();
             $_SESSION['role'] = $user->getRole();
 
-            // Email - TODO : edit translations
-            $subject = "Welcome" . $user->getName();
-            $htmlBody = "<h1>Coucou !</h1><p>Bienvenue sur l'app.</p>";
-            $textBody = "Coucou ! Bienvenue sur l'app.";
+            // E-mail de bienvenue, dans la langue de l'utilisateur
+            $subject = sprintf($t['register_email_subject'], $user->getName());
+            $greeting = sprintf($t['register_email_greeting'], $user->getName());
+            $htmlBody = '<h1>' . htmlspecialchars($greeting) . '</h1>'
+                . '<p>' . htmlspecialchars($t['register_email_body']) . '</p>';
+            $textBody = $greeting . ' ' . $t['register_email_body'];
             sendMail($user->getEmail(), $subject, $htmlBody, $textBody);
 
             // Rediriger vers la page d'accueil
