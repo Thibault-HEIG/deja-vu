@@ -126,6 +126,9 @@ return [
     'err_email_taken' => 'This email address is already in use.',
     'register_success' => 'Account created successfully!',
     'register_success_link' => 'You can now log in.',
+    'register_email_subject' => 'Welcome to Déjà-vu, ',
+    'register_email_greeting' => 'Hi ',
+    'register_email_body' => 'Welcome to Déjà-vu.',
 
     // login.php
     'login_title' => 'Log in',
