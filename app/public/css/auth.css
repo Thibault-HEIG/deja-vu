@@ -1,0 +1,49 @@
+/* auth.css — page layout for welcome.php (01 · Bienvenue), login.php (02 · Connexion)
+   and register.php (03 · Inscription). Components come from components.css. */
+
+/* --------------------------------------------------------------------------
+   01 · Bienvenue — page body: 16px top, 24px bottom, 32px between
+   the introduction, the example wardrobe and the account actions.
+   -------------------------------------------------------------------------- */
+main.welcome {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-32);
+	padding-block: var(--dv-space-16) var(--dv-space-24);
+
+	/* Example wardrobe + "Essayer la garde-robe démo" */
+	.welcome-experience {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-16);
+	}
+
+	/* Two example tiles side by side (Figma: 2 × 165.5px, 12px gap) */
+	.welcome-examples {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--dv-space-12);
+	}
+
+	/* "Créer un compte" + "Se connecter" */
+	.welcome-actions {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-8);
+	}
+
+	/* Every button of the screen takes the full column width */
+	.dv-button {
+		width: 100%;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   02 · Connexion / 03 · Inscription — status message (errors) above the box
+   -------------------------------------------------------------------------- */
+main.auth-page {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-24);
+	padding-block: var(--dv-space-16) var(--dv-space-24);
+}

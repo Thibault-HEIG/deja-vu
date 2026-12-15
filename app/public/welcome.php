@@ -8,18 +8,37 @@ $t = setAndGetTranslations();
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($t['lang']) ?>">
 
-<?php render('head', ['title' => 'welcome-title', 'description' => 'welcome-description']); ?>
+<?php render('head', ['title' => $t['welcome_page_title'], 'description' => $t['site_description']]); ?>
 
 <body>
-    <main>
-        <h1>welcome_title</h1>
-        <p>welcome_subtitle</p>
-        <div>
-            <a href="demo/demo-index.php" class="button">Démo</a>
-            <a href="register.php" class="button">Register</a>
-            <a href="login.php" class="button">Login</a>
+    <?php render('top-menu', ['logoHref' => 'welcome.php']); ?>
+
+    <main class="dv-container welcome">
+        <div class="dv-page-heading display">
+            <h1><?= htmlspecialchars($t['welcome_title_line_1']) ?><br><?= htmlspecialchars($t['welcome_title_line_2']) ?></h1>
+            <p><?= htmlspecialchars($t['welcome_subtitle']) ?></p>
+        </div>
+
+        <!-- Example wardrobe (Figma 80:2158): two sample pieces without rating -->
+        <div class="welcome-experience">
+            <div class="welcome-examples">
+                <?php render('garment-tile', ['imgUrl' => 'img/examples/top.jpg', 'alt' => $t['categories']['top']]); ?>
+                <?php render('garment-tile', ['imgUrl' => 'img/examples/jacket.jpg', 'alt' => $t['categories']['jacket']]); ?>
+            </div>
+
+            <a class="dv-button secondary" href="demo/demo-index.php">
+                <?= renderIcon('arrow-right') ?>
+                <span><?= htmlspecialchars($t['welcome_try_demo']) ?></span>
+            </a>
+        </div>
+
+        <div class="welcome-actions">
+            <a class="dv-button primary" href="register.php"><?= htmlspecialchars($t['welcome_register']) ?></a>
+            <a class="dv-button tertiary" href="login.php"><?= htmlspecialchars($t['welcome_login']) ?></a>
         </div>
     </main>
+
+    <?php render('footer'); ?>
 </body>
 
 </html>

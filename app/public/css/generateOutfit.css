@@ -1,199 +1,148 @@
 /* ==========================================================================
-   generateOutfit.css — Page styles for generateOutfit.php
-   Uses design tokens from theme.css. Do not redeclare tokens here.
+   generateOutfit.css — page layout for generateOutfit.php
+   Figma: 07 · Composer une tenue. Components (.dv-starting-piece,
+   .dv-season-select, .dv-harmony-range, .dv-button, .dv-icon-button) are
+   styled in components.css. The starting-piece picker (.seed-picker) has no
+   Figma design: it is built here from the --dv-* tokens only.
    ========================================================================== */
 
-/* --------------------------------------------------------------------------
-   Header (same style as addItem)
-   -------------------------------------------------------------------------- */
-header#generateOutfit-header {
-	border-bottom: none;
-	padding-top: var(--gap-md);
-
-	a {
-		flex-direction: row;
-		font-size: 0.85rem;
-		color: var(--clr-violet-dark);
-		text-decoration: none;
-		opacity: 1;
-
-		&:hover {
-			color: var(--clr-ink);
-		}
-	}
-}
-
-/* --------------------------------------------------------------------------
-   Seed item — button that opens the picker popup
-   -------------------------------------------------------------------------- */
-.seed-item {
-	padding-bottom: var(--gap-md);
-	border-bottom: 1px solid var(--clr-linen-border);
-
-	& > span {
-		display: block;
-		font-size: 0.72rem;
-		color: var(--clr-ink-ghost);
-		margin-bottom: var(--gap-xs);
-	}
-
-	/* The clickable area that opens the popup */
-	.seed-trigger {
-		display: flex;
-		align-items: center;
-		gap: var(--gap-sm);
-		width: 100%;
-		padding: var(--gap-sm);
-		background-color: var(--clr-white);
-		border: 1px dashed var(--clr-linen-border);
-		border-radius: var(--radius-md);
-		cursor: pointer;
-		transition: border-color var(--transition);
-
-		&:hover {
-			border-color: var(--clr-violet-light);
-		}
-
-		/* Thumbnail of the selected item, hidden by default */
-		img {
-			width: 3rem;
-			height: 3rem;
-			object-fit: contain;
-			border-radius: var(--radius-sm);
-			background-color: var(--clr-linen);
-			display: none;
-		}
-
-		span {
-			font-size: 0.85rem;
-			color: var(--clr-ink-muted);
-		}
-	}
-
-	/* When an item is selected, show thumbnail + change label */
-	.seed-trigger.has-selection {
-		border-style: solid;
-		border-color: var(--clr-violet-light);
-
-		img {
-			display: block;
-		}
-	}
-}
-
-/* --------------------------------------------------------------------------
-   Popup overlay — dark backdrop + centered white panel
-   -------------------------------------------------------------------------- */
-.popup-overlay {
-	/* Covers the whole viewport */
-	position: fixed;
-	inset: 0;
-	z-index: 200;
-	background-color: rgba(0, 0, 0, 0.4);
-
-	/* Centers the panel */
-	display: flex;
-	align-items: center;
-	justify-content: center;
-
-	/* Hidden by default */
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity var(--transition);
-
-	&.open {
-		opacity: 1;
-		pointer-events: auto;
-	}
-}
-
-.popup-panel {
-	background-color: var(--clr-linen);
-	border-radius: var(--radius-md);
-	width: 92%;
-	max-width: 28rem;
-	max-height: 80vh;
+#generate-outfit {
 	display: flex;
 	flex-direction: column;
-	overflow: hidden;
+	/* Figma "Page body": 32px between heading, fields and actions */
+	gap: var(--dv-space-32);
+	padding-top: var(--dv-space-16);
+	padding-bottom: var(--dv-space-24);
 
-	/* Header row with title + close button */
-	header {
+	form {
 		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: var(--gap-sm) var(--gap-md);
-		border-bottom: 1px solid var(--clr-linen-border);
-		position: static;
+		flex-direction: column;
+		gap: var(--dv-space-32);
+	}
 
-		h3 {
-			font-family: var(--font-serif);
-			font-size: 1.15rem;
-			font-weight: 400;
-		}
+	/* "Main experience": starting piece, season, harmony */
+	.fields {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-24);
+	}
 
-		button {
-			background: none;
-			border: none;
-			font-size: 1.3rem;
-			cursor: pointer;
-			color: var(--clr-ink-muted);
-			padding: 0.25rem;
-			line-height: 1;
+	/* Hanger icon wrapper inside the starting-piece thumbnail */
+	.dv-starting-piece .placeholder {
+		display: flex;
 
-			&:hover {
-				color: var(--clr-ink);
-			}
+		&[hidden] {
+			display: none;
 		}
 	}
 
-	/* Scrollable grid of items */
-	.popup-grid {
+	/* Season group + optional "Toutes saisons" text button below it */
+	.season {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--dv-space-8);
+
+		/* The season cards keep the full 343px width (only the clear button hugs its text) */
+		.dv-season-select {
+			align-self: stretch;
+		}
+	}
+
+	.actions .dv-button {
+		width: 100%;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Starting-piece picker — native <dialog> shown as a bottom sheet
+   (no Figma design, see information/missing-in-figma.md)
+   -------------------------------------------------------------------------- */
+.seed-picker {
+	/* Stick the dialog to the bottom of the screen, 390px wide at most */
+	width: 100%;
+	max-width: var(--dv-mobile-navigation-width);
+	max-height: 80dvh;
+	overflow-y: auto; /* long wardrobes scroll inside the sheet */
+	margin: auto auto 0;
+	padding: 0; /* the padding is on .sheet, so a click on the dialog itself = backdrop */
+	border: 0;
+	border-radius: var(--dv-radius-card) var(--dv-radius-card) 0 0;
+	background-color: var(--dv-color-surface-canvas);
+	color: var(--dv-color-text-primary);
+
+	&::backdrop {
+		background-color: color-mix(in srgb, var(--dv-color-text-primary) 40%, transparent);
+	}
+
+	.sheet {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-16);
+		padding: var(--dv-space-16) var(--dv-mobile-safe-area) calc(var(--dv-space-16) + env(safe-area-inset-bottom, 0px));
+	}
+
+	header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--dv-space-12);
+
+		h2 {
+			font-family: var(--dv-type-heading-h3-family);
+			font-size: var(--dv-type-heading-h3-size);
+			line-height: var(--dv-type-heading-h3-line-height);
+			letter-spacing: var(--dv-type-heading-h3-tracking);
+			font-weight: var(--dv-type-heading-h3-weight);
+		}
+	}
+
+	.empty {
+		font-family: var(--dv-type-body-small-family);
+		font-size: var(--dv-type-body-small-size);
+		line-height: var(--dv-type-body-small-line-height);
+		color: var(--dv-color-text-secondary);
+	}
+
+	/* 3 square photo tiles per row (same card look as .dv-garment-tile) */
+	.grid {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: var(--gap-xs);
-		padding: var(--gap-sm);
-		overflow-y: auto;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--dv-space-12);
+	}
+
+	.piece {
+		aspect-ratio: 1;
+		padding: var(--dv-space-8);
+		overflow: hidden;
+		border: var(--dv-border-width) solid transparent;
+		border-radius: var(--dv-radius-control);
+		background-color: var(--dv-color-surface-card);
+		cursor: pointer;
 
 		img {
 			width: 100%;
-			aspect-ratio: 1;
+			height: 100%;
 			object-fit: contain;
-			background-color: var(--clr-white);
-			border: 2px solid transparent;
-			border-radius: var(--radius-sm);
-			padding: var(--gap-xs);
-			cursor: pointer;
-			transition:
-				border-color var(--transition),
-				box-shadow var(--transition);
+		}
 
-			&:hover {
-				border-color: var(--clr-violet-light);
-				box-shadow: 0 4px 12px rgba(85, 75, 209, 0.12);
-			}
+		&:hover {
+			border-color: var(--dv-color-border-default);
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--dv-shadow-focus);
+		}
+
+		/* Chosen piece: thicker dark border (not colour only) */
+		&[aria-pressed="true"] {
+			border-width: var(--dv-border-focus-width);
+			border-color: var(--dv-color-border-default);
 		}
 	}
 
-	/* Deselect button at the bottom */
-	.popup-footer {
-		padding: var(--gap-xs) var(--gap-sm);
-		border-top: 1px solid var(--clr-linen-border);
-		text-align: center;
-
-		button {
-			font-family: var(--font-sans);
-			font-size: 0.78rem;
-			font-weight: 500;
-			color: var(--clr-ink-muted);
-			background: none;
-			border: none;
-			cursor: pointer;
-			padding: 0.4rem 0.8rem;
-
-			&:hover {
-				color: var(--clr-violet-dark);
-			}
-		}
+	#seed-picker-clear {
+		align-self: center;
 	}
 }

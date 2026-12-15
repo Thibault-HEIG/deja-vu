@@ -58,30 +58,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php render('head', ['title' => $t['register_title'], 'description' => $t['site_description']]); ?>
 
 <body>
-    <main>
-        <h1><?= $t['register_title'] ?></h1>
+    <?php render('top-menu', ['backHref' => 'welcome.php', 'logoHref' => 'welcome.php']); ?>
 
+    <main class="dv-container auth-page">
         <?php (new Message('error', $errors))->display(); ?>
 
-        <form method="post">
-            <label for="name"><?= $t['name'] ?></label>
-            <input type="text" id="name" name="name" value="<?= htmlspecialchars($name) ?>" required autofocus>
+        <form class="dv-auth-box" method="post">
+            <div class="dv-auth-box-intro">
+                <h1><?= htmlspecialchars($t['register_title']) ?></h1>
+            </div>
 
-            <label for="email"><?= $t['email'] ?></label>
-            <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" required>
+            <div class="dv-auth-box-fields">
+                <div class="dv-field">
+                    <label for="name"><?= htmlspecialchars($t['name']) ?></label>
+                    <input type="text" id="name" name="name" value="<?= htmlspecialchars($name) ?>" placeholder="<?= htmlspecialchars($t['name_placeholder']) ?>" autocomplete="given-name" required autofocus>
+                </div>
 
-            <label for="password"><?= $t['password_hint'] ?></label>
-            <input type="password" id="password" name="password" required minlength="8">
+                <div class="dv-field">
+                    <label for="email"><?= htmlspecialchars($t['email']) ?></label>
+                    <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" placeholder="<?= htmlspecialchars($t['email_placeholder']) ?>" autocomplete="email" required>
+                </div>
 
-            <label for="confirm_password"><?= $t['confirm_password'] ?></label>
-            <input type="password" id="confirm_password" name="confirm_password" required minlength="8">
+                <div class="dv-field">
+                    <label for="password"><?= htmlspecialchars($t['password']) ?></label>
+                    <div class="dv-password-field">
+                        <input type="password" id="password" name="password" placeholder="<?= htmlspecialchars($t['password_placeholder']) ?>" autocomplete="new-password" required minlength="8">
+                        <button type="button" class="dv-password-toggle" aria-controls="password" aria-pressed="false" data-label-show="<?= htmlspecialchars($t['password_show']) ?>" data-label-hide="<?= htmlspecialchars($t['password_hide']) ?>" hidden><?= htmlspecialchars($t['password_show']) ?></button>
+                    </div>
+                </div>
 
-            <button type="submit"><?= $t['btn_register'] ?></button>
+                <?php // TODO: Figma (03 · Inscription) has no "confirm password" field; kept because getPasswordInputErrors() checks it. ?>
+                <div class="dv-field">
+                    <label for="confirm_password"><?= htmlspecialchars($t['confirm_password']) ?></label>
+                    <div class="dv-password-field">
+                        <input type="password" id="confirm_password" name="confirm_password" placeholder="<?= htmlspecialchars($t['password_placeholder']) ?>" autocomplete="new-password" required minlength="8">
+                        <button type="button" class="dv-password-toggle" aria-controls="confirm_password" aria-pressed="false" data-label-show="<?= htmlspecialchars($t['password_show']) ?>" data-label-hide="<?= htmlspecialchars($t['password_hide']) ?>" hidden><?= htmlspecialchars($t['password_show']) ?></button>
+                    </div>
+                </div>
+            </div>
+
+            <?php // TODO: consent is not saved (no back-end, no terms/privacy pages yet). "required" only blocks the form in the browser. ?>
+            <label class="dv-checkbox">
+                <input type="checkbox" name="consent" required>
+                <span><?= htmlspecialchars($t['register_consent']) ?></span>
+            </label>
+
+            <div class="dv-auth-box-actions">
+                <button class="dv-button primary" type="submit"><?= htmlspecialchars($t['btn_register']) ?></button>
+                <div class="dv-auth-box-secondary">
+                    <a class="dv-button tertiary" href="login.php"><?= htmlspecialchars($t['login_link']) ?></a>
+                </div>
+            </div>
         </form>
-
-        <p><?= $t['already_account'] ?> <a href="login.php"><?= $t['login_link'] ?></a></p>
     </main>
+
     <?php render('footer'); ?>
+
+    <script src="js/passwordToggle.js"></script>
 </body>
 
 </html>

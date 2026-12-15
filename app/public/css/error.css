@@ -1,0 +1,49 @@
+/* error.css — page layout for 403.php (12 · 403) and 404.php (11 · 404).
+   Components come from components.css (.dv-page-heading, .dv-button). */
+
+/* Figma "État d'erreur": illustration, message and actions centred
+   vertically in the space left under the top menu, 24px apart. */
+main.error-page {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--dv-space-24);
+	padding-block: var(--dv-space-32);
+
+	/* "Vignette illustrée": 256px pale card, illustration (302×228) centred */
+	.error-illustration {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 256px;
+		border-radius: var(--dv-radius-card);
+		background-color: var(--dv-color-surface-subtle);
+		overflow: hidden;
+	}
+
+	/* Centred message; the text block is narrower (306px in Figma) */
+	.dv-page-heading {
+		align-items: center;
+		text-align: center;
+
+		/* Figma: the eyebrow is muted on these screens */
+		.eyebrow {
+			color: var(--dv-color-text-secondary);
+		}
+
+		p:not(.eyebrow) {
+			max-width: 306px;
+		}
+	}
+
+	.error-actions {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-12);
+
+		.dv-button {
+			width: 100%;
+		}
+	}
+}

@@ -70,7 +70,10 @@ function dessinerTeinte() {
         const teinte = LIMITES.h[0] + (LIMITES.h[1] - LIMITES.h[0]) * i / 12;
         couleurs.push(css(hsvToRgb(teinte, 100, 100)));
     }
-    hInput.style.background = 'linear-gradient(to right, ' + couleurs.join(', ') + ')';
+    // On range le dégradé dans une variable CSS : components.css l'utilise
+    // pour peindre la piste du curseur (.dv-color-picker .hue), sans toucher
+    // à la zone cliquable de 44px.
+    hInput.style.setProperty('--hue-gradient', 'linear-gradient(to right, ' + couleurs.join(', ') + ')');
 }
 // Met à jour l'affichage avec la couleur actuelle
 function afficher() {

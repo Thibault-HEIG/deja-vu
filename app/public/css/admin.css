@@ -1,0 +1,44 @@
+/* admin.css — page layout for admin.php (Figma screen "10 · Administration" 39:775).
+   Metric cards and distribution bars are styled in components.css; this file
+   only stacks them and draws the white "inventory distribution" card. */
+
+/* Page body: 16px under the top menu, 32px between the big blocks. */
+#admin {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-32);
+	padding-top: var(--dv-space-16);
+	padding-bottom: var(--dv-space-24);
+
+	/* "Main experience": activity overview, then inventory distribution */
+	.admin-overview {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-32);
+	}
+
+	/* "Activity overview": featured row, then supporting row */
+	.admin-activity {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-16);
+	}
+
+	/* "Inventory distribution": white card with a title and one bar per category */
+	.admin-distribution {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-16);
+		padding: var(--dv-space-24);
+		border-radius: var(--dv-radius-card);
+		background-color: var(--dv-color-surface-card);
+
+		h2 {
+			font-family: var(--dv-type-form-label-family);
+			font-size: var(--dv-type-form-label-size);
+			line-height: var(--dv-type-form-label-line-height);
+			letter-spacing: var(--dv-type-form-label-tracking);
+			font-weight: var(--dv-type-form-label-weight);
+		}
+	}
+}

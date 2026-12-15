@@ -12,6 +12,7 @@ $userId = verifyLogin();
 $user = $userRepo->getById($userId);
 
 $errors = [];
+$successes = [];
 $name = $user->getName();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -24,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($userRepo->update($updatedUser)) {
                 $_SESSION['username'] = $name;
                 $user = $updatedUser;
+                $successes[] = $t['account_profile_updated'];
             }
         }
     }
@@ -47,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             if ($userRepo->update($updatedUser)) {
                 $user = $updatedUser;
+                $successes[] = $t['account_password_updated'];
             }
         }
     }
@@ -61,6 +64,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $itemsCount = $itemRepo->getCountByUserId($userId);
 $outfitsCount = $outfitRepo->getCountByUserId($userId);
 
+// Admins get a small link to the administration page (not designed in Figma)
+$isAdmin = ($_SESSION['role'] ?? '') === 'admin';
+
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($t['lang']) ?>">
@@ -68,76 +74,97 @@ $outfitsCount = $outfitRepo->getCountByUserId($userId);
 <?php render('head', ['title' => $t['account_title'], 'description' => $t['site_description']]); ?>
 
 <body>
-    <header id="account-header">
-        <img src="img/logo_light.svg" id="logo">
-        <div class="language-links">
-            <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
-        </div>
-    </header>
-    <main id="account">
-        <div class="account-heading">
-            <h1><?= $t['account_title'] ?></h1>
-            <p><?= htmlspecialchars($user->getEmail()) ?></p>
+    <?php render('top-menu'); ?>
+
+    <main id="account" class="dv-container">
+        <div class="dv-page-heading">
+            <h1><?= htmlspecialchars($t['account_title']) ?></h1>
+            <?php if ($user->getEmail() !== '') { ?>
+                <p><?= htmlspecialchars($user->getEmail()) ?></p>
+            <?php } ?>
         </div>
 
         <?php (new Message('error', $errors))->display(); ?>
+        <?php (new Message('success', $successes))->display(); ?>
 
-        <form class="account-section" method="post">
-            <h2><?= $t['account_profile'] ?></h2>
-            <label for="name"><?= $t['name'] ?></label>
-            <input type="text" id="name" name="name" value="<?= htmlspecialchars($name) ?>" required>
-            <button class="outline-button" type="submit" name="update_profile"><?= $t['account_save'] ?></button>
-        </form>
+        <div class="account-settings">
+            <form class="account-section" method="post">
+                <h2><?= htmlspecialchars($t['account_profile']) ?></h2>
 
-        <form class="account-section" method="post">
-            <h2><?= $t['account_security'] ?></h2>
+                <div class="dv-field">
+                    <label for="name"><?= htmlspecialchars($t['account_first_name']) ?></label>
+                    <input type="text" id="name" name="name" value="<?= htmlspecialchars($name) ?>" autocomplete="given-name" required>
+                </div>
 
-            <label for="current-password"><?= $t['account_current_password'] ?></label>
-            <div class="password-field">
-                <input type="password" id="current-password" name="current_password" placeholder="<?= htmlspecialchars($t['account_password_placeholder']) ?>" required>
-                <button type="button" class="password-toggle" data-target="current-password"><?= $t['account_show'] ?></button>
-            </div>
+                <div class="account-section-actions">
+                    <button class="dv-button secondary" type="submit" name="update_profile"><?= htmlspecialchars($t['account_save']) ?></button>
+                </div>
+            </form>
 
-            <label for="new-password"><?= $t['account_new_password'] ?></label>
-            <div class="password-field">
-                <input type="password" id="new-password" name="new_password" placeholder="<?= htmlspecialchars($t['account_password_placeholder']) ?>" minlength="8" required>
-                <button type="button" class="password-toggle" data-target="new-password"><?= $t['account_show'] ?></button>
-            </div>
+            <form class="account-section" method="post">
+                <h2><?= htmlspecialchars($t['account_security']) ?></h2>
 
-            <button class="outline-button" type="submit" name="update_password"><?= $t['account_change_password'] ?></button>
-        </form>
+                <div class="dv-field">
+                    <label for="current-password"><?= htmlspecialchars($t['account_current_password']) ?></label>
+                    <div class="dv-password-field">
+                        <input type="password" id="current-password" name="current_password" placeholder="<?= htmlspecialchars($t['account_password_placeholder']) ?>" autocomplete="current-password" required>
+                        <button type="button" class="dv-password-toggle" aria-controls="current-password" aria-pressed="false" data-label-show="<?= htmlspecialchars($t['password_show']) ?>" data-label-hide="<?= htmlspecialchars($t['password_hide']) ?>" hidden><?= htmlspecialchars($t['password_show']) ?></button>
+                    </div>
+                </div>
 
-        <section class="account-section account-language" aria-labelledby="language-title">
-            <h2 id="language-title"><?= $t['account_language'] ?></h2>
-            <div class="language-options">
-                <a class="<?= $t['lang'] === 'fr' ? 'active' : '' ?>" href="?lang=fr"><?= $t['account_french'] ?></a>
-                <a class="<?= $t['lang'] === 'en' ? 'active' : '' ?>" href="?lang=en"><?= $t['account_english'] ?></a>
-                <a class="<?= $t['lang'] === 'de' ? 'active' : '' ?>" href="?lang=de"><?= $t['account_german'] ?></a>
-            </div>
-        </section>
+                <div class="dv-field">
+                    <label for="new-password"><?= htmlspecialchars($t['account_new_password']) ?></label>
+                    <div class="dv-password-field">
+                        <input type="password" id="new-password" name="new_password" placeholder="<?= htmlspecialchars($t['account_password_placeholder']) ?>" minlength="8" autocomplete="new-password" required>
+                        <button type="button" class="dv-password-toggle" aria-controls="new-password" aria-pressed="false" data-label-show="<?= htmlspecialchars($t['password_show']) ?>" data-label-hide="<?= htmlspecialchars($t['password_hide']) ?>" hidden><?= htmlspecialchars($t['password_show']) ?></button>
+                    </div>
+                </div>
 
-        <section class="account-stats" aria-label="<?= htmlspecialchars($t['account_stats']) ?>">
-            <div>
-                <strong><?= $itemsCount ?></strong>
-                <span><?= $t['account_items_added'] ?></span>
-            </div>
-            <div>
-                <strong><?= $outfitsCount ?></strong>
-                <span><?= $t['account_outfits_created'] ?></span>
-            </div>
-        </section>
+                <div class="account-section-actions">
+                    <button class="dv-button secondary" type="submit" name="update_password"><?= htmlspecialchars($t['account_change_password']) ?></button>
+                </div>
+            </form>
 
-        <a class="wardrobe-button" href="wardrobe.php">
-            <img src="img/icons/hanger.svg" alt="">
-            <span><?= $t['account_view_wardrobe'] ?></span>
-        </a>
+            <?php render('language-select'); ?>
 
-        <form class="logout" method="post">
-            <!-- TODO : confirmation modal -->
-            <button class="logout" type="submit" name="logout"><?= $t['logout'] ?></button>
-        </form>
+            <section class="account-summary" aria-label="<?= htmlspecialchars($t['account_stats']) ?>">
+                <div class="dv-metric-group">
+                    <div class="dv-metric-card personal">
+                        <p class="label"><?= htmlspecialchars($t['account_items_added']) ?></p>
+                        <p class="value"><?= (int) $itemsCount ?></p>
+                    </div>
+                    <div class="dv-metric-card personal">
+                        <p class="label"><?= htmlspecialchars($t['account_outfits_created']) ?></p>
+                        <p class="value"><?= (int) $outfitsCount ?></p>
+                    </div>
+                </div>
+
+                <a class="dv-button" href="wardrobe.php">
+                    <?= renderIcon('hanger') ?>
+                    <span><?= htmlspecialchars($t['account_view_wardrobe']) ?></span>
+                </a>
+            </section>
+        </div>
+
+        <div class="account-actions">
+            <form method="post">
+                <!-- TODO: confirmation modal (not designed in Figma) -->
+                <button class="dv-button tertiary account-logout" type="submit" name="logout"><?= htmlspecialchars($t['logout']) ?></button>
+            </form>
+
+            <?php // TODO: no back-end to delete an account yet (and no confirmation dialog in Figma): the button stays disabled. ?>
+            <button class="dv-button tertiary account-delete" type="button" disabled><?= htmlspecialchars($t['account_delete']) ?></button>
+
+            <?php if ($isAdmin) { ?>
+                <a class="dv-button tertiary account-admin" href="admin.php"><?= htmlspecialchars($t['account_admin_link']) ?></a>
+            <?php } ?>
+        </div>
     </main>
+
+    <?php render('bottom-navigation', ['active' => 'account']); ?>
     <?php render('footer'); ?>
+
+    <script src="js/passwordToggle.js"></script>
 </body>
 
 </html>

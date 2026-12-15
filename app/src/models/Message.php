@@ -5,7 +5,7 @@
  */
 
 class Message {
-    private string $type; // USE STRICTLY : 'error', 'warning', 'info', 'success'
+    private string $type; // USE STRICTLY : 'error', 'warning', 'information', 'success'
     private array $messages;
 
     public function __construct(string $type, array $messages) {
@@ -21,14 +21,41 @@ class Message {
         return $this->messages;
     }
 
+    /**
+     * Prints the messages as a Figma "status-message" (.dv-status-message in components.css):
+     * a round icon badge, a translated title ($t['status_...']) and the list of messages.
+     */
     public function display(): void {
+        global $t;
+
         if (!empty($this->messages)) {
-            echo "<div class='" . htmlspecialchars($this->type) . "'>";
+            $style = $this->type;
+
+            // Icon of each style (files in app/public/img/icons/)
+            $icons = ['error' => 'close', 'success' => 'check', 'warning' => 'warning', 'information' => 'information'];
+            $title = $t['status_' . $style] ?? '';
+
+            // role="alert" makes screen readers read errors right away
+            $role = $style === 'error' ? 'alert' : 'status';
+
+            echo "<div class='dv-status-message " . htmlspecialchars($style) . "' role='" . $role . "'>";
+
+            echo "<span class='dv-status-message-badge'>";
+            // renderIcon() comes from app/src/renderer.php (loaded by the pages)
+            if (function_exists('renderIcon') && isset($icons[$style])) {
+                echo renderIcon($icons[$style]);
+            }
+            echo "</span>";
+
+            echo "<div class='dv-status-message-copy'>";
+            if ($title !== '') {
+                echo "<p class='dv-status-message-title'>" . htmlspecialchars($title) . "</p>";
+            }
             echo "<ul>";
             foreach ($this->messages as $message) {
                 echo "<li>" . htmlspecialchars($message) . "</li>";
             }
-            echo "</ul></div>";
+            echo "</ul></div></div>";
         }
     }
 }

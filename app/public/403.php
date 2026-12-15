@@ -1,7 +1,9 @@
 <?php
+require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/utilsFunctions.php';
+require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 
-//TODO à modifier: textes en français écrits en dur, sans head ni footer, titre « Gestion des sessions » repris du cours → utiliser $t[…] et render().
+$t = setAndGetTranslations();
 
 $userId = verifyLogin();
 
@@ -10,22 +12,35 @@ http_response_code(403);
 ?>
 
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= htmlspecialchars($t['lang']) ?>">
 
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Accès refusé | Gestion des sessions</title>
-</head>
+<?php render('head', ['title' => $t['forbidden_page_title'], 'description' => $t['site_description']]); ?>
 
 <body>
-    <main class="container">
-        <h1>Accès refusé</h1>
+    <?php render('top-menu'); ?>
 
-        <p>Vous n'avez pas les autorisations nécessaires pour accéder à cette page.</p>
+    <main class="dv-container error-page">
+        <div class="error-illustration">
+            <img src="img/illustrations/locked-wardrobe.svg" alt="" width="302" height="228">
+        </div>
 
-        <p><a href="index.php">Retour à l'accueil</a></p>
+        <div class="dv-page-heading display">
+            <p class="eyebrow"><?= htmlspecialchars($t['forbidden_eyebrow']) ?></p>
+            <h1><?= htmlspecialchars($t['forbidden_title']) ?></h1>
+            <p><?= htmlspecialchars($t['forbidden_text']) ?></p>
+        </div>
+
+        <div class="error-actions">
+            <a class="dv-button secondary" href="index.php"><?= htmlspecialchars($t['error_back_home']) ?></a>
+
+            <!-- "Changer de compte": logs out with the handler of account.php, which then opens login.php -->
+            <form method="post" action="account.php">
+                <button class="dv-button tertiary" type="submit" name="logout"><?= htmlspecialchars($t['forbidden_switch_account']) ?></button>
+            </form>
+        </div>
     </main>
+
+    <?php render('footer'); ?>
 </body>
 
 </html>

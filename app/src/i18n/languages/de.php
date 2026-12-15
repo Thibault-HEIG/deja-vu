@@ -7,22 +7,70 @@ return [
     'site_description' => "Déjà-vu - Das richtige Outfit zur richtigen Zeit",
     'footer_project' => 'Projekt für den Kurs Serverprogrammierung 2 an der',
 
-    // index.php: header and hero
-    'nav_wardrobe' => 'Kleiderschrank',
-    'index_title' => 'Was ziehe ich heute an?',
-    'hello' => 'Hallo',
-    'index_subtitle' => 'Ein Outfit aus dem, was du bereits besitzt',
-    'days' => ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
-    'months' => [1 => 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+    // Shared components: top-menu, bottom-navigation, password toggle, status messages
+    'top_menu_home' => 'Déjà-vu, zurück zur Startseite',
+    'nav_back' => 'Zurück',
+    'nav_cancel' => 'Abbrechen',
+    'nav_my_account' => 'Mein Konto',
+    'nav_main' => 'Hauptnavigation',
+    'nav_outfits' => 'Outfits',
+    'nav_account' => 'Konto',
+    'password_show' => 'Anzeigen',
+    'password_hide' => 'Verbergen',
+    'status_error' => 'Fehler',
+    'status_success' => 'Erledigt',
+    'status_warning' => 'Achtung',
+    'status_information' => 'Hinweis',
 
-    // index.php outfit section and generateOutfit.php submit action
-    'empty_wardrobe' => 'Füge Kleidungsstücke zu deinem Kleiderschrank hinzu, um Outfits zu erstellen!',
-    'btn_new_outfit' => 'Neues Outfit',
+    // Shared components: season-select, wardrobe filters, photo upload, empty wardrobe, category select, color picker
+    'filter_categories' => 'Kategorien',
+    'photo_title' => 'Foto des Kleidungsstücks',
+    'photo_dropzone' => 'Kamera oder Galerie',
+    'photo_choose' => 'Foto auswählen',
+    'photo_change' => 'Foto ändern',
+    'photo_hint' => 'Wähle ein scharfes Foto auf einfarbigem Hintergrund.',
+    'wardrobe_empty_title' => 'Füge dein erstes Teil hinzu.',
+    'wardrobe_empty_text' => 'Um deine ersten Outfits zusammenzustellen.',
+    'category_select_label' => 'Art des Kleidungsstücks',
+    'category_select_placeholder' => 'Kategorie auswählen',
+    'color_hue' => 'Farbton',
+    'color_confirm' => 'Diese Farbe wählen',
+
+    // Shared components: garment tiles, rating, outfit preview, weather
+    'garment_tile_alt' => 'Kleidungsstück',
+    'rating_value' => 'Bewertung: %d von 5',
+    'rating_unrated' => 'Noch nicht bewertet',
+    'rating_legend' => 'Vorliebe',
+    'rating_option' => '%d von 5',
+    'outfit_preview_label' => 'Dein Outfit',
+    'outfit_preview_empty' => 'Hier erscheint dein Outfit.',
+    'weather_label' => 'Wetter',
+    'weather_today' => 'Heute',
+    'weather_sunny' => 'Sonnig',
+    'weather_cloudy' => 'Bewölkt',
+    'weather_rainy' => 'Regnerisch',
+    'weather_snowy' => 'Schnee',
+
+    // index.php: page heading (with an outfit) and greeting (without an outfit); all_seasons also on generateOutfit.php
+    'nav_wardrobe' => 'Kleiderschrank',
+    'index_title' => 'Dein Outfit',
+    'hello' => 'Hallo',
+    'all_seasons' => 'Alle Jahreszeiten',
+    'harmony_label_color' => 'Farbharmonie',
+    'harmony_label_balanced' => 'Ausgewogene Harmonie',
+    'harmony_label_season' => 'Jahreszeitenharmonie',
+
+    // index.php: page actions and first-outfit card (wardrobe has items, no outfit yet)
+    'btn_new_outfit' => 'Ein anderes Outfit',
     'btn_change_params' => 'Einstellungen ändern',
+    'first_outfit_title' => 'Stell dein erstes Outfit zusammen.',
+    'first_outfit_text' => 'Dein Kleiderschrank ist bereit: Wähle eine Jahreszeit und eine Harmonie.',
+    'first_outfit_button' => 'Outfit zusammenstellen',
 
     // wardrobe.php and generateOutfit.php popup: wardrobe heading
     'my_wardrobe' => 'Mein Kleiderschrank',
-    'items_ready' => 'Teile bereit zum Tragen',
+    'wardrobe_count_one' => '%d Teil',
+    'wardrobe_count_many' => '%d Teile',
 
     // wardrobe.php category filter, add-item tile, and addItem.php page heading
     'filter_all' => 'Alle',
@@ -35,14 +83,11 @@ return [
 
     // addItem.php photo-upload group and generateOutfit.php seed-item preview
     'add_item_description' => 'Déjà-vu - Kleidungsstück hinzufügen',
-    'photo' => 'Foto',
     'preview' => 'Vorschau',
     'removing_background' => 'Hintergrund wird entfernt...',
     'bg_removed' => 'Hintergrund entfernt ✓',
 
     // addItem.php: category-select form group
-    'type' => 'Art',
-    'choose' => '-- Auswählen --',
     'categories' => [
         'top' => 'Oberteil',
         'bottom' => 'Unterteil',
@@ -59,26 +104,27 @@ return [
     'season_3' => 'Herbst',
     'season_4' => 'Winter',
 
-    // addItem.php: color-select and rate-select form groups
+    // addItem.php: color-picker, item-rating and submit action
     'color' => 'Farbe',
-    'rating' => 'Bewertung',
-    'rating_tip' => 'Je höher die Bewertung, desto öfter wird dir das Kleidungsstück vorgeschlagen',
-    'btn_add' => 'Hinzufügen',
+    'btn_add' => 'Teil hinzufügen',
 
-    // generateOutfit.php: page heading and seed-item form group
-    'generate_title' => 'Ein individuelles Outfit erstellen',
-    'generate_h1' => 'Outfit erstellen',
+    // generateOutfit.php: page heading and starting-piece button
+    'generate_title' => 'Outfit zusammenstellen',
     'optional' => 'Optional',
     'seed_item' => 'Ausgangsstück',
     'select' => 'Auswählen',
-    'change_item' => 'Kleidungsstück ändern',
+    'change_item' => 'Ändern',
 
-    // generateOutfit.php: harmony-slider form group
+    // generateOutfit.php: harmony-range form group and submit action
     'harmony' => 'Harmonie',
     'harmony_color' => 'Farbe',
     'harmony_season' => 'Jahreszeit',
+    'btn_compose_outfit' => 'Mein Outfit zusammenstellen',
 
-    // generateOutfit.php: wardrobe-picker popup
+    // generateOutfit.php: starting-piece picker (bottom sheet)
+    'seed_picker_title' => 'Wähle dein Ausgangsstück',
+    'seed_picker_close' => 'Schließen',
+    'seed_picker_empty' => 'Dein Kleiderschrank ist noch leer.',
     'no_selection' => 'Keine Auswahl',
 
     // Error messages: form heading
@@ -105,36 +151,69 @@ return [
     'err_season_invalid' => 'Die Jahreszeit ist ungültig.',
     'err_color_harmony' => 'Die Farbharmonie ist ungültig.',
     'err_season_harmony' => 'Die Jahreszeitenharmonie ist ungültig.',
-    'err_missing_pieces_in_outfit' => 'Outfit kann nicht erstellt werden: Oberteil, Unterteil und Schuhe sind erforderlich.',
+    'err_missing_pieces_in_outfit' => 'Outfit kann nicht zusammengestellt werden: Du brauchst mindestens ein Oberteil, ein Unterteil und Schuhe.',
 
     // Error messages: index.php reroll
-    'err_no_params_defined' => 'Es sind keine Einstellungen festgelegt, um ein Outfit zu erstellen.',
+    'err_no_params_defined' => 'Es sind keine Einstellungen festgelegt, um ein Outfit zusammenzustellen.',
     
-    // register.php
+    // welcome.php: page introduction, example wardrobe and actions
+    'welcome_page_title' => 'Willkommen bei Déjà-vu',
+    'welcome_title_line_1' => 'Weniger Zögern.',
+    'welcome_title_line_2' => 'Mehr du.',
+    'welcome_subtitle' => 'Stell Outfits aus dem zusammen, was du hast.',
+    'welcome_try_demo' => 'Demo-Garderobe ausprobieren',
+    'welcome_register' => 'Konto erstellen',
+    'welcome_login' => 'Anmelden',
+
+    // login.php: login box introduction
+    'login_title' => 'Anmelden',
+
+    // login.php and register.php: e-mail and password fields
+    'email' => 'E-Mail-Adresse',
+    'email_placeholder' => 'du@beispiel.ch',
+    'password' => 'Passwort',
+    'password_placeholder' => 'Dein Passwort',
+
+    // login.php: forgotten password and actions
+    'login_forgot_password' => 'Passwort vergessen?',
+    'btn_login' => 'Anmelden',
+    'register_link' => 'Konto erstellen',
+
+    // register.php: create-account box
     'register_title' => 'Konto erstellen',
-    'name' => 'Name',
-    'email' => 'E-Mail',
-    'password_hint' => 'Passwort (mind. 8 Zeichen)',
+    'name' => 'Vorname',
+    'name_placeholder' => 'Dein Vorname',
     'confirm_password' => 'Passwort bestätigen',
+    'register_consent' => 'Ich akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung.',
     'btn_register' => 'Mein Konto erstellen',
-    'already_account' => 'Du hast bereits ein Konto?',
-    'login_link' => 'Anmelden',
+    'login_link' => 'Ich habe schon ein Konto',
+
+    // 403.php: access denied message
+    'forbidden_page_title' => 'Zugriff verweigert',
+    'forbidden_eyebrow' => '403 · Zugriff verweigert',
+    'forbidden_title' => 'Dieser Schrank bleibt zu.',
+    'forbidden_text' => 'Dieses Konto hat keinen Zugriff auf diese Seite. Versuch es mit einem anderen Konto.',
+
+    // 403.php and 404.php: error page actions
+    'error_back_home' => 'Zurück zur Startseite',
+    'forbidden_switch_account' => 'Konto wechseln',
+
+    // 404.php: page not found message
+    'not_found_page_title' => 'Seite nicht gefunden',
+    'not_found_eyebrow' => '404 · Seite nicht gefunden',
+    'not_found_title' => 'Hier ist nichts…',
+    'not_found_text' => 'Diese Seite wurde nicht gefunden. Vielleicht wurde sie verschoben oder gelöscht.',
+
+    // Error messages: login.php
+    'err_login_empty' => 'Alle Felder sind erforderlich.',
+    'err_login_invalid' => 'E-Mail oder Passwort falsch.',
+
+    // Error messages: register.php (err_password_length is also used by account.php)
     'err_register_empty' => 'Alle Felder sind erforderlich.',
     'err_email_invalid' => 'Die E-Mail-Adresse ist ungültig.',
     'err_password_match' => 'Die Passwörter stimmen nicht überein.',
     'err_password_length' => 'Das Passwort muss mindestens 8 Zeichen lang sein.',
     'err_email_taken' => 'Diese E-Mail-Adresse wird bereits verwendet.',
-    'register_success' => 'Konto erfolgreich erstellt!',
-    'register_success_link' => 'Du kannst dich jetzt anmelden.',
-
-    // login.php
-    'login_title' => 'Anmelden',
-    'password' => 'Passwort',
-    'btn_login' => 'Anmelden',
-    'err_login_empty' => 'Alle Felder sind erforderlich.',
-    'err_login_invalid' => 'E-Mail oder Passwort falsch.',
-    'no_account' => 'Noch kein Konto?',
-    'register_link' => 'Konto erstellen',
 
     // logout.php
     'logout_title' => 'Erfolgreich abgemeldet',
@@ -146,23 +225,24 @@ return [
     // account.php
     'account_title' => 'Mein Konto',
     'account_profile' => 'Profil',
+    'account_first_name' => 'Vorname',
+    'account_save' => 'Speichern',
     'account_security' => 'Sicherheit',
     'account_current_password' => 'Aktuelles Passwort',
     'account_new_password' => 'Neues Passwort',
     'account_password_placeholder' => 'Dein Passwort',
-    'account_show' => 'Anzeigen',
-    'account_hide' => 'Verbergen',
-    'account_save' => 'Speichern',
     'account_change_password' => 'Passwort ändern',
     'account_language' => 'Sprache',
     'account_french' => 'Français',
     'account_english' => 'English',
     'account_german' => 'Deutsch',
+    'account_stats' => 'Kontostatistiken',
     'account_items_added' => 'Hinzugefügte Teile',
     'account_outfits_created' => 'Erstellte Outfits',
     'account_view_wardrobe' => 'Meine Garderobe ansehen',
-    'account_stats' => 'Kontostatistiken',
-    'account_name_required' => 'Der Name darf nicht leer sein.',
+    'account_delete' => 'Mein Konto löschen',
+    'account_admin_link' => 'Administration',
+    'account_name_required' => 'Der Vorname darf nicht leer sein.',
     'account_password_current' => 'Das aktuelle Passwort ist falsch.',
     'account_profile_updated' => 'Profil aktualisiert.',
     'account_password_updated' => 'Passwort geändert.',
@@ -175,6 +255,8 @@ return [
     'admin_added_items' => 'Hinzugefügte Teile',
     'admin_items_per_account' => 'Teile pro Konto',
     'admin_category_distribution' => 'Verteilung der Teile',
+    'admin_share' => "%d\u{202F}%%",
+    'admin_thousands_separator' => "\u{202F}",
 
     // editItem.php
     'edit_item' => 'Kleidungsstück bearbeiten',
@@ -182,7 +264,6 @@ return [
     'btn_save' => 'Speichern',
     'err_item_update' => 'Fehler beim Speichern des Kleidungsstücks.',
     'err_item_forbidden' => 'Du darfst dieses Kleidungsstück nicht bearbeiten.',
-    'edit' => 'Bearbeiten',
-    'btn_delete' => 'Löschen',
+    'btn_delete' => 'Teil löschen',
     'err_item_delete' => 'Fehler beim Löschen des Kleidungsstücks.',
     ];

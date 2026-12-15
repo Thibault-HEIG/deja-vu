@@ -68,10 +68,15 @@ function verifyAdmin(): void {
     if ($userRole !== 'admin') {
         // Refuse l'accès avec une erreur 403 Forbidden
         header('Location: 403.php');
+        exit();
     }
 }
 
 function setAndGetDemoUser(): User {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
     $userRepo = new UserRepository();
 
     $currentUserId = $userRepo->getDemoUserId();

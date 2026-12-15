@@ -99,96 +99,80 @@ if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php render('head', ['title' => $t['edit_item'], 'description' => $t['edit_item_description']]); ?>
 
 <body>
-    <link rel="stylesheet" href="css/colorPicker.css">
-    <header id="addItem-header">
-        <a href="wardrobe.php">
-            <span><?= htmlspecialchars($t['back']) ?></span>
-        </a>
-        <div>
-            <a href="?id=<?= $itemId ?>&lang=fr">FR</a> | <a href="?id=<?= $itemId ?>&lang=en">EN</a> | <a href="?id=<?= $itemId ?>&lang=de">DE</a>
-        </div>
-    </header>
-    <section id="hero">
-        <h1><?= htmlspecialchars($t['edit_item']) ?></h1>
+    <?php render('top-menu', ['backHref' => 'wardrobe.php', 'backLabel' => $t['nav_cancel'], 'backIcon' => 'close']); ?>
 
-        <!-- Affichage dynamique des erreurs -->
-        <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
+    <!-- No Figma screen: same layout as 06 · Ajouter une pièce (see information/missing-in-figma.md) -->
+    <main class="dv-container item-form-page">
+        <div class="dv-page-heading">
+            <h1><?= htmlspecialchars($t['edit_item']) ?></h1>
+        </div>
+
+        <!-- Affichage dynamique des erreurs (aussi le message 403 si le vêtement n'est pas à l'utilisateur) -->
+        <?php if (!empty($errors)) { ?>
             <?php (new Message('error', $errors))->display(); ?>
         <?php } ?>
-    </section>
 
-    <?php if ($isOwner): ?>
-        <form method="post">
-            <button type="submit" name="delete_item"><?= htmlspecialchars($t['btn_delete']) ?></button>
-        </form>
+        <?php if ($isOwner) { ?>
+            <form method="post" enctype="multipart/form-data" class="item-form">
 
-        <form method="post" enctype="multipart/form-data" name="update_item">
+                <?php render('photo-upload', ['tmpFile' => $tmpFile, 'required' => false]); ?>
 
-            <div class="photo-upload">
-                <label for="photo"><?= htmlspecialchars($t['edit']) . " " . htmlspecialchars($t['photo']) ?></label> <!-- TODO: make translations robust (different words order in German) -->
-                <input type="file" id="photo" name="photo" accept="image/*">
-                <!-- Filled by addItem.js once the API returns the processed PNG path -->
-                <input type="hidden" id="tmp_file" name="tmp_file" value="<?= htmlspecialchars($tmpFile) ?>">
+                <div class="dv-category-select">
+                    <label for="category"><?= htmlspecialchars($t['category_select_label']) ?></label>
+                    <div class="control">
+                        <select id="category" name="category" required>
+                            <option value=""><?= htmlspecialchars($t['category_select_placeholder']) ?></option>
+                            <?php foreach ($t['categories'] as $value => $label) { ?>
+                                <option value="<?= htmlspecialchars($value) ?>" <?= $category === $value ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+                            <?php } ?>
+                        </select>
+                        <?= renderIcon('chevron-down', ['class' => 'chevron']) ?>
+                    </div>
+                </div>
 
-                <!-- Preview + status shown after file selection -->
-                <p id="photo-status" data-state="<?= (!empty($tmpFile)) ? 'done' : 'idle' ?>"
-                    data-error="<?= htmlspecialchars($t['remove_background_error']) ?>"
-                    data-done="<?= htmlspecialchars($t['bg_removed']) ?>"
-                    data-loading="<?= htmlspecialchars($t['removing_background']) ?>"><?= ($tmpFile !== $item->getImgUrl()) ? htmlspecialchars($t['bg_removed']) : '' ?></p>
-                <img id="photo-preview" src="<?= htmlspecialchars($tmpFile) ?>" alt="<?= htmlspecialchars($t['preview']) ?>">
-            </div>
+                <?php render('season-select', ['seasons' => $seasons, 'selectedId' => $season_id, 'required' => true]); ?>
 
-            <div class="category-select">
-                <label for="category"><?= htmlspecialchars($t['type']) ?></label>
-                <select id="category" name="category" required>
-                    <option value=""><?= htmlspecialchars($t['choose']) ?></option>
-                    <?php foreach ($t['categories'] as $value => $label): ?>
-                        <option value="<?= htmlspecialchars($value) ?>" <?= $category === $value ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($label) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-
-            <div class="season-select">
-                <legend><?= htmlspecialchars($t['season']) ?></legend>
-                <?php foreach ($seasons as $season): ?>
-                    <input type="radio" name="season_id" value="<?= $season->getId() ?>" required <?= $season_id === $season->getId() ? "checked" : "" ?>>
-                    <label for="season_id"><?= htmlspecialchars($t['season_' . $season->getId()]) ?></label>
-                <?php endforeach; ?>
-            </div>
-
-            <div class="color-select">
-                <label><?= htmlspecialchars($t['color']) ?></label>
-                <div class="hsv-picker">
+                <div class="dv-color-picker">
+                    <p class="title" id="color-title"><?= htmlspecialchars($t['color']) ?></p>
+                    <div class="swatch" id="apercu" role="img" aria-labelledby="color-title"></div>
                     <div class="zone" id="zone">
                         <canvas id="carre" width="260" height="200"></canvas>
                         <div class="rond" id="rond"></div>
                     </div>
-
-                    <input type="range" id="h" name="hue" value="<?= htmlspecialchars($hue) ?>">
+                    <input type="range" class="hue" id="h" name="hue" value="<?= htmlspecialchars($hue) ?>" aria-label="<?= htmlspecialchars($t['color_hue']) ?>">
                     <input type="hidden" id="s" name="saturation" value="<?= htmlspecialchars($saturation) ?>">
                     <input type="hidden" id="v" name="brightness" value="<?= htmlspecialchars($brightness) ?>">
-
-                    <div class="apercu" id="apercu">
-                    </div>
+                    <!-- TODO: Figma's colour name + "Choisir cette couleur" confirm action are not wired yet. -->
                 </div>
-            </div>
 
-            <div class="rate-select">
-                <label><?= htmlspecialchars($t['rating']) ?></label>
-                <p class="tip"><?= htmlspecialchars($t['rating_tip']) ?></p>
-                <?php for ($i = 1; $i <= 5; $i++): ?>
-                    <input type="radio" name="rate" value="<?= $i ?>" required <?= $rate === $i ? "checked" : "" ?>><span><?= $i ?>★</span>
-                <?php endfor; ?>
-            </div>
+                <?php render('item-rating', ['value' => $rate]); ?>
 
-            <button type="submit"><?= htmlspecialchars($t['btn_save']) ?></button>
-        </form>
-    <?php endif; ?>
+                <div class="item-form-actions">
+                    <!-- The name of the clicked button is sent with the form: the PHP above
+                         checks $_POST['update_item'] or $_POST['delete_item']. -->
+                    <button type="submit" name="update_item" class="dv-button primary md">
+                        <?= renderIcon('check') ?>
+                        <span><?= htmlspecialchars($t['btn_save']) ?></span>
+                    </button>
+
+                    <!-- formnovalidate: deleting must work even if a field is empty.
+                         TODO: no confirmation dialog and no destructive button in Figma. -->
+                    <button type="submit" name="delete_item" class="dv-button tertiary md item-delete" formnovalidate>
+                        <?= renderIcon('trash') ?>
+                        <span><?= htmlspecialchars($t['btn_delete']) ?></span>
+                    </button>
+                </div>
+            </form>
+        <?php } ?>
+    </main>
+
+    <?php render('bottom-navigation', ['active' => 'wardrobe']); ?>
     <?php render('footer'); ?>
-    <script src="js/colorPicker.js"></script>
-    <script src="js/addItem.js"></script>
+    <?php if ($isOwner) { ?>
+        <script src="js/colorPicker.js"></script>
+        <script src="js/addItem.js"></script>
+        <script src="js/itemRating.js"></script>
+    <?php } ?>
 </body>
 
 </html>

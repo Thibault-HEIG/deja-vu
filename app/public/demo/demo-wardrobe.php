@@ -10,52 +10,77 @@ $t = setAndGetTranslations();
 $user = setAndGetDemoUser();
 $currentUserId = $user->getId();
 
-$clothesCount = $itemRepo->getCountByUserId($currentUserId);
-
 $category = $_GET['category'] ?? '';
-$items = $itemRepo->getAllByUserIdAndCategory($currentUserId, $category);
+
+// Same logic as wardrobe.php: fetch every item once, count them per category
+// and keep only the items of the selected category.
+$allItems = $itemRepo->getAllByUserIdAndCategory($currentUserId);
+$clothesCount = count($allItems);
+
+$categoryCounts = ['all' => $clothesCount];
+foreach ($t['categories'] as $categoryKey => $categoryLabel) {
+    $categoryCounts[$categoryKey] = 0;
+}
+
+$items = [];
+foreach ($allItems as $item) {
+    if (isset($categoryCounts[$item->getCategory()])) {
+        $categoryCounts[$item->getCategory()]++;
+    }
+    if ($category === '' || $item->getCategory() === $category) {
+        $items[] = $item;
+    }
+}
+
+if ($clothesCount === 1) {
+    $countLabel = sprintf($t['wardrobe_count_one'], $clothesCount);
+} else {
+    $countLabel = sprintf($t['wardrobe_count_many'], $clothesCount);
+}
 ?>
 
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($t['lang']) ?>">
 
-<?php render('head', ['title' => $t['my_wardrobe'], 'description' => $t['site_description']]); ?>
+<?php render('head', ['title' => $t['my_wardrobe'], 'description' => $t['site_description'], 'basePath' => '../']); ?>
 
 <body>
-    <header>
-        <img src="../img/logo_light.svg" id="logo">
-        <a href="../register.php">
-            <img src="../img/icons/settings.svg">
-            <span>Créer un compte</span>
-        </a>
-        <div>
-            <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
+    <?php render('top-menu', [
+        'backHref' => '../register.php',
+        'backLabel' => $t['register_link'],
+        'backIcon' => 'user',
+        'logoHref' => 'demo-index.php',
+        'basePath' => '../',
+    ]); ?>
+
+    <main class="dv-container wardrobe-page">
+        <div class="dv-page-heading">
+            <h1><?= htmlspecialchars($t['my_wardrobe']) ?></h1>
+            <p><?= htmlspecialchars($countLabel) ?></p>
         </div>
-    </header>
-    <section id="wardrobe">
-        <div>
-            <h2><?= $t['my_wardrobe'] ?></h2>
-            <span><?= $clothesCount ?> <?= $t['items_ready'] ?></span>
-        </div>
-        <div id="wardrobe-container">
-            <nav>
-                <a href="demo-wardrobe.php#wardrobe" <?= $category === '' ? 'aria-current="true"' : '' ?>><?= $t['filter_all'] ?></a>
-                <a href="?category=top#wardrobe" <?= $category === 'top' ? 'aria-current="true"' : '' ?>><?= $t['filter_top'] ?></a>
-                <a href="?category=bottom#wardrobe" <?= $category === 'bottom' ? 'aria-current="true"' : '' ?>><?= $t['filter_bottom'] ?></a>
-                <a href="?category=jacket#wardrobe" <?= $category === 'jacket' ? 'aria-current="true"' : '' ?>><?= $t['filter_jacket'] ?></a>
-                <a href="?category=accessory#wardrobe" <?= $category === 'accessory' ? 'aria-current="true"' : '' ?>><?= $t['filter_accessory'] ?></a>
-                <a href="?category=shoes#wardrobe" <?= $category === 'shoes' ? 'aria-current="true"' : '' ?>><?= $t['filter_shoes'] ?></a>
-            </nav>
-            <div id="wardrobe-items">
-                <?php foreach ($items as $item): ?>
-                    <div class="wardrobe-item-container">
-                        <img src="<?= htmlspecialchars($item->getImgUrl()) ?>" class="wardrobe-item" data-category="<?= htmlspecialchars($item->getCategory()) ?>">
-                        <span class="stars" style="--rate:<?= (int) $item->getRate() ?>" role="img"></span>
-                    </div>
-                <?php endforeach; ?>
+
+        <div class="wardrobe-content">
+            <?php render('wardrobe-filters', [
+                'current' => $category,
+                'counts' => $categoryCounts,
+                'page' => 'demo-wardrobe.php', // same folder: keep the default basePath './'
+            ]); ?>
+
+            <!-- Demo: the shared demo wardrobe is read-only (no add tile, tiles are not links) -->
+            <div class="wardrobe-gallery">
+                <?php foreach ($items as $item) { ?>
+                    <?php render('garment-tile', [
+                        'imgUrl' => $item->getImgUrl(),
+                        'alt' => $t['categories'][$item->getCategory()] ?? $t['garment_tile_alt'],
+                        'rate' => $item->getRate(),
+                        'basePath' => '../',
+                    ]); ?>
+                <?php } ?>
             </div>
         </div>
-    </section>
+    </main>
+
+    <?php render('bottom-navigation', ['active' => 'wardrobe', 'basePath' => '../']); ?>
     <?php render('footer'); ?>
 </body>
 

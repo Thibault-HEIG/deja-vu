@@ -17,11 +17,8 @@ $name = $user->getName();
 $latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
 $errors = [];
 
-$top = $latestOutfit?->getTop();
-$bottom = $latestOutfit?->getBottom();
-$shoes = $latestOutfit?->getShoes();
-$jacket = $latestOutfit?->getJacket();
-$accessory = $latestOutfit?->getAccessory();
+// Number of items: without an outfit, it decides which card is shown (add an item or compose an outfit).
+$itemCount = count($itemRepo->getAllByUserIdAndCategory($user->getId()));
 
 // Reroll
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -64,56 +61,68 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <?php render('head', ['title' => $t['index_title'], 'description' => $t['site_description']]); ?>
 
 <body>
-    <header>
-        <img src="img/logo_light.svg" id="logo">
-        <a href="wardrobe.php">
-            <img src="img/icons/hanger.svg" id="wardrobe-icon">
-            <span><?= $t['nav_wardrobe'] ?></span>
-        </a>
-        <div>
-            <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
-        </div>
-    </header>
-    <main>
-        <section id="hero">
-            <span class="date"><?= $t['days'][date('N') - 1] . ' ' . date('j') . ' ' . $t['months'][date('n')] ?></span>
-            <h1><?= $t['hello'] ?> <?= htmlspecialchars($name) ?></h1>
-            <h2><?= $t['index_title'] ?></h2>
-            <p><?= $t['index_subtitle'] ?></p>
+    <?php render('top-menu'); ?>
+
+    <main class="dv-container" id="index">
+        <?php if (isset($latestOutfit)) { ?>
+            <!-- 08 · Votre tenue -->
+            <div class="dv-page-heading">
+                <h1><?= htmlspecialchars($t['index_title']) ?></h1>
+            </div>
+
             <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
                 <?php (new Message('error', $errors))->display(); ?>
             <?php } ?>
-        </section>
-        <section id="outfit">
-            <?php if (isset($latestOutfit)) { ?>
-                <div id="outfit-container">
-                    <div class="items-top">
-                        <img src="<?= htmlspecialchars($top->getImgUrl()) ?>" id="top" class="outfit-item">
-                        <?php if (isset($jacket)) { ?>
-                            <img src="<?= htmlspecialchars($jacket->getImgUrl()) ?>" id="jacket" class="outfit-item">
-                        <?php } ?>
-                    </div>
-                    <div class="items-bottom">
-                        <img src="<?= htmlspecialchars($bottom->getImgUrl()) ?>" id="bottom" class="outfit-item">
-                        <?php if (isset($accessory)) { ?>
-                            <img src="<?= htmlspecialchars($accessory->getImgUrl()) ?>" id="accessory" class="outfit-item">
-                        <?php } ?>
-                    </div>
-                    <div class="items-shoes">
-                        <img src="<?= htmlspecialchars($shoes->getImgUrl()) ?>" id="shoes" class="outfit-item">
-                    </div>
-                </div>
-                <div class="buttons">
-                    <form action="index.php" method="POST" class="reroll-form">
-                        <button type="submit" id="reroll"><?= $t['btn_new_outfit'] ?></button>
-                    </form>
-                    <a href="generateOutfit.php"><button id="change-param"><?= $t['btn_change_params'] ?></button></a>
-                </div>
-            <?php } else { ?>
-                <p><?= $t['empty_wardrobe'] ?></p>
+
+            <div class="outfit">
+                <?php render('weather-summary'); ?>
+                <?php render('outfit-preview', [
+                    'top' => $latestOutfit->getTop(),
+                    'jacket' => $latestOutfit->getJacket(),
+                    'bottom' => $latestOutfit->getBottom(),
+                    'accessory' => $latestOutfit->getAccessory(),
+                    'shoes' => $latestOutfit->getShoes(),
+                ]); ?>
+            </div>
+
+            <div class="actions">
+                <form action="index.php" method="POST">
+                    <button type="submit" class="dv-button primary">
+                        <?= renderIcon('reload') ?>
+                        <span><?= htmlspecialchars($t['btn_new_outfit']) ?></span>
+                    </button>
+                </form>
+                <a class="dv-button tertiary" href="generateOutfit.php">
+                    <?= renderIcon('params') ?>
+                    <span><?= htmlspecialchars($t['btn_change_params']) ?></span>
+                </a>
+            </div>
+        <?php } else { ?>
+            <!-- 04 · Accueil vide -->
+            <h1 class="greeting"><?= htmlspecialchars($t['hello'] . ' ' . $name) ?></h1>
+
+            <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
+                <?php (new Message('error', $errors))->display(); ?>
             <?php } ?>
-        </section>
+
+            <div class="outfit">
+                <?php render('weather-summary'); ?>
+                <?php if ($itemCount === 0) { ?>
+                    <?php render('wardrobe-empty'); ?>
+                <?php } else { ?>
+                    <?php // Not designed in Figma (see information/missing-in-figma.md): items but no outfit yet. ?>
+                    <?php render('wardrobe-empty', [
+                        'title' => $t['first_outfit_title'],
+                        'text' => $t['first_outfit_text'],
+                        'buttonLabel' => $t['first_outfit_button'],
+                        'href' => 'generateOutfit.php',
+                    ]); ?>
+                <?php } ?>
+            </div>
+        <?php } ?>
     </main>
+
+    <?php render('bottom-navigation', ['active' => 'outfits']); ?>
     <?php render('footer'); ?>
 </body>
 
