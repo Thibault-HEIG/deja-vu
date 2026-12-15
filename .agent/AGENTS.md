@@ -82,24 +82,11 @@ Preserving clarity for HEIG-VD students is a **top priority**. Write explicit, s
 
 ---
 
-## 5. Figma-to-Code Workflow & Prompt Skills
-
-All Figma-to-code transcription is **one-way (Figma → Code)** using the project skills in `.agent/skills/`:
-- `.agent/skills/figma-sync-tokens/` — syncs Figma variables, text styles, Google Fonts (`head.php`), and SVG icons/logos into `theme.css` and `img/`.
-- `.agent/skills/figma-sync-component/` — transcribes Figma components into `components.css` and flat partials in `app/public/components/` (no `atoms/`/`molecules/` subdirectories; single-selection seasons; slidable radio-based `item-rating`; no skeleton loaders).
-- `.agent/skills/figma-sync-screen/` — composes full PHP pages from Figma screens while preserving backend logic and marking Figma-only unfinished UI with `TODO` comments.
-
----
-
-## 6. Internationalization (`i18n`)
-
-When adding, modifying, or removing any text key in `app/src/i18n/languages/`, read and follow **`app/src/i18n/AGENTS.md`** in full. *(Exception: `admin.php` keeps `"Tenues générées"` to match Figma Screen 10, as it is an internal admin metric rather than end-user copy.)*
-
----
-
 ## 7. Quick Checks & Working Rules
 
 - **Verify PHP syntax** after editing any `.php` file: `php -l <path/to/file.php>`
-- **Verify i18n key parity** after editing translations: run the PHP check in `app/src/i18n/AGENTS.md`.
+- **Verify i18n rules** in `app/src/i18n/AGENTS.md` after editing translations.
 - **Keep scope tight:** Only modify files directly related to the task. Avoid adding external packages/dependencies, changing `modele-de-donnees/schema.sql`, deleting files, or changing `.github/workflows/deploy.yml` / `compose.yaml` unless explicitly requested.
+- **Figma is the source of truth** for design. If you find contradictions or you are unsure of what to do, just ask. Or simply mention the choice you made if you're confident enough.
+- **Always ask before making a change to the back-end**. Developers must understand 100% of the back-end PHP code.
 - **Keep `app/README.md` up-to-date:** after changing the repo architecture or database schema, apply the modifications to the README.
