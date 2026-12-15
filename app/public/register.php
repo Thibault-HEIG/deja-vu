@@ -39,8 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['role'] = $user->getRole();
 
             // E-mail de bienvenue, dans la langue de l'utilisateur
-            $subject = sprintf($t['register_email_subject'], $user->getName());
-            $greeting = sprintf($t['register_email_greeting'], $user->getName());
+            $subject = $t['register_email_subject'] . $user->getName();
+            $greeting = $t['register_email_greeting'] . $user->getName();
             $htmlBody = '<h1>' . htmlspecialchars($greeting) . '</h1>'
                 . '<p>' . htmlspecialchars($t['register_email_body']) . '</p>';
             $textBody = $greeting . ' ' . $t['register_email_body'];
