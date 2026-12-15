@@ -11,6 +11,7 @@ $t = setAndGetTranslations();
 $clothesCount = $itemRepo->getCountByUserId($currentUserId);
 
 $category = $_GET['category'] ?? '';
+$items = $itemRepo->getAllByUserIdAndCategory($currentUserId, $category);
 ?>
 
 <!DOCTYPE html>
@@ -47,16 +48,14 @@ $category = $_GET['category'] ?? '';
                         <img src="img/icons/add.svg" alt="<?= $t['add_item'] ?>">
                     </a>
                 </div>
-                <?php
-                $items = $itemRepo->getAllByUserIdAndCategory($currentUserId, $category);
-                foreach ($items as $item) {
-                    echo '<div class="wardrobe-item-container">';
-                    echo '<img src="' . htmlspecialchars($item->getImgUrl()) . '" class="wardrobe-item" data-category="' . htmlspecialchars($item->getCategory()) . '">';
-                    $rate = (int) $item->getRate();
-                    echo '<span class="stars" style="--rate:' . htmlspecialchars($rate) . '" role="img"></span>';
-                    echo '</div>';
-                }
-                ?>
+                <?php foreach ($items as $item): ?>
+                    <div class="wardrobe-item-container">
+                        <a href="editItem.php?id=<?= (int) $item->getId() ?>">
+                            <img src="<?= htmlspecialchars($item->getImgUrl()) ?>" class="wardrobe-item" data-category="<?= htmlspecialchars($item->getCategory()) ?>">
+                        </a>
+                        <span class="stars" style="--rate:<?= (int) $item->getRate() ?>" role="img"></span>
+                    </div>
+                <?php endforeach; ?>
             </div>
         </div>
     </section>

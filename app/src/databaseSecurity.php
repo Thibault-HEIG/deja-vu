@@ -16,7 +16,12 @@ function getInputErrors(array $upload, string $tmpFile, string $category, int $s
 
 function getImgInputErrors(array $upload, string $tmpFile = ''): array {
     global $t;
-    // 1. Image processed by ClearBackdrop API
+    // 1. Image already stored for this item
+    if (str_starts_with($tmpFile, 'img/uploads/') && file_exists(__DIR__ . '/../public/' . $tmpFile)) {
+        return [];
+    }
+
+    // 2. Image processed by ClearBackdrop API
     $tmpFilename = basename($tmpFile);
     $tmpPath     = __DIR__ . '/../public/img/tmp/' . $tmpFilename;
 
@@ -26,7 +31,7 @@ function getImgInputErrors(array $upload, string $tmpFile = ''): array {
         return [$t['err_img_not_found']];
     }
 
-    // 2. Fallback: raw image uploaded through form
+    // 3. Fallback: raw image uploaded through form
     if (empty($upload['tmp_name']) || $upload['error'] !== UPLOAD_ERR_OK) { // Problem
         return [$t['err_img_format']];
     }
@@ -102,6 +107,26 @@ function getOutfitGenErrors(?int $seedItemId, ?int $seasonId, float $colorHarmon
     }
     if ($seasonHarmony > 1 || $seasonHarmony < 0) {
         $errors[] = $t['err_season_harmony'];
+    }
+    return $errors;
+}
+
+function getPasswordInputErrors(string $name, string $email, string $password, string $confirmPassword): array {
+    global $t;
+    $errors = [];
+
+    if (empty($name) || empty($email) || empty($password) || empty($confirmPassword)) {
+        $errors[] = $t['err_register_empty'];
+    } else {
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = $t['err_email_invalid'];
+        }
+        if ($password !== $confirmPassword) {
+            $errors[] = $t['err_password_match'];
+        }
+        if (strlen($password) < 8) {
+            $errors[] = $t['err_password_length'];
+        }
     }
     return $errors;
 }

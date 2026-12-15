@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         $itemToBeAdded = new Item($category, new Season($season_id), $color, $rate, '');
         $itemId = $itemRepo->insert($itemToBeAdded, $currentUserId);
-        $userToken = $userRepo->getSecretToken($currentUserId);
+        $userToken = $userRepo->getById($currentUserId)->getSecretToken();
         if ($itemRepo->moveToActualImgPath(!empty($tmpFile) ? $tmpFile : $rawImg, $userToken, $itemId)) {
             header('Location: wardrobe.php');
             exit;
@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
-            <?php displayErrors($errors) ?>
+            <?php (new Message('error', $errors))->display(); ?>
         <?php } ?>
     </section>
 

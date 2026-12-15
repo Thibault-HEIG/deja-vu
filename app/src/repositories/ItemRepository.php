@@ -5,8 +5,9 @@ require_once __DIR__ . '/../constants.php';
 /**
  * Item repository : functions to manage items in the database.
  */
-class ItemRepository extends Repository implements IDelete {
+class ItemRepository extends Repository implements IDelete, IGet {
 
+    #[Override]
     public function getTotalCount(): int {
         try {
             $row = $this->pdo->query('SELECT COUNT(*) AS total FROM clothes')->fetch();
@@ -58,6 +59,19 @@ class ItemRepository extends Repository implements IDelete {
             $row['img_url'],
             (int)$row['id'],
         );
+    }
+
+    /* Vérifie qu'un vêtement appartient bien à un utilisateur. */
+    public function isOwnedBy(int $itemId, int $userId): bool {
+        try {
+            $stmt = $this->pdo->prepare("SELECT COUNT(*) AS count FROM clothes WHERE id = :id AND user_id = :user_id");
+            $stmt->execute(['id' => $itemId, 'user_id' => $userId]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+
+        return (int) $row['count'] > 0;
     }
 
     public function getCountByUserId(int $userId): int {
@@ -133,13 +147,36 @@ class ItemRepository extends Repository implements IDelete {
 
     /* Modifie un vêtement en base avec de nouvelles données.*/
     public function update(Item $item): bool {
-        return false; // Not implemented yet
+        try {
+            $stmt = $this->pdo->prepare(
+                'UPDATE clothes
+                 SET category = :category, season_id = :season_id, hue = :hue,
+                     saturation = :saturation, brightness = :brightness, user_rate = :user_rate
+                 WHERE id = :id'
+            );
+            return $stmt->execute([
+                ':category'   => $item->getCategory(),
+                ':season_id'  => $item->getSeason()->getId(),
+                ':hue'        => $item->getColor()->getHue(),
+                ':saturation' => $item->getColor()->getSaturation(),
+                ':brightness' => $item->getColor()->getBrightness(),
+                ':user_rate'  => $item->getRate(),
+                ':id'         => $item->getId(),
+            ]);
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
     }
 
     /* Supprime un vêtement en base avec de nouvelles données.*/
     #[Override]
     public function deleteById(int $itemId): bool {
-        return false; // Not implemented yet
+        try {
+            $stmt = $this->pdo->prepare('DELETE FROM clothes WHERE id = :id');
+            return $stmt->execute([':id' => $itemId]);
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
     }
 
     /**

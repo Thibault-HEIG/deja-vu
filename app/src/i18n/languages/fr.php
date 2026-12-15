@@ -126,6 +126,9 @@ return [
     'err_email_taken' => 'Cette adresse e-mail est déjà utilisée.',
     'register_success' => 'Compte créé avec succès !',
     'register_success_link' => 'Vous pouvez maintenant vous connecter.',
+    'register_email_subject' => 'Bienvenue sur Déjà-vu, ',
+    'register_email_greeting' => 'Coucou ',
+    'register_email_body' => 'Bienvenue sur Déjà-vu.',
 
     // login.php
     'login_title' => 'Se connecter',
@@ -175,4 +178,14 @@ return [
     'admin_added_items' => 'Pièces ajoutées',
     'admin_items_per_account' => 'Pièces par compte',
     'admin_category_distribution' => 'Répartition des pièces',
+
+    // editItem.php
+    'edit_item' => 'Modifier le vêtement',
+    'edit_item_description' => 'Déjà-vu - Modifier un vêtement',
+    'btn_save' => 'Enregistrer',
+    'err_item_update' => "Erreur lors de l'enregistrement du vêtement.",
+    'err_item_forbidden' => "Vous n'avez pas le droit de modifier ce vêtement.",
+    'edit' => 'Modifier',
+    'btn_delete' => 'Supprimer',
+    'err_item_delete' => "Erreur lors de la suppression du vêtement.",
     ];

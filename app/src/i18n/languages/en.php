@@ -126,6 +126,9 @@ return [
     'err_email_taken' => 'This email address is already in use.',
     'register_success' => 'Account created successfully!',
     'register_success_link' => 'You can now log in.',
+    'register_email_subject' => 'Welcome to Déjà-vu, ',
+    'register_email_greeting' => 'Hi ',
+    'register_email_body' => 'Welcome to Déjà-vu.',
 
     // login.php
     'login_title' => 'Log in',
@@ -175,4 +178,14 @@ return [
     'admin_added_items' => 'Items added',
     'admin_items_per_account' => 'Items per account',
     'admin_category_distribution' => 'Item distribution',
+
+    // editItem.php
+    'edit_item' => 'Edit item',
+    'edit_item_description' => 'Déjà-vu - Edit an item',
+    'btn_save' => 'Save',
+    'err_item_update' => 'Error while saving the item.',
+    'err_item_forbidden' => 'You are not allowed to edit this item.',
+    'edit' => 'Edit',
+    'btn_delete' => 'Delete',
+    'err_item_delete' => 'Error while deleting the item.',
     ];

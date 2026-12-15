@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../utilsFunctions.php';
 
-class SeasonRepository extends Repository {
+class SeasonRepository extends Repository implements IGet {
 
     public function getAll(): array {
         try {
@@ -46,5 +46,15 @@ class SeasonRepository extends Repository {
             throw $exception;
         }
         return (int) $results['max'] - (int) $results['min'];
+    }
+
+    #[Override]
+    public function getTotalCount(): int {
+        try {
+            $row = $this->pdo->query('SELECT COUNT(*) AS total FROM seasons')->fetch();
+            return (int) $row['total'] ?? 0;
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
     }
 }

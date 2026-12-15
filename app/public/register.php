@@ -2,36 +2,24 @@
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/utilsFunctions.php';
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
-
+require_once __DIR__ . '/../src/databaseSecurity.php';
 
 session_start();
 
-
 $t = setAndGetTranslations();
-
 
 $errors = [];
 
 $name = $_POST['name'] ?? '';
 $email = $_POST['email'] ?? '';
 
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
 
-    // Validation des données
-    if (empty($name) || empty($email) || empty($password) || empty($confirmPassword)) {
-        $errors[] = $t['err_register_empty'];
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = $t['err_email_invalid'];
-    } elseif ($password !== $confirmPassword) {
-        $errors[] = $t['err_password_match'];
-    } elseif (strlen($password) < 8) {
-        $errors[] = $t['err_password_length'];
-    } else {
+    $errors = getPasswordInputErrors($name, $email, $password, $confirmPassword);
+    if (empty($errors)) {
         $userRepo = new UserRepository();
-
 
         if ($userRepo->getByEmail($email)) {
             $errors[] = $t['err_email_taken'];
@@ -50,6 +38,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['username'] = $user->getName();
             $_SESSION['role'] = $user->getRole();
 
+            // E-mail de bienvenue, dans la langue de l'utilisateur
+            $subject = $t['register_email_subject'] . $user->getName();
+            $greeting = $t['register_email_greeting'] . $user->getName();
+            $htmlBody = '<h1>' . htmlspecialchars($greeting) . '</h1>'
+                . '<p>' . htmlspecialchars($t['register_email_body']) . '</p>';
+            $textBody = $greeting . ' ' . $t['register_email_body'];
+            sendMail($user->getEmail(), $subject, $htmlBody, $textBody);
+
             // Rediriger vers la page d'accueil
             header('Location: index.php');
             exit();
@@ -67,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <main>
         <h1><?= $t['register_title'] ?></h1>
 
-        <?php displayErrors($errors); ?>
+        <?php (new Message('error', $errors))->display(); ?>
 
         <form method="post">
             <label for="name"><?= $t['name'] ?></label>

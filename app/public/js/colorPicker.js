@@ -5,17 +5,23 @@ const LIMITES = {
     v: [20, 90]   // luminosité en %
 };
 
-// Couleur de départ
-let h = 180;
-let s = 60;
-let v = 80;
-
 // On récupère les éléments du HTML grâce à leur id
 const canvas = document.getElementById('carre');
 const ctx = canvas.getContext('2d');
 const zone = document.getElementById('zone');
 const rond = document.getElementById('rond');
 const hInput = document.getElementById('h');
+const sInput = document.getElementById('s');
+const vInput = document.getElementById('v');
+
+// Utilise les valeurs du formulaire (édition) ou leurs valeurs par défaut (ajout)
+let h = Number.isFinite(Number(hInput.value)) ? Number(hInput.value) : LIMITES.h[0];
+let s = Number.isFinite(Number(sInput.value)) ? Number(sInput.value) : LIMITES.s[0];
+let v = Number.isFinite(Number(vInput.value)) ? Number(vInput.value) : LIMITES.v[0];
+
+h = Math.min(LIMITES.h[1], Math.max(LIMITES.h[0], h));
+s = Math.min(LIMITES.s[1], Math.max(LIMITES.s[0], s));
+v = Math.min(LIMITES.v[1], Math.max(LIMITES.v[0], v));
 
 // Le curseur de teinte utilise les limites choisies
 hInput.min = LIMITES.h[0];
