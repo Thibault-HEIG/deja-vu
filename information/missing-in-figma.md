@@ -4,34 +4,38 @@ Screens, states and components the PHP app needs that have **no design** in the 
 (`TOn5CsKjnT1tFKFv4m8CqS`). Until a design exists, they are styled from the existing `--dv-*`
 tokens and `.dv-*` components, with a `// TODO:` comment in the code where useful.
 
+## How to use the Figma AI prompts
+
+Paste this shared context first, then the prompt of one row at a time.
+
+> Déjà-vu is a mobile-only digital wardrobe app (390px frames, 343px content). Work in the existing file and reuse its components, variables (`--dv-*` colours, spacing, radius) and text styles (Cormorant Garamond for headings, DM Sans for interface). Do not invent new colours or fonts. All interface text is in French. Déjà-vu is not an AI tool: never write "IA", "générer", "intelligent" or "magique"; say "créer", "composer", "choisir". Keep touch targets at least 44px and text contrast at WCAG AA.
+
+Suggested order: start with "Muted / destructive tertiary button" and "Logout confirmation", because the edit and delete rows reuse their button tones and dialog.
+
 ## Missing screens
 
-| Page / flow | Where in the code | What is missing |
-| :--- | :--- | :--- |
-| Edit an item | `app/public/editItem.php` | No "Modifier un vêtement" screen. It reuses the layout of `06 · Ajouter une pièce`, plus a delete button. |
-| Demo wardrobe | `app/public/demo/demo-index.php`, `demo/demo-wardrobe.php` | No demo variants of `05` and `08` (for example, a banner saying you are in the demo). |
-| Forgot password | `login.php` link "Mot de passe oublié ?" | No reset-password screen or email, and no back-end. The link is static. |
-| Terms and privacy | `register.php` consent checkbox | No pages for the terms of use or the privacy policy. |
-| Home: items but no outfit yet | `index.php` | `04 · Accueil vide` only covers an empty wardrobe. There is no state for "the wardrobe has items, but no outfit has been composed yet". |
+| Page / flow | Where in the code | What is missing | What to do (Figma AI prompt) |
+| :--- | :--- | :--- | :--- |
+|Delete anything|Delete button in account.php or delete item in editItem.php|A danger button component|Create a destructive button similar to tertiary (no background, only red text) and apply it to "Supprimer mon compte".
+| Edit an item | `app/public/editItem.php` | No "Modifier un vêtement" screen. It reuses the layout of `06 · Ajouter une pièce`, plus a delete button. | Create "Modifier un vêtement" from a copy of "06 · Ajouter une pièce". Title "Modifier un vêtement", top-menu close action, every field pre-filled, photo card in its filled state ("Changer la photo"). Primary button "Enregistrer", then a destructive tertiary button "Supprimer" with a trash icon (use new "destructive tertiary button"). |
+| Demo wardrobe | `app/public/demo/demo-index.php`, `demo/demo-wardrobe.php` | No demo variants of `05` and `08` | Create demo variants of screens 05 and 08. Add one reusable "demo-banner" component under the top menu: "Mode démo : ces vêtements sont des exemples. Créé ton compte pour avoir tes propres habits." with a tertiary button "Créer un compte". Hide actions that would save data and the logged-in bottom navigation. |
+| Forgot password | `login.php` link "Mot de passe oublié ?" | No reset-password screen or email, and no back-end. The link is static. | Create two screens in the style of the login screen: (a) "Mot de passe oublié" with a short explanation, an email field, primary button "Envoyer le lien" and link "Retour à la connexion", plus its success state; (b) "Nouveau mot de passe" with two password fields and primary button "Enregistrer", plus an expired-link error state. Also design a simple email with one button. |
+| Terms and privacy | `register.php` consent checkbox | No pages for the terms of use or the privacy policy. Write a basic one that it's a school project and no data are shared. | Create one long-text page template and use it for "Conditions d’utilisation" and "Confidentialité": back action in the top menu, h1, short h2 sections, body text. Content in French: Déjà-vu is a HEIG-VD school project; we store the account details, clothing photos and outfits; we share or sell no data with anyone; photos are sent to an external service (ClearBackdrop) only to remove their background. |
+| Home: items but no outfit yet | `index.php` | `04 · Accueil vide` only covers an empty wardrobe. There is no state for "the wardrobe has at least 1 item per category, but no outfit has been composed yet". | Create a variant of "04 · Accueil vide" for a wardrobe that has pieces but no composed outfit: keep the weather summary, then a card with an illustration or hanger icon, title "Aucune tenue pour l’instant", one line "Composez votre première tenue avec vos vêtements." and primary button "Composer une tenue". |
 
 ## Missing components and states
 
-| Component / state | Where in the code | What is missing |
-| :--- | :--- | :--- |
-| Starting-piece picker (popup) | `generateOutfit.php` `.popup-overlay` + `js/generateOutfit.js` | No modal / bottom sheet for picking an item from the wardrobe. |
-| Logout confirmation | `account.php` | No confirmation dialog. |
-| Delete-account confirmation + back-end | `account.php` "Supprimer mon compte" | No dialog, and no back-end for deleting an account. |
-| Link to the admin page | `account.php` (only when `$_SESSION['role'] === 'admin'`) | `09 · Mon compte` has no entry point to `10 · Administration`. Code adds a muted tertiary "Administration" button under the page actions. |
-| Muted / destructive tertiary button | `account.php` "Se déconnecter" (text-secondary), "Supprimer mon compte" (status-error) | Figma colours these tertiary instances by override; `button` (8:4058) has no muted or destructive variant, so `account.css` sets the colour. |
-| Delete-item confirmation | `editItem.php` | No confirmation dialog, and no destructive button style. |
-| Empty wardrobe page | `wardrobe.php` (user with 0 items) | `05 · Garde-robe` has no empty state. Code shows the heading ("0 pièces") + the `wardrobe-empty` card from `04` instead of filters and gallery. |
-| Background-removal states | `addItem.php` `#photo-status` (`idle / loading / done / error`) | Only the empty photo-upload state is designed. |
-| Color name / confirm UI | `06` color picker | The design shows only a swatch: no hue slider, no colour name, no confirm action. |
-| Weather data | `components/weather-summary.php` | Only static sample values; no design for "weather unavailable" and no data source (static with `// TODO:`). |
-| Garment tile hover / pressed | `components/garment-tile.php` (wardrobe link tiles) | The tile opens the item but has no hover, pressed or focus state in Figma (code adds the shared focus ring only). |
-| Season preference "none" | `components/season-select.php` (optional mode, `generateOutfit.php`) | Preference mode has no way to clear a chosen season (the "Toute saison" button only exists in the adapted mode 14:1091). |
-| Footer | `components/footer.php` | No footer in any screen; it keeps its old content and simple caption styling from `theme.css`. |
-| Button / form loading state on pages | `login.php`, `register.php`, every POST form | Pages submit normally (no JS), so the Figma `aria-busy` loading state is only available as CSS. |
-| Status message with several messages | `Message::display()` (validation errors) | Figma shows one title + one line; the app can show a list of errors. Code renders a list under the title. |
-| Confirm-password field | `register.php` (`confirm_password`) | `03 · Inscription` has a single password field, but the back-end (`getPasswordInputErrors()`) checks a confirmation. Code keeps a second `.dv-password-field` with a `// TODO:`. |
-| Server-side field errors in auth boxes | `login.php`, `register.php` | The login-box error state shows one line inside the box; the pages print the full `.dv-status-message` above the box instead. |
+| Component / state | Where in the code | What is missing | What to do (Figma AI prompt) |
+| :--- | :--- | :--- | :--- |
+| Starting-piece picker (popup) | `generateOutfit.php` `.popup-overlay` + `js/generateOutfit.js` | No modal / bottom sheet for picking an item from the wardrobe. | Create a "bottom-sheet" component and a "piece-picker" screen over screen 07: dimmed overlay, title "Choisir une pièce de départ", close icon button, category chips, a scrollable 3-column grid of garment tiles. Tile states: default and selected. Footer button "Choisir", disabled until a tile is selected. Add an empty-category state as the first grid item. |
+| Logout confirmation | `account.php` | No confirmation dialog. | Create a "confirm-dialog" component (title, one line of text, confirm button, cancel button; variants: default and destructive). Use it for "Se déconnecter ?" with buttons "Se déconnecter" and "Annuler", shown over screen 09. |
+| Delete-account confirmation + back-end | `account.php` "Supprimer mon compte" | No dialog, and no back-end for deleting an account. | Use the destructive "confirm-dialog" over screen 09: "Supprimer votre compte ?", text "Vos vêtements et vos tenues seront supprimés définitivement.", a password field to confirm, buttons "Supprimer mon compte" (disabled until filled) and "Annuler". Add an error state for a wrong password. |
+| Link to the admin page | `account.php` (only when `$_SESSION['role'] === 'admin'`) | `09 · Mon compte` has no entry point to `10 · Administration`. Code adds a muted tertiary "Administration" button under the page actions. | On screen "09 · Mon compte", add an admin-only variant with a muted tertiary button "Administration" below the other page actions, linking to "10 · Administration". |
+| Delete-item confirmation | `editItem.php` | No confirmation dialog, and no destructive button style. | Use the destructive "confirm-dialog" over the edit screen: "Supprimer ce vêtement ?", show the garment thumbnail, text "Cette action est définitive.", buttons "Supprimer" and "Annuler". |
+| Background-removal states | `addItem.php` `#photo-status` (`idle / loading / done / error`) | Only the empty photo-upload state is designed. | Add variants to the photo-upload card: idle, loading (photo dimmed, spinner, "Suppression de l’arrière-plan…", buttons disabled), done (cut-out on a neutral surface, success line "Arrière-plan supprimé"), error (original photo kept, error line, button "Changer la photo"). |
+| Color name / confirm UI | `06` color picker | The design shows only a swatch: no hue slider | Complete the color-picker component used on screen 06: swatch, a saturation/brightness square with a round handle, a hue slider (44px touch height), Keep any of these that already exist. Show closed and open states. |
+| Garment tile hover / pressed | `components/garment-tile.php` (wardrobe link tiles) | The tile opens the item but has no hover, pressed or focus state in Figma (code adds the shared focus ring only). | Add hover, pressed and focus-visible variants to the garment tile: subtle lift or tint for hover, the pressed border width variable for pressed, the shared focus ring for focus. Nothing may shift the layout. |
+| Footer | `components/footer.php` | No footer in any screen; it keeps its old content and simple caption styling from `theme.css`. | Create a "footer" component: two centred caption lines in secondary text, "© Loana Babey & Thibault Moret" and "Un projet réalisé à la HEIG-VD", with underlined links. Place it above the bottom navigation on one logged-in screen and at the bottom of the login screen. |
+| Button / form loading state on pages | `login.php`, `register.php`, every POST form | Pages submit normally (no JS), so the Figma `aria-busy` loading state is only available as CSS. | Add a "loading" state to every button style: spinner replaces the icon, label stays ("Connexion…", "Enregistrement…"), same width, not clickable. Show one example of a submitting form on the login screen. |
+| Status message with several messages | `Message::display()` (validation errors) | Figma shows one title + one line; the app can show a list of errors. Code renders a list under the title. | Add a list variant to "status-message": one title followed by 2 to 4 bulleted lines, for error, warning and success. Text wraps at the 343px content width. Show the error variant above a form. |
+| Confirm-password field | `register.php` (`confirm_password`) | `03 · Inscription` has a single password field, but the back-end (`getPasswordInputErrors()`) checks a confirmation. Code keeps a second `.dv-password-field` with a `// TODO:`. | Update "03 · Inscription": add a second password field "Confirmer le mot de passe" under the first, with default and error ("Les mots de passe ne correspondent pas") states. |
