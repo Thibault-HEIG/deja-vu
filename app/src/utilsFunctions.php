@@ -108,7 +108,7 @@ function sendMail(string $to, string $subject, string $htmlBody, string $textBod
         $mail->Encoding = 'base64';
 
         // Expéditeur et destinataire
-        $fromEmail = getenv('MAIL_USERNAME') ?: 'no-reply@mailpit.localhost';
+        $fromEmail = getenv('FROM_EMAIL') ?: 'no-reply@mailpit.localhost';
         $mail->setFrom($fromEmail, 'Déjà-vu');
         $mail->addAddress($to);
 

@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['username'] = $user->getName();
             $_SESSION['role'] = $user->getRole();
 
-            // Email - TODO : edit translations
+            // Email
             $subject = "Welcome" . $user->getName();
             $htmlBody = "<h1>Coucou !</h1><p>Bienvenue sur l'app.</p>";
             $textBody = "Coucou ! Bienvenue sur l'app.";
