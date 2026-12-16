@@ -39,7 +39,7 @@
 	}
 
 	/* "Wardrobe summary": the two counters, then the full-width wardrobe button */
-	.account-summary {
+	.dv-wardrobe-summary {
 		display: flex;
 		flex-direction: column;
 		gap: var(--dv-space-24);
@@ -61,15 +61,5 @@
 		.dv-button {
 			margin-inline-start: calc(-1 * var(--dv-space-16));
 		}
-	}
-
-	/* Figma colours these two tertiary buttons (no component modifier yet). */
-	.account-logout,
-	.account-admin {
-		color: var(--dv-color-text-secondary);
-	}
-
-	.account-delete {
-		color: var(--dv-color-status-error);
 	}
 }

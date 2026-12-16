@@ -17,7 +17,11 @@ $errors   = [];
 
 $category = $_POST['category'] ?? '';
 
-$season_id = isset($_POST['season_id']) ? (int) $_POST['season_id'] : 1; // Spring (default)
+// "all" = the "Toutes saisons" button: saved as spring (1), but kept as "all" so the
+// button stays pressed if the form comes back with an error.
+$seasonChoice = $_POST['season_id'] ?? 1; // Spring (default)
+$seasonChoice = $seasonChoice === 'all' ? 'all' : (int) $seasonChoice;
+$season_id = $seasonChoice === 'all' ? 1 : $seasonChoice;
 
 $hue = isset($_POST['hue']) ? (int) $_POST['hue'] : 0;
 $saturation = isset($_POST['saturation']) ? (int) $_POST['saturation'] : 0;
@@ -87,24 +91,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <?php
-            // Figma shows this group as "Optionnel", but getInputErrors() needs a season (1-4):
-            // it stays required, with spring checked by default.
-            render('season-select', ['seasons' => $seasons, 'selectedId' => $season_id, 'required' => true]);
+            render('season-select', ['seasons' => $seasons, 'selectedId' => $seasonChoice, 'required' => true, 'allSeasons' => true]);
             ?>
 
-            <div class="dv-color-picker">
-                <p class="title" id="color-title"><?= htmlspecialchars($t['color']) ?></p>
-                <div class="swatch" id="apercu" role="img" aria-labelledby="color-title"></div>
-                <div class="zone" id="zone">
-                    <canvas id="carre" width="260" height="200"></canvas>
-                    <div class="rond" id="rond"></div>
-                </div>
-                <input type="range" class="hue" id="h" name="hue" value="<?= htmlspecialchars($hue) ?>" aria-label="<?= htmlspecialchars($t['color_hue']) ?>">
-                <input type="hidden" id="s" name="saturation" value="<?= htmlspecialchars($saturation) ?>">
-                <input type="hidden" id="v" name="brightness" value="<?= htmlspecialchars($brightness) ?>">
-                <!-- TODO: Figma's colour name + "Choisir cette couleur" confirm action (open/closed
-                     states) are not wired yet: the picker is always open and saves on submit. -->
-            </div>
+            <?php render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]); ?>
 
             <?php render('item-rating', ['value' => $rate]); ?>
 

@@ -45,7 +45,7 @@ function formatAdminNumber(float $number): string {
         </div>
 
         <div class="admin-overview">
-            <section class="admin-activity" aria-label="<?= htmlspecialchars($t['admin_statistics']) ?>">
+            <section class="dv-activity-overview" aria-label="<?= htmlspecialchars($t['admin_statistics']) ?>">
                 <div class="dv-metric-group">
                     <div class="dv-metric-card featured">
                         <p class="label"><?= htmlspecialchars($t['admin_registered_users']) ?></p>
@@ -68,7 +68,7 @@ function formatAdminNumber(float $number): string {
                 </div>
             </section>
 
-            <section class="admin-distribution" aria-labelledby="admin-distribution-title">
+            <section class="dv-inventory-distribution" aria-labelledby="admin-distribution-title">
                 <h2 id="admin-distribution-title"><?= htmlspecialchars($t['admin_category_distribution']) ?></h2>
                 <?php foreach ($categories as $category => $label) {
                     $count = (int) ($categoryCounts[$category] ?? 0);

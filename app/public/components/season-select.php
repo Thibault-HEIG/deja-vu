@@ -1,6 +1,13 @@
 <?php
 /**
- * season-select.php — "Saison de préférence" radio group (Figma 14:351 + 14:353).
+ * season-select.php — season radio group (Figma season-select 14:1207).
+ *
+ * Two Figma modes:
+ *   - preference (generateOutfit.php): optional, "Saison de préférence".
+ *   - adapted (addItem.php, editItem.php): required, "Saison adaptée", plus a
+ *     centred "Toutes saisons" choice. It sends season_id=all, which the page
+ *     saves as spring (id 1, the in-between season) without checking the
+ *     Printemps card. Its own value lets the page re-check it after a POST.
  *
  * Four season cards (weather icon, name, temperature band) shown in the Figma
  * order Hiver, Printemps, Été, Automne. Only ONE season can be chosen: they are
@@ -8,14 +15,17 @@
  *
  * $data keys (all optional except `seasons`):
  *   - seasons    (Season[]) List from SeasonRepository::getAll().
- *   - selectedId (?int)     Id of the checked season. Default: null (none checked).
+ *   - selectedId (int|string|null) Id of the checked season, or 'all' for
+ *                           "Toutes saisons". Default: null (none checked).
  *   - name       (string)   Name of the radio inputs sent with the form. Default: 'season_id'.
  *   - legend     (string)   Group title. Default: $t['season_preference'].
  *   - optional   (bool)     Shows the "Optionnel" hint under the legend. Default: false.
  *   - required   (bool)     Adds `required` to the radios. Default: false.
+ *   - allSeasons (bool)     "adapted" mode: adds the "Toutes saisons" choice and
+ *                           uses $t['season_adapted'] as default legend. Default: false.
  *
  * Example:
- *   render('season-select', ['seasons' => $seasons, 'selectedId' => $season_id, 'required' => true]);
+ *   render('season-select', ['seasons' => $seasons, 'selectedId' => $season_id, 'required' => true, 'allSeasons' => true]);
  *
  * CSS: .dv-season-select / .dv-season-option in css/components.css.
  */
@@ -24,9 +34,10 @@ global $t;
 $seasons    = $seasons ?? [];
 $selectedId = $selectedId ?? null;
 $name       = $name ?? 'season_id';
-$legend     = $legend ?? $t['season_preference'];
 $optional   = $optional ?? false;
 $required   = $required ?? false;
+$allSeasons = $allSeasons ?? false;
+$legend     = $legend ?? ($allSeasons ? $t['season_adapted'] : $t['season_preference']);
 
 // Figma order: winter (4), spring (1), summer (2), autumn (3).
 $seasonOrder = [4, 1, 2, 3];
@@ -52,9 +63,6 @@ $seasonsById = [];
 foreach ($seasons as $season) {
     $seasonsById[$season->getId()] = $season;
 }
-
-// TODO: an optional radio group cannot be emptied again once a season is checked.
-// Figma's "adapted" mode (14:1091) adds a "Toute saison" button for that; not built yet.
 ?>
 <fieldset class="dv-season-select">
     <legend>
@@ -83,4 +91,19 @@ foreach ($seasons as $season) {
             </div>
         <?php } ?>
     </div>
+
+    <?php if ($allSeasons) { ?>
+        <?php // Same radio group with value "all": picking it unchecks the cards.
+              // The page maps "all" to spring (1). On edit, a spring item shows the
+              // Printemps card checked, because the database cannot tell the two apart. ?>
+        <div class="all-seasons">
+            <input type="radio"
+                id="<?= htmlspecialchars($name) ?>-all"
+                name="<?= htmlspecialchars($name) ?>"
+                value="all"
+                <?= $selectedId === 'all' ? 'checked' : '' ?>
+                <?= $required ? 'required' : '' ?>>
+            <label class="dv-button tertiary" for="<?= htmlspecialchars($name) ?>-all"><?= htmlspecialchars($t['all_seasons']) ?></label>
+        </div>
+    <?php } ?>
 </fieldset>

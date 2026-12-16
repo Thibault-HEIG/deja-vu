@@ -5,7 +5,7 @@ return [
     'back' => '← Zurück',
     'cancel' => '← Abbrechen',
     'site_description' => "Déjà-vu - Das richtige Outfit zur richtigen Zeit",
-    'footer_project' => 'Projekt für den Kurs Serverprogrammierung 2 an der',
+    'footer_project' => 'Ein Projekt an der',
 
     // Shared components: top-menu, bottom-navigation, password toggle, status messages
     'top_menu_home' => 'Déjà-vu, zurück zur Startseite',
@@ -63,8 +63,8 @@ return [
     // index.php: page actions and first-outfit card (wardrobe has items, no outfit yet)
     'btn_new_outfit' => 'Ein anderes Outfit',
     'btn_change_params' => 'Einstellungen ändern',
-    'first_outfit_title' => 'Stell dein erstes Outfit zusammen.',
-    'first_outfit_text' => 'Dein Kleiderschrank ist bereit: Wähle eine Jahreszeit und eine Harmonie.',
+    'first_outfit_title' => 'Noch kein Outfit',
+    'first_outfit_text' => 'Stell dein erstes Outfit aus deinen Kleidern zusammen.',
     'first_outfit_button' => 'Outfit zusammenstellen',
 
     // wardrobe.php and generateOutfit.php popup: wardrobe heading
@@ -99,6 +99,7 @@ return [
     // addItem.php and generateOutfit.php: season-select form groups
     'season' => 'Jahreszeit',
     'season_preference' => 'Bevorzugte Jahreszeit',
+    'season_adapted' => 'Passende Jahreszeit',
     'season_1' => 'Frühling',
     'season_2' => 'Sommer',
     'season_3' => 'Herbst',
@@ -113,6 +114,7 @@ return [
     'optional' => 'Optional',
     'seed_item' => 'Ausgangsstück',
     'select' => 'Auswählen',
+    'none' => 'Keine',
     'change_item' => 'Ändern',
 
     // generateOutfit.php: harmony-range form group and submit action
@@ -122,10 +124,9 @@ return [
     'btn_compose_outfit' => 'Mein Outfit zusammenstellen',
 
     // generateOutfit.php: starting-piece picker (bottom sheet)
-    'seed_picker_title' => 'Wähle dein Ausgangsstück',
+    'seed_picker_title' => 'Ausgangsstück wählen',
     'seed_picker_close' => 'Schließen',
     'seed_picker_empty' => 'Dein Kleiderschrank ist noch leer.',
-    'no_selection' => 'Keine Auswahl',
 
     // Error messages: form heading
     'form_has_errors' => 'Das Formular enthält Fehler:',
@@ -177,6 +178,7 @@ return [
     // login.php: forgotten password and actions
     'login_forgot_password' => 'Passwort vergessen?',
     'btn_login' => 'Anmelden',
+    'login_sending' => 'Anmeldung…',
     'register_link' => 'Konto erstellen',
 
     // register.php: create-account box
@@ -184,7 +186,9 @@ return [
     'name' => 'Vorname',
     'name_placeholder' => 'Dein Vorname',
     'confirm_password' => 'Passwort bestätigen',
-    'register_consent' => 'Ich akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung.',
+    'register_consent' => 'Ich akzeptiere die %1$s und die %2$s.',
+    'terms_link' => 'Nutzungsbedingungen',
+    'privacy_link' => 'Datenschutzerklärung',
     'btn_register' => 'Mein Konto erstellen',
     'login_link' => 'Ich habe schon ein Konto',
 
@@ -251,7 +255,7 @@ return [
     'admin_dashboard' => 'Übersicht',
     'admin_statistics' => 'Gesamtstatistiken',
     'admin_registered_users' => 'Registrierte Benutzer',
-    'admin_generated_outfits' => 'Generierte Outfits',
+    'admin_generated_outfits' => 'Zusammengestellte Outfits',
     'admin_added_items' => 'Hinzugefügte Teile',
     'admin_items_per_account' => 'Teile pro Konto',
     'admin_category_distribution' => 'Verteilung der Teile',
@@ -264,6 +268,65 @@ return [
     'btn_save' => 'Speichern',
     'err_item_update' => 'Fehler beim Speichern des Kleidungsstücks.',
     'err_item_forbidden' => 'Du darfst dieses Kleidungsstück nicht bearbeiten.',
-    'btn_delete' => 'Teil löschen',
+    'btn_delete' => 'Löschen',
     'err_item_delete' => 'Fehler beim Löschen des Kleidungsstücks.',
-    ];
+    
+
+    // Confirmation dialogs (account.php, editItem.php)
+    'logout_dialog_title' => 'Abmelden?',
+    'logout_dialog_text' => 'Du kannst dich jederzeit wieder anmelden.',
+    'delete_account_title' => 'Konto löschen?',
+    'delete_account_text' => 'Deine Kleidungsstücke und Outfits werden endgültig gelöscht.',
+    'delete_account_wrong_password' => 'Falsches Passwort.',
+    'err_account_delete' => 'Dein Konto konnte nicht gelöscht werden. Versuche es später erneut.',
+    'delete_item_title' => 'Dieses Kleidungsstück löschen?',
+    'delete_item_text' => 'Diese Aktion ist endgültig.',
+
+    // register.php: field errors
+    'err_email_check' => 'Überprüfe deine E-Mail-Adresse.',
+
+    // addItem.php / editItem.php: colour picker
+    'color_change' => 'Farbe ändern',
+    'color_confirm' => 'Diese Farbe wählen',
+
+    // Demo pages: banner and leading links
+    'demo_banner' => '%s: Diese Kleidungsstücke sind Beispiele. Erstelle dein Konto für deine eigenen Kleider.',
+    'demo_banner_label' => 'Demo-Modus',
+    'demo_try' => 'Ausprobieren',
+
+    // forgotPassword.php and resetPassword.php
+    'back_to_login' => 'Zurück zur Anmeldung',
+    'forgot_title' => 'Passwort vergessen',
+    'forgot_intro' => 'Gib die E-Mail-Adresse deines Kontos ein, um einen Link zum Zurücksetzen zu erhalten.',
+    'forgot_submit' => 'Link senden',
+    'forgot_sent_title' => 'Schau in deine E-Mails',
+    'forgot_sent_status' => 'Anfrage gesendet',
+    'forgot_sent_text' => 'Wenn ein Konto zu dieser Adresse passt, erhältst du einen Link zum Zurücksetzen. Schau auch im Spam-Ordner nach.',
+    'reset_title' => 'Neues Passwort',
+    'reset_intro' => 'Wähle ein neues Passwort für dein Déjà-vu-Konto.',
+    'reset_expired_status' => 'Link abgelaufen',
+    'reset_expired_text' => 'Dieser Link ist nicht mehr gültig. Fordere einen neuen Link an, um dein Passwort zurückzusetzen.',
+    'reset_request_new' => 'Neuen Link anfordern',
+
+    // Password reset e-mail (app/src/emails/passwordResetEmail.php)
+    'reset_email_subject' => 'Setze dein Passwort zurück',
+    'reset_email_intro' => 'Du hast eine Änderung des Passworts deines Déjà-vu-Kontos angefordert.',
+    'reset_email_button' => 'Mein Passwort zurücksetzen',
+    'reset_email_ignore' => 'Wenn du diese Änderung nicht angefordert hast, kannst du diese Nachricht ignorieren.',
+
+    // terms.php and privacy.php (Figma page-texte-long)
+    'terms_title' => 'Nutzungsbedingungen',
+    'terms_intro' => 'Déjà-vu ist ein Schulprojekt der HEIG-VD. Mit der App kannst du deine Kleider organisieren und Outfits zusammenstellen.',
+    'terms_sections' => [
+        ['title' => 'Dein Konto', 'text' => 'Nutze dein Konto, um deinen Kleiderschrank zu verwalten. Wähle ein Passwort, das du mit niemandem teilst.'],
+        ['title' => 'Deine Fotos', 'text' => 'Füge nur Fotos hinzu, die du verwenden darfst. Der externe Dienst ClearBackdrop erhält die Fotos nur, um ihren Hintergrund zu entfernen.'],
+        ['title' => 'Schutz deiner Daten', 'text' => 'Wir speichern deine Kontodaten, deine Kleiderfotos und deine Outfits. Abgesehen vom Freistellen der Fotos geben wir keine Daten weiter und verkaufen keine.'],
+    ],
+    'privacy_title' => 'Datenschutz',
+    'privacy_intro' => 'Déjà-vu ist ein Schulprojekt der HEIG-VD. Hier siehst du, welche Daten für dein Konto und deinen Kleiderschrank verwendet werden.',
+    'privacy_sections' => [
+        ['title' => 'Gespeicherte Daten', 'text' => 'Wir speichern deine Kontodaten, deine Kleiderfotos und die Outfits, die du zusammenstellst.'],
+        ['title' => 'Verarbeitung der Fotos', 'text' => 'Nur die Fotos, deren Hintergrund entfernt werden soll, gehen an den externen Dienst ClearBackdrop, der sie nur dafür erhält.'],
+        ['title' => 'Weitergabe der Daten', 'text' => 'Abgesehen von dieser Fotoverarbeitung geben wir deine Daten nicht an Dritte weiter. Wir verkaufen keine Daten.'],
+    ],
+];

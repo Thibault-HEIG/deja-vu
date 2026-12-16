@@ -17,8 +17,9 @@ $name = $user->getName();
 $latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
 $errors = [];
 
-// Number of items: without an outfit, it decides which card is shown (add an item or compose an outfit).
-$itemCount = count($itemRepo->getAllByUserIdAndCategory($user->getId()));
+// Without an outfit, decides which card is shown: compose an outfit only when the
+// generator can fill its required slots (top, bottom, shoes), otherwise add an item.
+$canComposeOutfit = $itemRepo->hasRequiredOutfitCategories($user->getId());
 
 // Reroll
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -107,14 +108,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <div class="outfit">
                 <?php render('weather-summary'); ?>
-                <?php if ($itemCount === 0) { ?>
+                <?php if (!$canComposeOutfit) { ?>
                     <?php render('wardrobe-empty'); ?>
                 <?php } else { ?>
-                    <?php // Not designed in Figma (see information/missing-in-figma.md): items but no outfit yet. ?>
+                    <?php // Figma "04 · Accueil · Aucune tenue" (110:2459): items but no outfit yet. ?>
                     <?php render('wardrobe-empty', [
                         'title' => $t['first_outfit_title'],
                         'text' => $t['first_outfit_text'],
                         'buttonLabel' => $t['first_outfit_button'],
+                        'buttonIcon' => 'outfits',
                         'href' => 'generateOutfit.php',
                     ]); ?>
                 <?php } ?>

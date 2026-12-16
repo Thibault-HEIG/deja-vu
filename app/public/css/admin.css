@@ -18,14 +18,14 @@
 	}
 
 	/* "Activity overview": featured row, then supporting row */
-	.admin-activity {
+	.dv-activity-overview {
 		display: flex;
 		flex-direction: column;
 		gap: var(--dv-space-16);
 	}
 
 	/* "Inventory distribution": white card with a title and one bar per category */
-	.admin-distribution {
+	.dv-inventory-distribution {
 		display: flex;
 		flex-direction: column;
 		gap: var(--dv-space-16);

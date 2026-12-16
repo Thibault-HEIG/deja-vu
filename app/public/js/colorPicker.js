@@ -128,3 +128,27 @@ hInput.addEventListener('input', function () {
 dessinerTeinte();
 dessinerCarre();
 afficher();
+
+// -- Closed / open states (Figma color-picker 14:1372) --
+// PHP renders the picker open so it works without JavaScript; we close it here.
+// The swatch button opens or closes the controls; "Choisir cette couleur" closes
+// them. The colour itself is already saved in the hidden inputs while you move.
+const swatchButton = document.getElementById('apercu');
+const colorControls = document.getElementById('color-controls');
+const colorConfirmButton = document.getElementById('color-confirm');
+
+function setColorPickerOpen(isOpen) {
+    colorControls.hidden = !isOpen;
+    swatchButton.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+
+swatchButton.addEventListener('click', function () {
+    setColorPickerOpen(colorControls.hidden);
+});
+
+colorConfirmButton.addEventListener('click', function () {
+    setColorPickerOpen(false);
+    swatchButton.focus(); // the confirm button disappears: keep the focus nearby
+});
+
+setColorPickerOpen(false);

@@ -15,8 +15,7 @@ clothes-match/
 ├── links.md                            # Link to Figma mockup and MCD/MLD references
 ├── information/
 │   ├── cahier-des-charges.md           # Old project specifications & feature priorities (MVP 1/2/3)
-│   ├── figma-design-system-bugs.md     # Verified audit of Figma Design System defects & gaps
-│   └── missing-in-figma.md             # Screens, components & states the app needs that Figma does not design
+│   └── figma-design-system-bugs.md     # Verified audit of Figma Design System defects & gaps
 ├── modele-de-donnees/
 │   ├── schema.sql                      # DDL for seasons, users, clothes, results
 │   ├── MCD.drawio.png                  # Conceptual data model
@@ -30,6 +29,9 @@ clothes-match/
     ├── public/                         # Web root — directly accessible over HTTP
     │   ├── welcome.php                 # 01 · Landing page (demo, register, login)
     │   ├── login.php / register.php    # 02 / 03 · Authentication forms
+    │   ├── forgotPassword.php          # Password reset request + "Demande envoyée" (TODO: no token back-end)
+    │   ├── resetPassword.php           # New password form + "Lien expiré" (TODO: no token back-end)
+    │   ├── terms.php / privacy.php     # Conditions d'utilisation / Confidentialité (long-text partial)
     │   ├── index.php                   # 04 / 08 · Home: latest outfit + reroll, or empty state
     │   ├── wardrobe.php                # 05 · Wardrobe grid with category filters (counts) & heart ratings
     │   ├── addItem.php                 # 06 · Form to add a clothing item (photo + HSV picker + metadata)
@@ -38,7 +40,7 @@ clothes-match/
     │   ├── account.php                 # 09 · Profile, password, language, stats, logout
     │   ├── admin.php                   # 10 · Admin overview (counts + category distribution)
     │   ├── 404.php / 403.php           # 11 / 12 · Error pages
-    │   ├── demo/                       # Read-only demo copies of index.php and wardrobe.php
+    │   ├── demo/                       # Read-only demo copies of index.php and wardrobe.php (+ demo banner)
     │   ├── api/
     │   │   ├── removeBackground.php    # cURL proxy to ClearBackdrop API
     │   │   └── ClearDropAPI.md         # Background-removal documentation
@@ -55,6 +57,10 @@ clothes-match/
     │   │   ├── season-select.php       # 4 season cards (single-choice radios)
     │   │   ├── wardrobe-filters.php    # Category chips with item counts
     │   │   ├── wardrobe-empty.php      # Empty-state card with call to action
+    │   │   ├── color-picker.php        # Colour swatch that opens the HSV area + hue slider (addItem / editItem)
+    │   │   ├── confirm-dialog.php      # Confirmation <dialog> (logout, delete account, delete item)
+    │   │   ├── demo-banner.php         # "Mode démo" banner + link to register.php (demo pages)
+    │   │   ├── long-text.php           # Title, intro and sections of terms.php / privacy.php
     │   │   └── photo-upload.php        # Photo card used by addItem.js (background removal)
     │   ├── css/
     │   │   ├── styles.css              # Entry point importing reset, theme, components, and page CSS files
@@ -64,16 +70,18 @@ clothes-match/
     │   │   ├── auth.css                # Layout for welcome.php, login.php, register.php
     │   │   ├── error.css               # Layout for 403.php and 404.php
     │   │   ├── index.css               # Layout for index.php (and demo/demo-index.php)
-    │   │   ├── generateOutfit.css      # Layout + starting-piece picker (bottom sheet) for generateOutfit.php
+    │   │   ├── generateOutfit.css      # Layout for generateOutfit.php
     │   │   ├── wardrobe.css            # Layout for wardrobe.php (and demo/demo-wardrobe.php)
     │   │   ├── addItem.css             # Layout for addItem.php and editItem.php
     │   │   ├── colorPicker.css         # Placeholder (picker styles moved to .dv-color-picker in components.css)
     │   │   ├── account.css             # Layout for account.php
     │   │   └── admin.css               # Layout for admin.php
     │   ├── js/
+    │   │   ├── buttonLoading.js        # Spinner (aria-busy) on the clicked submit button
     │   │   ├── addItem.js              # Client-side resize + eager background-removal fetch + preview
-    │   │   ├── colorPicker.js          # Canvas-based HSV square + hue slider + hidden inputs sync
-    │   │   ├── generateOutfit.js       # Starting-piece picker (<dialog>) logic
+    │   │   ├── colorPicker.js          # Canvas-based HSV square + hue slider + hidden inputs sync + open/close
+    │   │   ├── confirmDialog.js        # Opens confirm-dialog.php from buttons with data-dialog="<id>"
+    │   │   ├── generateOutfit.js       # Starting-piece picker (<dialog>): mark a tile, then "Choisir"
     │   │   ├── itemRating.js           # Slide across the heart rating with a finger / mouse
     │   │   └── passwordToggle.js       # "Afficher / Masquer" password visibility toggle
     │   └── img/
@@ -89,6 +97,8 @@ clothes-match/
         ├── renderer.php                # render($component, $data) + renderIcon($name, $attrs) inline-SVG helper
         ├── databaseSecurity.php        # Form input validation helpers (image, category, season, HSV, rate)
         ├── utilsFunctions.php          # Error handler, login verifier, auto class loader
+        ├── emails/
+        │   └── passwordResetEmail.php  # HTML + text of the reset e-mail (inline styles: e-mail clients need them)
         ├── models/
         │   ├── Color.php               # HSV color value object + isNeutral() softplus curve
         │   ├── Season.php              # Season entity (id 1..4, name, avgTemperature, iconUrl)

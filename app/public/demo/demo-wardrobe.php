@@ -45,15 +45,18 @@ if ($clothesCount === 1) {
 <?php render('head', ['title' => $t['my_wardrobe'], 'description' => $t['site_description'], 'basePath' => '../']); ?>
 
 <body>
+    <?php // Figma "05 · Garde-robe démo" (110:2242): the leading link opens the demo outfit. ?>
     <?php render('top-menu', [
-        'backHref' => '../register.php',
-        'backLabel' => $t['register_link'],
-        'backIcon' => 'user',
+        'backHref' => 'demo-index.php',
+        'backLabel' => $t['demo_try'],
+        'backIcon' => 'outfits',
         'logoHref' => 'demo-index.php',
         'basePath' => '../',
     ]); ?>
 
     <main class="dv-container wardrobe-page">
+        <?php render('demo-banner'); ?>
+
         <div class="dv-page-heading">
             <h1><?= htmlspecialchars($t['my_wardrobe']) ?></h1>
             <p><?= htmlspecialchars($countLabel) ?></p>
@@ -80,7 +83,6 @@ if ($clothesCount === 1) {
         </div>
     </main>
 
-    <?php render('bottom-navigation', ['active' => 'wardrobe', 'basePath' => '../']); ?>
     <?php render('footer'); ?>
 </body>
 

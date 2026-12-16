@@ -21,7 +21,7 @@ $t = setAndGetTranslations();
 
         <!-- Example wardrobe (Figma 80:2158): two sample pieces without rating -->
         <div class="welcome-experience">
-            <div class="welcome-examples">
+            <div class="dv-example-wardrobe">
                 <?php render('garment-tile', ['imgUrl' => 'img/examples/top.jpg', 'alt' => $t['categories']['top']]); ?>
                 <?php render('garment-tile', ['imgUrl' => 'img/examples/jacket.jpg', 'alt' => $t['categories']['jacket']]); ?>
             </div>

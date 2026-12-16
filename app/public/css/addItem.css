@@ -35,10 +35,4 @@
 	.dv-button {
 		width: 100%;
 	}
-
-	/* Destructive action: Figma has no danger button, so the tertiary
-	   button takes the error colour (text + icon). */
-	.item-delete {
-		color: var(--dv-color-status-error);
-	}
 }

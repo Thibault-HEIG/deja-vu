@@ -50,6 +50,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+// Inline field errors (Figma "Inscription · Erreurs de validation" 110:4940): the
+// list at the top keeps every message, the fields concerned get aria-invalid + a caption.
+$emailIsInvalid = in_array($t['err_email_invalid'], $errors, true) || in_array($t['err_email_taken'], $errors, true);
+$passwordsDiffer = in_array($t['err_password_match'], $errors, true);
 ?>
 
 <!DOCTYPE html>
@@ -76,7 +81,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <div class="dv-field">
                     <label for="email"><?= htmlspecialchars($t['email']) ?></label>
-                    <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" placeholder="<?= htmlspecialchars($t['email_placeholder']) ?>" autocomplete="email" required>
+                    <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" placeholder="<?= htmlspecialchars($t['email_placeholder']) ?>" autocomplete="email" required
+                        <?= $emailIsInvalid ? 'aria-invalid="true" aria-describedby="email-error"' : '' ?>>
+                    <?php if ($emailIsInvalid) { ?>
+                        <p class="dv-field-error" id="email-error"><?= htmlspecialchars($t['err_email_check']) ?></p>
+                    <?php } ?>
                 </div>
 
                 <div class="dv-field">
@@ -87,20 +96,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 </div>
 
-                <?php // TODO: Figma (03 · Inscription) has no "confirm password" field; kept because getPasswordInputErrors() checks it. ?>
                 <div class="dv-field">
                     <label for="confirm_password"><?= htmlspecialchars($t['confirm_password']) ?></label>
                     <div class="dv-password-field">
-                        <input type="password" id="confirm_password" name="confirm_password" placeholder="<?= htmlspecialchars($t['password_placeholder']) ?>" autocomplete="new-password" required minlength="8">
+                        <input type="password" id="confirm_password" name="confirm_password" placeholder="<?= htmlspecialchars($t['password_placeholder']) ?>" autocomplete="new-password" required minlength="8"
+                            <?= $passwordsDiffer ? 'aria-invalid="true" aria-describedby="confirm-password-error"' : '' ?>>
                         <button type="button" class="dv-password-toggle" aria-controls="confirm_password" aria-pressed="false" data-label-show="<?= htmlspecialchars($t['password_show']) ?>" data-label-hide="<?= htmlspecialchars($t['password_hide']) ?>" hidden><?= htmlspecialchars($t['password_show']) ?></button>
                     </div>
+                    <?php if ($passwordsDiffer) { ?>
+                        <p class="dv-field-error" id="confirm-password-error"><?= htmlspecialchars($t['err_password_match']) ?></p>
+                    <?php } ?>
                 </div>
             </div>
 
-            <?php // TODO: consent is not saved (no back-end, no terms/privacy pages yet). "required" only blocks the form in the browser. ?>
+            <?php // TODO: consent is not saved (no back-end). "required" only blocks the form in the browser. ?>
+            <?php
+            // The two links are inserted into the translated sentence (%1$s, %2$s)
+            // because their position changes between languages.
+            $termsLink = '<a href="terms.php">' . htmlspecialchars($t['terms_link']) . '</a>';
+            $privacyLink = '<a href="privacy.php">' . htmlspecialchars($t['privacy_link']) . '</a>';
+            ?>
             <label class="dv-checkbox">
-                <input type="checkbox" name="consent" required>
-                <span><?= htmlspecialchars($t['register_consent']) ?></span>
+                <input type="checkbox" name="consent" required <?= isset($_POST['consent']) ? 'checked' : '' ?>>
+                <span><?= sprintf(htmlspecialchars($t['register_consent']), $termsLink, $privacyLink) ?></span>
             </label>
 
             <div class="dv-auth-box-actions">
@@ -115,6 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php render('footer'); ?>
 
     <script src="js/passwordToggle.js"></script>
+    <script src="js/buttonLoading.js"></script>
 </body>
 
 </html>

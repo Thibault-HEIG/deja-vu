@@ -19,7 +19,7 @@ main.welcome {
 	}
 
 	/* Two example tiles side by side (Figma: 2 × 165.5px, 12px gap) */
-	.welcome-examples {
+	.dv-example-wardrobe {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--dv-space-12);

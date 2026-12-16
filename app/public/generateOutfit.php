@@ -15,6 +15,9 @@ $currentUserId = verifyLogin();
 $t = setAndGetTranslations();
 $user = $userRepo->getById($currentUserId);
 
+// The demo user reaches this page from demo/demo-index.php: send them back there, not to index.php.
+$homeHref = $user->getRole() === 'demo' ? 'demo/demo-index.php' : 'index.php';
+
 $latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
 $errors   = [];
 
@@ -52,7 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         try {
             $outfit = $outfitGenerator->generateOutfit();
             $outfitRepo->insert($outfit);
-            header('Location: index.php');
+            header('Location: ' . $homeHref);
             exit;
         } catch (RuntimeException $e) {
             $errors[] = $e->getMessage();
@@ -67,7 +70,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <?php render('head', ['title' => $t['generate_title'], 'description' => $t['site_description']]); ?>
 
 <body>
-    <?php render('top-menu', ['backHref' => 'index.php']); ?>
+    <?php render('top-menu', ['backHref' => $homeHref]); ?>
 
     <main class="dv-container" id="generate-outfit">
         <div class="dv-page-heading">
@@ -102,10 +105,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 <div class="season">
                     <?php render('season-select', ['seasons' => $seasons, 'selectedId' => $seasonId, 'optional' => true]); ?>
-                    <!-- Clears the optional season (no "none" option in Figma 07, see missing-in-figma.md) -->
-                    <button type="button" class="dv-button tertiary" id="season-clear" <?= isset($seasonId) ? '' : 'hidden' ?>>
-                        <span><?= htmlspecialchars($t['all_seasons']) ?></span>
-                    </button>
                 </div>
 
                 <div class="dv-harmony-range">
@@ -128,10 +127,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </form>
     </main>
 
-    <!-- Starting-piece picker: a native <dialog> shown as a bottom sheet (no Figma design).
-         js/generateOutfit.js opens it with showModal() and writes the chosen id into #seed-item-id. -->
-    <dialog class="seed-picker" id="seed-picker" aria-labelledby="seed-picker-title">
-        <div class="sheet">
+    <!-- Starting-piece picker (Figma piece-picker 110:3356): a native <dialog>.
+         js/generateOutfit.js opens it, marks the tapped tile and writes the chosen id
+         into #seed-item-id only when "Choisir" is pressed. -->
+    <dialog class="dv-piece-picker" id="seed-picker" aria-labelledby="seed-picker-title">
+        <div class="content">
             <header>
                 <h2 id="seed-picker-title"><?= htmlspecialchars($t['seed_picker_title']) ?></h2>
                 <button type="button" class="dv-icon-button" id="seed-picker-close">
@@ -153,8 +153,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
             <?php } ?>
 
-            <button type="button" class="dv-button tertiary" id="seed-picker-clear">
-                <span><?= htmlspecialchars($t['no_selection']) ?></span>
+            <!-- "Aucun" while no tile is marked (applies "no starting piece"), "Choisir" otherwise -->
+            <button type="button" class="dv-button primary" id="seed-picker-confirm"
+                data-label-none="<?= htmlspecialchars($t['none']) ?>"
+                data-label-select="<?= htmlspecialchars($t['select']) ?>">
+                <?= htmlspecialchars(isset($seedItem) ? $t['select'] : $t['none']) ?>
             </button>
         </div>
     </dialog>

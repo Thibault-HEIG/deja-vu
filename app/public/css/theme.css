@@ -28,11 +28,17 @@
 	--dv-palette-primary-dark: #95a3fd;
 	--dv-palette-primary-light: #b9caf8;
 	--dv-palette-primary-white: #edf2ff;
+	--dv-palette-primary-soft: #d1ddff;
 	--dv-palette-secondary-light: #ffdbaf;
 	--dv-palette-secondary-white: #fff4e7;
+	--dv-palette-secondary-dark: #e9a756;
 	--dv-palette-black: #282118;
 	--dv-palette-white: #ffffff;
 	--dv-palette-grey: #959595;
+	--dv-palette-rose-neutral-500: #9b8580;
+	--dv-palette-warm-neutral-700: #71665a;
+	--dv-palette-warm-neutral-600: #7e7469;
+	--dv-palette-warm-neutral-500: #968b7f;
 	--dv-palette-green: #88d180;
 	--dv-palette-yellow: #eace5b;
 	--dv-palette-danger: #b14444;
@@ -74,12 +80,12 @@
 	/* --- Text ------------------------------------------------------------ */
 	--dv-color-text-primary: var(--dv-palette-black);
 	--dv-color-text-on-action: var(--dv-palette-black);
-	--dv-color-text-secondary: #71665a; /* hardcoded in Figma (no primitive) */
-	--dv-color-text-placeholder: #7e7469; /* hardcoded in Figma (no primitive) */
+	--dv-color-text-secondary: var(--dv-palette-warm-neutral-700);
+	--dv-color-text-placeholder: var(--dv-palette-warm-neutral-600);
 
 	/* --- Borders & focus ------------------------------------------------- */
 	--dv-color-border-default: var(--dv-palette-black);
-	--dv-color-border-input: #968b7f; /* hardcoded in Figma (no primitive) */
+	--dv-color-border-input: var(--dv-palette-warm-neutral-500);
 	--dv-color-focus-ring: var(--dv-palette-black);
 	--dv-color-focus-gap: var(--dv-palette-white);
 
@@ -87,7 +93,7 @@
 	--dv-color-action-primary-default: var(--dv-palette-primary-light);
 	--dv-color-action-primary-hover: var(--dv-palette-primary-dark);
 	--dv-color-action-primary-pressed: var(--dv-palette-primary-dark);
-	--dv-color-action-secondary: #e9a756; /* hardcoded in Figma (no primitive) */
+	--dv-color-action-secondary: var(--dv-palette-secondary-dark);
 	--dv-color-action-secondary-default: var(--dv-palette-white);
 	--dv-color-action-secondary-hover: var(--dv-palette-secondary-light);
 	--dv-color-action-tertiary-hover: var(--dv-palette-primary-white);
@@ -95,20 +101,23 @@
 	--dv-color-action-disabled: var(--dv-palette-primary-white);
 
 	/* --- Rating (stars) -------------------------------------------------- */
-	--dv-color-rating-selected: var(--dv-color-action-secondary);
-	--dv-color-rating-outline: #9b8580; /* hardcoded in Figma (no primitive) */
+	--dv-color-rating-selected: var(--dv-palette-secondary-dark);
+	--dv-color-rating-outline: var(--dv-palette-secondary-dark);
+	/* Not used by any Figma component yet; kept for parity with Figma. */
+	--dv-color-rating-outline-muted: var(--dv-palette-rose-neutral-500);
 
 	/* --- Status messages ------------------------------------------------- */
 	--dv-color-status-error: var(--dv-palette-danger);
-	--dv-color-status-success: var(--dv-palette-success);
+	--dv-color-status-success: var(--dv-palette-green);
 	--dv-color-status-warning: var(--dv-palette-warning);
 
 	/* --- Harmony range (generateOutfit sliders) -------------------------- */
 	--dv-color-harmony-colour: var(--dv-palette-secondary-white);
 	--dv-color-harmony-season: var(--dv-palette-primary-white);
-	/* Paint style "control/harmony-blend" (left → right gradient).
-	   #d1ddff has no palette primitive in Figma. */
-	--dv-gradient-harmony-blend: linear-gradient(90deg, var(--dv-palette-secondary-light) 0%, #d1ddff 100%);
+	--dv-color-harmony-blend-peach: var(--dv-palette-secondary-light);
+	--dv-color-harmony-blend-periwinkle: var(--dv-palette-primary-soft);
+	/* Paint style "control/harmony-blend": its two stops are the tokens above. */
+	--dv-gradient-harmony-blend: linear-gradient(90deg, var(--dv-color-harmony-blend-peach) 0%, var(--dv-color-harmony-blend-periwinkle) 100%);
 
 	/* --- Controls (buttons, fields) -------------------------------------- */
 	--dv-control-sm-height: 36px;
@@ -296,21 +305,22 @@ body {
    Footer — shared across all pages (components/footer.php)
    -------------------------------------------------------------------------- */
 footer {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-4);
 	margin-top: auto;
-	padding: var(--dv-space-24) var(--dv-mobile-safe-area);
+	padding: var(--dv-space-12) var(--dv-mobile-safe-area) var(--dv-space-16);
 	text-align: center;
+	font-family: var(--dv-type-caption-family);
 	font-size: var(--dv-type-caption-size);
 	line-height: var(--dv-type-caption-line-height);
 	letter-spacing: var(--dv-type-caption-tracking);
+	font-weight: var(--dv-type-caption-weight);
 	color: var(--dv-color-text-secondary);
 
 	a {
 		text-decoration: underline;
 		text-underline-offset: 2px;
-	}
-
-	.student-name {
-		font-weight: var(--dv-font-weight-semibold);
 	}
 }
 

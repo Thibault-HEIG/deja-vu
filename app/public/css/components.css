@@ -15,6 +15,7 @@
    .dv-button — Figma "Buttons & ratings" › button (8:4058)
    Works on <button> and <a>. Modifiers:
      hierarchy : .primary (default) | .secondary | .tertiary
+     tone      : .destructive (tertiary only, red label)
      size      : .md (default, 44px) | .sm (36px, dense only) | .lg (52px)
    States: :hover, :active (pressed), :focus-visible, :disabled or
    [aria-disabled="true"] (links), [aria-busy="true"] (loading).
@@ -73,18 +74,25 @@
 		}
 	}
 
+	/* Tertiary (Figma "button-tertiary" 110:1870): text-only, muted label.
+	   No hard shadow: one even border that only shows on hover/press/focus.
+	   Tone .destructive turns the label red (delete actions). */
 	&.tertiary {
 		background-color: transparent;
+		border-width: var(--dv-border-width);
 		border-color: transparent;
+		color: var(--dv-color-text-secondary);
 
-		&:hover {
-			background-color: var(--dv-color-action-tertiary-hover);
-			border-color: var(--dv-color-border-default);
+		&:hover,
+		&:active {
+			border-color: var(--dv-color-border-input);
+			color: var(--dv-color-text-primary);
 		}
 
-		&:active {
-			background-color: var(--dv-color-action-tertiary-pressed);
-			border-color: var(--dv-color-border-default);
+		&.destructive,
+		&.destructive:hover,
+		&.destructive:active {
+			color: var(--dv-color-status-error);
 		}
 	}
 
@@ -121,18 +129,54 @@
 		border-color: var(--dv-color-border-default);
 	}
 
+	/* Tertiary focus: a plain 2px dark outline, no white gap ring. */
+	&.tertiary:focus-visible {
+		border-color: var(--dv-color-focus-ring);
+		box-shadow: none;
+		color: var(--dv-color-text-primary);
+	}
+
+	&.tertiary.destructive:focus-visible {
+		color: var(--dv-color-status-error);
+	}
+
+	/* Disabled tertiary: both tones fade the primary text colour. */
 	&.tertiary:disabled,
 	&.tertiary[aria-disabled="true"] {
 		background-color: transparent;
+		color: var(--dv-color-text-primary);
 	}
 
-	/* --- Loading: keep the label, block repeated clicks, spin the icon -- */
+	/* --- Loading (aria-busy="true"): keep the label, block repeated clicks
+	   and draw a 16px spinner (img/icons/loading.svg) in front of it.
+	   The spinner is a ::before box painted with currentColor through a
+	   CSS mask, so it takes the label colour with no extra markup.
+	   Figma keeps the button width identical to its default state:
+	   - text-only: 4px padding + 16px spinner + 8px gap = 16px + 16px padding;
+	   - with icon: 4px padding + 6px reserve on each side, so padding is
+	     4 + 6 + 8 (the gap before the right reserve) = 18px. */
 	&[aria-busy="true"] {
+		padding-inline: var(--dv-space-4);
 		cursor: progress;
 		pointer-events: none;
 
-		svg {
+		&::before {
+			content: "";
+			flex-shrink: 0;
+			width: var(--dv-icon-sm-size);
+			height: var(--dv-icon-sm-size);
+			background-color: currentColor;
+			mask: url("../img/icons/loading.svg") center / contain no-repeat;
 			animation: dv-spin 1s linear infinite;
+		}
+
+		/* The spinner replaces the normal icon. */
+		svg {
+			display: none;
+		}
+
+		&:has(svg) {
+			padding-inline: calc(var(--dv-space-4) + 6px + var(--dv-space-8));
 		}
 	}
 }
@@ -144,7 +188,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.dv-button[aria-busy="true"] svg {
+	.dv-button[aria-busy="true"]::before {
 		animation: none;
 	}
 }
@@ -323,8 +367,6 @@
 	line-height: var(--dv-type-caption-line-height);
 	letter-spacing: var(--dv-type-caption-tracking);
 	font-weight: var(--dv-type-caption-weight);
-	text-decoration: underline;
-	text-underline-offset: 2px;
 	cursor: pointer;
 
 	&:hover,
@@ -514,6 +556,11 @@
 		.dv-button {
 			width: 100%;
 		}
+
+		/* "Retour à la connexion" under the main button (password reset screens) */
+		.dv-auth-box-link {
+			align-self: center;
+		}
 	}
 
 	.dv-auth-box-secondary {
@@ -553,6 +600,8 @@
 		line-height: var(--dv-type-label-line-height);
 		letter-spacing: var(--dv-type-label-tracking);
 		font-weight: var(--dv-type-label-weight);
+		/* Visible labels ("Mon compte", "Garde-robe") must never wrap. */
+		white-space: nowrap;
 
 		svg {
 			flex-shrink: 0;
@@ -560,9 +609,9 @@
 			height: var(--dv-icon-md-size);
 		}
 
+		/* Button text is never underlined: hover only dims the action. */
 		&:hover {
-			text-decoration: underline;
-			text-underline-offset: 4px;
+			opacity: 0.7;
 		}
 
 		&:focus-visible {
@@ -678,7 +727,10 @@
 		justify-content: center;
 		min-height: var(--dv-control-md-height);
 		padding: var(--dv-space-12) var(--dv-space-8);
-		border: var(--dv-border-width) solid var(--dv-color-border-default);
+		/* Same 4px right/bottom "hard shadow" as .dv-button (top | right | bottom | left) */
+		border-style: solid;
+		border-width: var(--dv-border-width) var(--dv-space-4) var(--dv-space-4) var(--dv-border-width);
+		border-color: var(--dv-color-border-default);
 		border-radius: var(--dv-radius-pill);
 		background-color: var(--dv-color-surface-canvas);
 		color: var(--dv-color-text-primary);
@@ -763,6 +815,27 @@
 		letter-spacing: var(--dv-type-body-small-tracking);
 		font-weight: var(--dv-type-body-small-weight);
 		color: var(--dv-color-text-secondary);
+	}
+
+	/* Several messages = Figma "status-message-list" (110:4911): bulleted,
+	   primary text, 8px under the title. `li + li` only matches from the
+	   second item, so a single message keeps the plain muted look. */
+	.dv-status-message-copy:has(li + li) {
+		gap: var(--dv-space-8);
+
+		ul {
+			color: var(--dv-color-text-primary);
+		}
+
+		li {
+			display: flex;
+			gap: var(--dv-space-8);
+
+			&::before {
+				content: "•";
+				flex-shrink: 0;
+			}
+		}
 	}
 
 	&.success {
@@ -1408,6 +1481,33 @@
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: var(--dv-space-8);
 	}
+
+	/* "adapted" mode: centred "Toutes saisons" radio drawn as a tertiary
+	   button. Checked = Figma's tertiary "pressed" look (kept while selected). */
+	.all-seasons {
+		position: relative;
+		display: flex;
+		justify-content: center;
+
+		input {
+			position: absolute;
+			inset: 0;
+			margin: 0;
+			opacity: 0;
+			pointer-events: none;
+		}
+
+		input:checked + label {
+			border-color: var(--dv-color-border-input);
+			color: var(--dv-color-text-primary);
+		}
+
+		input:focus-visible + label {
+			border-width: var(--dv-border-focus-width);
+			border-color: var(--dv-color-focus-ring);
+			color: var(--dv-color-text-primary);
+		}
+	}
 }
 
 .dv-season-option {
@@ -1598,26 +1698,12 @@
 }
 
 /* --------------------------------------------------------------------------
-   Color picker — Tier A, markup in addItem.php / editItem.php (Figma 14:357)
-   Card "Couleur" with a large swatch, the saturation/brightness canvas and the
-   hue slider. js/colorPicker.js needs these ids: #apercu, #zone, #carre,
-   #rond, #h, #s, #v. It sets the swatch colour, the cursor position and the
-   --hue-gradient variable of #h (inline, because they are dynamic values).
-   Expected markup:
-
-   <div class="dv-color-picker">
-       <p class="title" id="color-title"><?= $t['color'] ?></p>
-       <div class="swatch" id="apercu" role="img" aria-labelledby="color-title"></div>
-       <div class="zone" id="zone">
-           <canvas id="carre" width="260" height="200"></canvas>
-           <div class="rond" id="rond"></div>
-       </div>
-       <input type="range" class="hue" id="h" name="hue" value="..." aria-label="<?= $t['color_hue'] ?>">
-       <input type="hidden" id="s" name="saturation" value="...">
-       <input type="hidden" id="v" name="brightness" value="...">
-       <!-- TODO: Figma's colour name + "Choisir cette couleur" confirm action (open/closed
-            states) are not wired yet: the picker is always open and saves on submit. -->
-   </div>
+   Color picker (Figma 14:1372, closed/open) — components/color-picker.php
+   Card "Couleur" with a large swatch (a button that opens the controls), the
+   saturation/brightness area, the hue slider and "Choisir cette couleur".
+   js/colorPicker.js sets the swatch colour, the cursor position and the
+   --hue-gradient variable of #h (inline, because they are dynamic values),
+   and toggles `hidden` on .controls + aria-expanded on the swatch.
    -------------------------------------------------------------------------- */
 .dv-color-picker {
 	display: flex;
@@ -1638,16 +1724,30 @@
 
 	/* Large selected colour (295×128px in Figma) — colour set by colorPicker.js */
 	.swatch {
+		width: 100%;
 		height: 128px;
 		border: var(--dv-border-width) solid var(--dv-color-border-input);
 		border-radius: var(--dv-radius-control);
 		background-color: var(--dv-color-surface-brand);
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--dv-shadow-focus);
+		}
 	}
 
-	/* Saturation (left → right) / brightness (top → bottom) area */
+	/* Open state. :not([hidden]) so `display: flex` never beats the hidden attribute. */
+	.controls:not([hidden]) {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-16);
+	}
+
+	/* Saturation (left → right) / brightness (top → bottom) area, square in Figma */
 	.zone {
 		position: relative;
-		height: 160px;
+		aspect-ratio: 1;
 		cursor: crosshair;
 		touch-action: none; /* lets the finger drag instead of scrolling the page */
 
@@ -2135,5 +2235,257 @@
 	&:focus-visible {
 		outline: none;
 		box-shadow: var(--dv-shadow-focus);
+	}
+}
+
+/* ===== D · Modals, demo banner, long text ===== */
+
+/* --------------------------------------------------------------------------
+   Modal backdrop shared by every native <dialog> of the app: brand black at
+   48% (Figma "Voile modal"). The <dialog> itself has no padding, so a click
+   that lands on it (and not on its child) is a click on the backdrop.
+   -------------------------------------------------------------------------- */
+.dv-confirm-dialog,
+.dv-piece-picker {
+	max-width: none;
+	max-height: calc(100dvh - 2 * var(--dv-space-24));
+	margin: auto;
+	padding: 0;
+	overflow-y: auto;
+	border: 0;
+	border-radius: var(--dv-radius-card);
+	background-color: var(--dv-color-surface-canvas);
+	color: var(--dv-color-text-primary);
+
+	&::backdrop {
+		background-color: color-mix(in srgb, var(--dv-palette-black) 48%, transparent);
+	}
+
+	h2 {
+		font-family: var(--dv-type-heading-h2-family);
+		font-size: var(--dv-type-heading-h2-size);
+		line-height: var(--dv-type-heading-h2-line-height);
+		letter-spacing: var(--dv-type-heading-h2-tracking);
+		font-weight: var(--dv-type-heading-h2-weight);
+	}
+
+	.dv-button {
+		width: 100%;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Confirm dialog (Figma 110:2867) — components/confirm-dialog.php
+   -------------------------------------------------------------------------- */
+.dv-confirm-dialog {
+	width: min(var(--dv-mobile-content-width), calc(100% - 2 * var(--dv-mobile-safe-area)));
+
+	.content {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-16);
+		padding: var(--dv-space-24);
+	}
+
+	.intro {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-8);
+
+		p {
+			color: var(--dv-color-text-secondary);
+		}
+	}
+
+	/* Garment variant: 72px photo, cut-out pieces stay whole */
+	.photo {
+		width: 72px;
+		height: 72px;
+		border-radius: 8px; /* Figma value, no radius token */
+		background-color: var(--dv-color-surface-subtle);
+		object-fit: contain;
+	}
+
+	.actions {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-4);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Piece picker (Figma 110:3356) + piece-picker-tile (110:3226)
+   Markup in generateOutfit.php, behaviour in js/generateOutfit.js.
+   -------------------------------------------------------------------------- */
+.dv-piece-picker {
+	width: min(358px, calc(100% - 2 * var(--dv-space-16)));
+
+	.content {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-16);
+		padding: var(--dv-space-24) var(--dv-space-16);
+	}
+
+	header {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--dv-space-8);
+
+		h2 {
+			flex: 1;
+		}
+
+		/* White round close button */
+		.dv-icon-button {
+			background-color: var(--dv-color-surface-card);
+
+			svg {
+				width: var(--dv-icon-md-size);
+				height: var(--dv-icon-md-size);
+			}
+		}
+	}
+
+	.empty {
+		color: var(--dv-color-text-secondary);
+	}
+
+	/* Scrolls inside the card: 2 rows of 120px + 8px gap stay visible */
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-auto-rows: 120px;
+		gap: var(--dv-space-8);
+		max-height: 248px;
+		overflow-y: auto;
+		/* keeps the focus ring of the edge tiles visible inside the scroll box */
+		padding: var(--dv-focus-width);
+		margin: calc(-1 * var(--dv-focus-width));
+	}
+
+	.piece {
+		position: relative;
+		padding: var(--dv-space-4);
+		border: var(--dv-border-width) solid var(--dv-color-border-default);
+		border-radius: var(--dv-radius-control);
+		background-color: var(--dv-color-surface-card);
+		cursor: pointer;
+
+		img {
+			width: 100%;
+			height: 100%;
+			border-radius: var(--dv-radius-control);
+			object-fit: contain;
+		}
+
+		/* Check badge of the selected tile: ::before is the 24px brand circle,
+		   ::after the 16px check (icons/check.svg as a mask, painted in text colour). */
+		&::before,
+		&::after {
+			content: "";
+			position: absolute;
+			visibility: hidden;
+		}
+
+		&::before {
+			top: var(--dv-space-4);
+			right: var(--dv-space-4);
+			width: 24px;
+			height: 24px;
+			border-radius: 50%;
+			background-color: var(--dv-color-surface-brand);
+		}
+
+		&::after {
+			top: calc(var(--dv-space-4) + 4px);
+			right: calc(var(--dv-space-4) + 4px);
+			width: var(--dv-icon-sm-size);
+			height: var(--dv-icon-sm-size);
+			background-color: var(--dv-color-text-on-action);
+			mask: url("../img/icons/check.svg") center / contain no-repeat;
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--dv-shadow-focus);
+		}
+
+		/* Selected: tinted background, thicker ring and the check badge */
+		&[aria-pressed="true"] {
+			border-width: 1.5px; /* Figma value, between border and focus widths */
+			border-color: var(--dv-color-focus-ring);
+			background-color: var(--dv-color-surface-subtle);
+
+			&::before,
+			&::after {
+				visibility: visible;
+			}
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Demo banner (Figma 110:2235) — components/demo-banner.php
+   -------------------------------------------------------------------------- */
+.dv-demo-banner {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--dv-space-16);
+	padding: var(--dv-space-16) var(--dv-space-24);
+	border-radius: var(--dv-radius-card);
+	background-color: var(--dv-color-surface-subtle);
+	color: var(--dv-color-text-primary);
+	font-family: var(--dv-type-body-small-family);
+	font-size: var(--dv-type-body-small-size);
+	line-height: var(--dv-type-body-small-line-height);
+	letter-spacing: var(--dv-type-body-small-tracking);
+	font-weight: var(--dv-type-body-small-weight);
+
+	strong {
+		font-weight: var(--dv-font-weight-semibold);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Long text page (Figma page-texte-long 110:3827) — components/long-text.php
+   -------------------------------------------------------------------------- */
+.dv-long-text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-24);
+	padding-block: var(--dv-space-16) var(--dv-space-32);
+
+	header {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-12);
+
+		p {
+			color: var(--dv-color-text-secondary);
+		}
+	}
+
+	section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-8);
+	}
+
+	h1 {
+		font-family: var(--dv-type-heading-h1-family);
+		font-size: var(--dv-type-heading-h1-size);
+		line-height: var(--dv-type-heading-h1-line-height);
+		letter-spacing: var(--dv-type-heading-h1-tracking);
+		font-weight: var(--dv-type-heading-h1-weight);
+	}
+
+	h2 {
+		font-family: var(--dv-type-heading-h2-family);
+		font-size: var(--dv-type-heading-h2-size);
+		line-height: var(--dv-type-heading-h2-line-height);
+		letter-spacing: var(--dv-type-heading-h2-tracking);
+		font-weight: var(--dv-type-heading-h2-weight);
 	}
 }

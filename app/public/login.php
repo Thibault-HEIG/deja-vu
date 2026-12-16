@@ -77,11 +77,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             </div>
 
-            <?php // TODO: no password reset back-end yet. A link without href does not navigate (static UI from Figma). ?>
-            <a class="dv-auth-box-link" aria-disabled="true"><?= htmlspecialchars($t['login_forgot_password']) ?></a>
+            <a class="dv-auth-box-link" href="forgotPassword.php"><?= htmlspecialchars($t['login_forgot_password']) ?></a>
 
             <div class="dv-auth-box-actions">
-                <button class="dv-button primary" type="submit"><?= htmlspecialchars($t['btn_login']) ?></button>
+                <button class="dv-button primary" type="submit" data-label-loading="<?= htmlspecialchars($t['login_sending']) ?>"><?= htmlspecialchars($t['btn_login']) ?></button>
                 <div class="dv-auth-box-secondary">
                     <a class="dv-button tertiary" href="register.php"><?= htmlspecialchars($t['register_link']) ?></a>
                 </div>
@@ -92,6 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php render('footer'); ?>
 
     <script src="js/passwordToggle.js"></script>
+    <script src="js/buttonLoading.js"></script>
 </body>
 
 </html>

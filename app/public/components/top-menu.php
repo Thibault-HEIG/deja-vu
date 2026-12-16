@@ -15,7 +15,10 @@
  * - 'backHref'  (string) Link of the left action, relative to the current page.
  *                Default: '' (no action, only the logo is shown).
  * - 'backLabel' (string) Text of the left action. Default: $t['nav_back'] ("Retour").
- * - 'backIcon'  (string) 'arrow-left' (default) | 'close' | 'user'.
+ *                Figma shows the 'arrow-left' (back) and 'close' (cancel) actions as
+ *                icon only: their label is then only read by screen readers (.sr-only).
+ * - 'backIcon'  (string) Any icon of img/icons/: 'arrow-left' (default) | 'close' |
+ *                'user' (account) | 'outfits' / 'hanger' (demo pages).
  * - 'logoHref'  (string) Link of the logo. Default: $basePath . 'index.php'.
  * - 'basePath'  (string) Path from the current page to app/public/. Default: './'
  *                (pages in demo/ pass '../').
@@ -27,12 +30,14 @@ $backHref = $backHref ?? '';
 $backLabel = $backLabel ?? $t['nav_back'];
 $backIcon = $backIcon ?? 'arrow-left';
 $logoHref = $logoHref ?? $basePath . 'index.php';
+
+$labelIsVisible = !in_array($backIcon, ['arrow-left', 'close'], true);
 ?>
 <header class="dv-top-menu">
     <?php if ($backHref !== '') { ?>
         <a class="dv-top-menu-action" href="<?= htmlspecialchars($backHref) ?>">
             <?= renderIcon($backIcon) ?>
-            <span><?= htmlspecialchars($backLabel) ?></span>
+            <span <?= $labelIsVisible ? '' : 'class="sr-only"' ?>><?= htmlspecialchars($backLabel) ?></span>
         </a>
     <?php } ?>
 

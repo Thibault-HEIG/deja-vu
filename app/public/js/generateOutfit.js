@@ -1,17 +1,20 @@
 /**
- * generateOutfit.js — Starting-piece picker and "all seasons" button
+ * generateOutfit.js — Starting-piece picker and optional season
  *
  * How it works:
  * 1. Clicking the "Pièce de départ" card (#seed-trigger) opens the picker,
- *    a native <dialog> shown as a bottom sheet.
+ *    a native <dialog> centred on the screen (Figma piece-picker 110:3356).
  * 2. The picker shows every piece of the wardrobe as a button with its photo.
- * 3. Clicking a piece selects it: we store its id in the hidden <input>
- *    #seed-item-id (sent with the form), show its photo in the card and
- *    change the action text from "Choisir" to "Changer".
- * 4. "Aucune sélection" clears the choice; the close button, the Escape key
- *    or a click on the dark backdrop close the picker without changing it.
- * 5. The season is optional: "Toutes saisons" (#season-clear) unchecks the
- *    season radios so no season is sent.
+ *    Tapping a tile only marks it (aria-pressed); tapping the marked tile
+ *    again unmarks it, which is how the starting piece is removed.
+ * 3. The picker's button applies the marked tile: we store its id in the hidden
+ *    <input> #seed-item-id (sent with the form), show its photo in the card and
+ *    change the action text from "Choisir" to "Changer". While no tile is
+ *    marked, the button reads "Aucun" and applies "no starting piece".
+ * 4. The close button, the Escape key or a click on the dark backdrop close
+ *    the picker without changing the chosen piece.
+ * 5. The season is optional: clicking the season that is already checked
+ *    unchecks it, so no season is sent (radios cannot do this natively).
  */
 
 // Starting-piece card and form field
@@ -21,15 +24,17 @@ const thumbnail = trigger.querySelector('.thumbnail');            // 64px square
 const placeholder = trigger.querySelector('.placeholder');        // hanger icon shown when nothing is chosen
 const actionLabel = trigger.querySelector('.action');             // "Choisir" / "Changer"
 
-// Picker (bottom sheet)
-const picker = document.getElementById('seed-picker');            // <dialog>
-const closeButton = document.getElementById('seed-picker-close'); // round "×" button
-const clearButton = document.getElementById('seed-picker-clear'); // "Aucune sélection"
-const pieces = document.querySelectorAll('#seed-picker .piece');  // one button per wardrobe piece
+// Picker (modal)
+const picker = document.getElementById('seed-picker');                // <dialog>
+const closeButton = document.getElementById('seed-picker-close');     // round "×" button
+const confirmButton = document.getElementById('seed-picker-confirm'); // "Choisir" / "Aucun"
+const pieces = document.querySelectorAll('#seed-picker .piece');      // one button per wardrobe piece
+
+// Tile marked in the open picker, not applied yet ('' = none)
+let markedPieceId = hiddenInput.value;
 
 // Optional season
 const seasonRadios = document.querySelectorAll('.dv-season-select input[type="radio"]');
-const seasonClearButton = document.getElementById('season-clear'); // "Toutes saisons"
 
 /**
  * Shows the chosen piece in the card, or the hanger icon when `imageSrc` is empty.
@@ -59,19 +64,24 @@ function showSelection(imageSrc) {
 }
 
 /**
- * Marks the chosen piece in the picker with aria-pressed="true" (the others get "false").
+ * Marks one tile with aria-pressed="true" (the others get "false") and
+ * labels the picker's button: "Choisir" for a marked tile, "Aucun" for none.
  */
-function markPressedPiece(itemId) {
+function markPiece(itemId) {
+    markedPieceId = itemId;
     pieces.forEach(function (piece) {
         // `dataset.id` reads the data-id="..." attribute written by PHP
         piece.setAttribute('aria-pressed', piece.dataset.id === itemId ? 'true' : 'false');
     });
+    confirmButton.textContent = itemId === '' ? confirmButton.dataset.labelNone : confirmButton.dataset.labelSelect;
 }
 
 // -- 1. Open the picker --
 // showModal() displays the <dialog> above the page, adds the ::backdrop,
 // keeps the keyboard focus inside it and closes it on Escape.
+// Each opening starts from the piece already chosen (a closed picker forgets its marks).
 trigger.addEventListener('click', function () {
+    markPiece(hiddenInput.value);
     picker.showModal();
 });
 
@@ -93,37 +103,47 @@ picker.addEventListener('close', function () {
     trigger.focus();
 });
 
-// -- 3. Select a piece --
+// -- 2. Mark (or unmark) a tile --
 pieces.forEach(function (piece) {
     piece.addEventListener('click', function () {
-        hiddenInput.value = piece.dataset.id;
-        showSelection(piece.querySelector('img').src);
-        markPressedPiece(piece.dataset.id);
-        picker.close();
+        markPiece(piece.dataset.id === markedPieceId ? '' : piece.dataset.id);
     });
 });
 
-// -- 4. Clear the selection --
-clearButton.addEventListener('click', function () {
-    hiddenInput.value = '';
-    showSelection('');
-    markPressedPiece('');
+// -- 3. Apply the marked tile --
+confirmButton.addEventListener('click', function () {
+    const markedPiece = document.querySelector('#seed-picker .piece[aria-pressed="true"]');
+    hiddenInput.value = markedPieceId;
+    showSelection(markedPiece === null ? '' : markedPiece.querySelector('img').src);
     picker.close();
 });
 
-// -- 5. Optional season: "Toutes saisons" unchecks every season --
-seasonClearButton.addEventListener('click', function () {
-    seasonRadios.forEach(function (radio) {
-        radio.checked = false;
-    });
-    seasonClearButton.hidden = true;
-    // Keep the keyboard focus on the season group, not on a hidden button
-    seasonRadios[0].focus();
-});
-
-// Show "Toutes saisons" again as soon as a season is chosen
+// -- 5. Optional season: clicking the checked season unchecks it --
+// By the time `click` fires, the browser has already checked the radio, so we
+// cannot tell "was it checked before?" from inside `click`. We record it just
+// before: `pointerdown` for mouse/touch, `keydown` Space for the keyboard.
+// Clicking the <label> (the visible card) also fires `click` on the radio.
 seasonRadios.forEach(function (radio) {
-    radio.addEventListener('change', function () {
-        seasonClearButton.hidden = false;
+    let wasChecked = false;
+
+    function rememberState() {
+        wasChecked = radio.checked;
+    }
+
+    radio.addEventListener('pointerdown', rememberState);
+    radio.labels.forEach(function (label) {
+        label.addEventListener('pointerdown', rememberState);
+    });
+    radio.addEventListener('keydown', function (event) {
+        if (event.key === ' ') {
+            rememberState();
+        }
+    });
+
+    radio.addEventListener('click', function () {
+        if (wasChecked) {
+            radio.checked = false;
+        }
+        wasChecked = false;
     });
 });

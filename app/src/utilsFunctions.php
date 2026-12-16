@@ -47,6 +47,12 @@ function verifyLogin(): int {
         exit();
     }
 
+    // L'utilisateur est sur le compte demo
+    if ($userId === new UserRepository()->getDemoUserId()) {
+        header('Location: demo/demo-index.php');
+        exit();
+    }
+
     return $userId;
 }
 
@@ -89,12 +95,7 @@ function setAndGetDemoUser(): User {
     return $user;
 }
 
-/**
- * Envoie un e-mail avec PHPMailer.
- * La configuration vient des variables d'environnement :
- * le .env en local (Mailpit), les variables Infomaniak en production.
- * Retourne true si l'e-mail est parti, false sinon.
- */
+// TODO : put in emails/ with a dedicated class.
 function sendMail(string $to, string $subject, string $htmlBody, string $textBody): bool {
     $mail = new PHPMailer(true);
 

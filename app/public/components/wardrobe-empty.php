@@ -1,9 +1,10 @@
 <?php
 /**
- * wardrobe-empty.php — empty wardrobe card (Figma 14:372, screen 04 "Accueil vide").
+ * wardrobe-empty.php — empty state card (Figma 14:372).
  *
- * Shown when the user has no item yet: hanger icon, title, short text and a
- * primary button "Ajouter un vêtement" that opens addItem.php.
+ * Screen 04 "Accueil vide": no item yet, button "Ajouter un vêtement" (addItem.php).
+ * Screen "04 · Accueil · Aucune tenue" (110:2459): items but no outfit yet,
+ * button "Composer une tenue" with the outfits icon (generateOutfit.php).
  *
  * $data keys (all optional):
  *   - basePath    (string) Prefix of the link ('./' or '../' from app/public/demo/). Default: './'.
@@ -11,6 +12,7 @@
  *   - text        (string) Default: $t['wardrobe_empty_text'].
  *   - buttonLabel (string) Default: $t['add_item'].
  *   - href        (string) Button link. Default: basePath . 'addItem.php'.
+ *   - buttonIcon  (string) Icon of the button (img/icons/). Default: 'plus'.
  *
  * Example:
  *   render('wardrobe-empty');
@@ -25,13 +27,14 @@ $title       = $title ?? $t['wardrobe_empty_title'];
 $text        = $text ?? $t['wardrobe_empty_text'];
 $buttonLabel = $buttonLabel ?? $t['add_item'];
 $href        = $href ?? $basePath . 'addItem.php';
+$buttonIcon  = $buttonIcon ?? 'plus';
 ?>
 <section class="dv-wardrobe-empty">
     <?= renderIcon('hanger', ['class' => 'icon']) ?>
     <h2 class="title"><?= htmlspecialchars($title) ?></h2>
     <p class="text"><?= htmlspecialchars($text) ?></p>
     <a class="dv-button primary md" href="<?= htmlspecialchars($href) ?>">
-        <?= renderIcon('plus', ['class' => 'dv-icon']) ?>
+        <?= renderIcon($buttonIcon, ['class' => 'dv-icon']) ?>
         <span><?= htmlspecialchars($buttonLabel) ?></span>
     </a>
 </section>

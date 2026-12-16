@@ -7,10 +7,12 @@
 class Message {
     private string $type; // USE STRICTLY : 'error', 'warning', 'information', 'success'
     private array $messages;
+    private ?string $title; // null = the default title of the type ($t['status_...'])
 
-    public function __construct(string $type, array $messages) {
+    public function __construct(string $type, array $messages, ?string $title = null) {
         $this->type = $type;
         $this->messages = $messages;
+        $this->title = $title;
     }
 
     public function getType(): string {
@@ -33,7 +35,7 @@ class Message {
 
             // Icon of each style (files in app/public/img/icons/)
             $icons = ['error' => 'close', 'success' => 'check', 'warning' => 'warning', 'information' => 'information'];
-            $title = $t['status_' . $style] ?? '';
+            $title = $this->title ?? ($t['status_' . $style] ?? '');
 
             // role="alert" makes screen readers read errors right away
             $role = $style === 'error' ? 'alert' : 'status';

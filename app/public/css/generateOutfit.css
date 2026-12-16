@@ -2,8 +2,7 @@
    generateOutfit.css — page layout for generateOutfit.php
    Figma: 07 · Composer une tenue. Components (.dv-starting-piece,
    .dv-season-select, .dv-harmony-range, .dv-button, .dv-icon-button) are
-   styled in components.css. The starting-piece picker (.seed-picker) has no
-   Figma design: it is built here from the --dv-* tokens only.
+   styled in components.css, like the starting-piece picker (.dv-piece-picker).
    ========================================================================== */
 
 #generate-outfit {
@@ -51,98 +50,5 @@
 
 	.actions .dv-button {
 		width: 100%;
-	}
-}
-
-/* --------------------------------------------------------------------------
-   Starting-piece picker — native <dialog> shown as a bottom sheet
-   (no Figma design, see information/missing-in-figma.md)
-   -------------------------------------------------------------------------- */
-.seed-picker {
-	/* Stick the dialog to the bottom of the screen, 390px wide at most */
-	width: 100%;
-	max-width: var(--dv-mobile-navigation-width);
-	max-height: 80dvh;
-	overflow-y: auto; /* long wardrobes scroll inside the sheet */
-	margin: auto auto 0;
-	padding: 0; /* the padding is on .sheet, so a click on the dialog itself = backdrop */
-	border: 0;
-	border-radius: var(--dv-radius-card) var(--dv-radius-card) 0 0;
-	background-color: var(--dv-color-surface-canvas);
-	color: var(--dv-color-text-primary);
-
-	&::backdrop {
-		background-color: color-mix(in srgb, var(--dv-color-text-primary) 40%, transparent);
-	}
-
-	.sheet {
-		display: flex;
-		flex-direction: column;
-		gap: var(--dv-space-16);
-		padding: var(--dv-space-16) var(--dv-mobile-safe-area) calc(var(--dv-space-16) + env(safe-area-inset-bottom, 0px));
-	}
-
-	header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--dv-space-12);
-
-		h2 {
-			font-family: var(--dv-type-heading-h3-family);
-			font-size: var(--dv-type-heading-h3-size);
-			line-height: var(--dv-type-heading-h3-line-height);
-			letter-spacing: var(--dv-type-heading-h3-tracking);
-			font-weight: var(--dv-type-heading-h3-weight);
-		}
-	}
-
-	.empty {
-		font-family: var(--dv-type-body-small-family);
-		font-size: var(--dv-type-body-small-size);
-		line-height: var(--dv-type-body-small-line-height);
-		color: var(--dv-color-text-secondary);
-	}
-
-	/* 3 square photo tiles per row (same card look as .dv-garment-tile) */
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: var(--dv-space-12);
-	}
-
-	.piece {
-		aspect-ratio: 1;
-		padding: var(--dv-space-8);
-		overflow: hidden;
-		border: var(--dv-border-width) solid transparent;
-		border-radius: var(--dv-radius-control);
-		background-color: var(--dv-color-surface-card);
-		cursor: pointer;
-
-		img {
-			width: 100%;
-			height: 100%;
-			object-fit: contain;
-		}
-
-		&:hover {
-			border-color: var(--dv-color-border-default);
-		}
-
-		&:focus-visible {
-			outline: none;
-			box-shadow: var(--dv-shadow-focus);
-		}
-
-		/* Chosen piece: thicker dark border (not colour only) */
-		&[aria-pressed="true"] {
-			border-width: var(--dv-border-focus-width);
-			border-color: var(--dv-color-border-default);
-		}
-	}
-
-	#seed-picker-clear {
-		align-self: center;
 	}
 }

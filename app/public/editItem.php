@@ -44,7 +44,10 @@ if (!$isOwner) {
 $rawImg = $_FILES['photo'] ?? [];
 $tmpFile = $_POST['tmp_file'] ?? $item->getImgUrl();
 $category   = $_POST['category'] ?? $item->getCategory();
-$season_id  = isset($_POST['season_id']) ? (int) $_POST['season_id'] : $item->getSeason()->getId();
+// "all" = "Toutes saisons": saved as spring (1), kept as "all" to re-check the button after an error.
+$seasonChoice = $_POST['season_id'] ?? $item->getSeason()->getId();
+$seasonChoice = $seasonChoice === 'all' ? 'all' : (int) $seasonChoice;
+$season_id  = $seasonChoice === 'all' ? 1 : $seasonChoice;
 $hue        = isset($_POST['hue']) ? (int) $_POST['hue'] : (int) $item->getColor()->getHue();
 $saturation = isset($_POST['saturation']) ? (int) $_POST['saturation'] : (int) $item->getColor()->getSaturation();
 $brightness = isset($_POST['brightness']) ? (int) $_POST['brightness'] : (int) $item->getColor()->getBrightness();
@@ -101,7 +104,7 @@ if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <?php render('top-menu', ['backHref' => 'wardrobe.php', 'backLabel' => $t['nav_cancel'], 'backIcon' => 'close']); ?>
 
-    <!-- No Figma screen: same layout as 06 · Ajouter une pièce (see information/missing-in-figma.md) -->
+    <!-- Figma 06 · Modifier un vêtement (110:2970), same layout as 06 · Ajouter une pièce -->
     <main class="dv-container item-form-page">
         <div class="dv-page-heading">
             <h1><?= htmlspecialchars($t['edit_item']) ?></h1>
@@ -113,7 +116,7 @@ if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php } ?>
 
         <?php if ($isOwner) { ?>
-            <form method="post" enctype="multipart/form-data" class="item-form">
+            <form method="post" enctype="multipart/form-data" class="item-form" id="item-form">
 
                 <?php render('photo-upload', ['tmpFile' => $tmpFile, 'required' => false]); ?>
 
@@ -130,34 +133,18 @@ if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 </div>
 
-                <?php render('season-select', ['seasons' => $seasons, 'selectedId' => $season_id, 'required' => true]); ?>
+                <?php render('season-select', ['seasons' => $seasons, 'selectedId' => $seasonChoice, 'required' => true, 'allSeasons' => true]); ?>
 
-                <div class="dv-color-picker">
-                    <p class="title" id="color-title"><?= htmlspecialchars($t['color']) ?></p>
-                    <div class="swatch" id="apercu" role="img" aria-labelledby="color-title"></div>
-                    <div class="zone" id="zone">
-                        <canvas id="carre" width="260" height="200"></canvas>
-                        <div class="rond" id="rond"></div>
-                    </div>
-                    <input type="range" class="hue" id="h" name="hue" value="<?= htmlspecialchars($hue) ?>" aria-label="<?= htmlspecialchars($t['color_hue']) ?>">
-                    <input type="hidden" id="s" name="saturation" value="<?= htmlspecialchars($saturation) ?>">
-                    <input type="hidden" id="v" name="brightness" value="<?= htmlspecialchars($brightness) ?>">
-                    <!-- TODO: Figma's colour name + "Choisir cette couleur" confirm action are not wired yet. -->
-                </div>
+                <?php render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]); ?>
 
                 <?php render('item-rating', ['value' => $rate]); ?>
 
                 <div class="item-form-actions">
-                    <!-- The name of the clicked button is sent with the form: the PHP above
-                         checks $_POST['update_item'] or $_POST['delete_item']. -->
                     <button type="submit" name="update_item" class="dv-button primary md">
                         <?= renderIcon('check') ?>
                         <span><?= htmlspecialchars($t['btn_save']) ?></span>
                     </button>
-
-                    <!-- formnovalidate: deleting must work even if a field is empty.
-                         TODO: no confirmation dialog and no destructive button in Figma. -->
-                    <button type="submit" name="delete_item" class="dv-button tertiary md item-delete" formnovalidate>
+                    <button type="submit" name="delete_item" class="dv-button tertiary destructive md" formnovalidate data-dialog="delete-item-dialog">
                         <?= renderIcon('trash') ?>
                         <span><?= htmlspecialchars($t['btn_delete']) ?></span>
                     </button>
@@ -166,12 +153,24 @@ if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php } ?>
     </main>
 
+    <?php render('confirm-dialog', [
+        'id' => 'delete-item-dialog',
+        'title' => $t['delete_item_title'],
+        'text' => $t['delete_item_text'],
+        'confirmLabel' => $t['btn_delete'],
+        'confirmName' => 'delete_item',
+        'destructive' => true,
+        'formId' => 'item-form',
+        'imageUrl' => $item->getImgUrl(),
+    ]); ?>
+
     <?php render('bottom-navigation', ['active' => 'wardrobe']); ?>
     <?php render('footer'); ?>
     <?php if ($isOwner) { ?>
         <script src="js/colorPicker.js"></script>
         <script src="js/addItem.js"></script>
         <script src="js/itemRating.js"></script>
+        <script src="js/confirmDialog.js"></script>
     <?php } ?>
 </body>
 

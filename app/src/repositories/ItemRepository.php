@@ -74,6 +74,24 @@ class ItemRepository extends Repository implements IDelete, IGet {
         return (int) $row['count'] > 0;
     }
 
+    /**
+     * True when the user owns at least one top, one bottom and one pair of shoes:
+     * the three slots OutfitGenerator cannot leave empty (jacket and accessory are optional).
+     */
+    public function hasRequiredOutfitCategories(int $userId): bool {
+        $requiredCategories = ['top', 'bottom', 'shoes'];
+        try {
+            $stmt = $this->pdo->prepare("SELECT COUNT(DISTINCT category) AS count FROM clothes
+    WHERE user_id = :user_id AND category IN ('top', 'bottom', 'shoes')");
+            $stmt->execute(['user_id' => $userId]);
+            $row = $stmt->fetch();
+        } catch (PDOException $exception) {
+            throw $exception;
+        }
+
+        return (int) $row['count'] === count($requiredCategories);
+    }
+
     public function getCountByUserId(int $userId): int {
         try {
             $stmt = $this->pdo->prepare("SELECT COUNT(*) as count FROM clothes WHERE user_id = :user_id");
