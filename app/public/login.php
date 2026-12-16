@@ -6,7 +6,7 @@ require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 session_start();
 
 // Si l'utilisateur est déjà connecté, le rediriger vers l'accueil
-if (isset($_SESSION['user_id'])) {
+if (isset($_SESSION['user_id']) && ($_SESSION['role'] ?? 'demo') !== 'demo') {
     header('Location: index.php');
     exit();
 }

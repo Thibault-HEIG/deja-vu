@@ -1,10 +1,10 @@
 <?php
 /**
- * demo-banner.php — "Mode démo" banner of the public demo pages (Figma demo-banner 110:2235).
+ * demo-banner.php — "Mode démo" banner shown on the pages open to the demo account (Figma demo-banner 110:2235).
  * Explains that the clothes are examples and links to the sign-up page.
  *
  * $data keys (all optional):
- *   - basePath (string) Path from the current page to app/public/. Default: '../' (pages in demo/).
+ *   - basePath (string) Path from the current page to app/public/. Default: './'.
  *
  * Example: render('demo-banner');
  *
@@ -12,7 +12,7 @@
  */
 global $t;
 
-$basePath = $basePath ?? '../';
+$basePath = $basePath ?? './';
 
 // The bold "Mode démo" label is inserted into the translated sentence (%s),
 // because its position and punctuation differ between languages.

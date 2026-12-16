@@ -7,7 +7,7 @@
  * button "Composer une tenue" with the outfits icon (generateOutfit.php).
  *
  * $data keys (all optional):
- *   - basePath    (string) Prefix of the link ('./' or '../' from app/public/demo/). Default: './'.
+ *   - basePath    (string) Prefix of the link ('./' from app/public/). Default: './'.
  *   - title       (string) Default: $t['wardrobe_empty_title'].
  *   - text        (string) Default: $t['wardrobe_empty_text'].
  *   - buttonLabel (string) Default: $t['add_item'].
@@ -16,7 +16,6 @@
  *
  * Example:
  *   render('wardrobe-empty');
- *   render('wardrobe-empty', ['basePath' => '../']);   // from app/public/demo/
  *
  * CSS: .dv-wardrobe-empty in css/components.css (uses .dv-button for the button).
  */

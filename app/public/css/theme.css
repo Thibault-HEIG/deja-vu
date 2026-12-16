@@ -61,10 +61,10 @@
 	--dv-radius-card: 24px;
 	--dv-radius-pill: 999px;
 
-	/* --- Font weights (from the text styles: Regular / Medium / SemiBold) */
+	/* --- Font weights (from the text styles: Regular / Medium / bold) */
 	--dv-font-weight-regular: 400;
 	--dv-font-weight-medium: 500;
-	--dv-font-weight-semibold: 600;
+	--dv-font-weight-bold: 700;
 
 	/* ======================================================================
 	   LAYER 2 · SEMANTIC (collection "Déjà-vu / Semantic")
@@ -117,7 +117,11 @@
 	--dv-color-harmony-blend-peach: var(--dv-palette-secondary-light);
 	--dv-color-harmony-blend-periwinkle: var(--dv-palette-primary-soft);
 	/* Paint style "control/harmony-blend": its two stops are the tokens above. */
-	--dv-gradient-harmony-blend: linear-gradient(90deg, var(--dv-color-harmony-blend-peach) 0%, var(--dv-color-harmony-blend-periwinkle) 100%);
+	--dv-gradient-harmony-blend: linear-gradient(
+		90deg,
+		var(--dv-color-harmony-blend-peach) 0%,
+		var(--dv-color-harmony-blend-periwinkle) 100%
+	);
 
 	/* --- Controls (buttons, fields) -------------------------------------- */
 	--dv-control-sm-height: 36px;
@@ -167,8 +171,10 @@
 	   ====================================================================== */
 
 	/* --- Families -------------------------------------------------------- */
-	--dv-font-family-editorial: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-	--dv-font-family-ui: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+	--dv-font-family-editorial:
+		"Cormorant Garamond", Georgia, "Times New Roman", serif;
+	--dv-font-family-ui:
+		"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
 	/* --- type/display · Cormorant Garamond Medium · 64/68 ---------------- */
 	--dv-type-display-family: var(--dv-font-family-editorial);
@@ -185,12 +191,12 @@
 	--dv-type-editorial-weight: var(--dv-font-weight-medium);
 	--dv-type-editorial-style: italic;
 
-	/* --- type/heading/h1 · Cormorant Garamond Medium · 40/46 ------------- */
+	/* --- type/heading/h1 · Cormorant Garamond Bold · 40/46 ------------- */
 	--dv-type-heading-h1-family: var(--dv-font-family-editorial);
 	--dv-type-heading-h1-size: 40px;
 	--dv-type-heading-h1-line-height: 46px;
 	--dv-type-heading-h1-tracking: -0.6px;
-	--dv-type-heading-h1-weight: var(--dv-font-weight-medium);
+	--dv-type-heading-h1-weight: var(--dv-font-weight-bold);
 
 	/* --- type/heading/h2 · Cormorant Garamond Medium · 32/38 ------------- */
 	--dv-type-heading-h2-family: var(--dv-font-family-editorial);
@@ -227,28 +233,30 @@
 	--dv-type-body-small-tracking: 0px;
 	--dv-type-body-small-weight: var(--dv-font-weight-regular);
 
-	/* --- type/label · DM Sans SemiBold · 14/20 · +0.1 -------------------- */
+	/* --- type/label · DM Sans bold · 14/20 · +0.1 -------------------- */
 	--dv-type-label-family: var(--dv-font-family-ui);
 	--dv-type-label-size: 14px;
 	--dv-type-label-line-height: 20px;
 	--dv-type-label-tracking: 0.1px;
-	--dv-type-label-weight: var(--dv-font-weight-semibold);
+	--dv-type-label-weight: var(--dv-font-weight-bold);
 
-	/* --- type/form-label · DM Sans SemiBold · 16/24 ---------------------- */
+	/* --- type/form-label · DM Sans bold · 16/24 ---------------------- */
 	/* Figma binds size + line-height to the body/default variables. */
 	--dv-type-form-label-family: var(--dv-font-family-ui);
 	--dv-type-form-label-size: var(--dv-type-body-default-size);
 	--dv-type-form-label-line-height: var(--dv-type-body-default-line-height);
 	--dv-type-form-label-tracking: 0px;
-	--dv-type-form-label-weight: var(--dv-font-weight-semibold);
+	--dv-type-form-label-weight: var(--dv-font-weight-bold);
 
-	/* --- type/control-endpoint · DM Sans SemiBold · 18/24 ---------------- */
+	/* --- type/control-endpoint · DM Sans bold · 18/24 ---------------- */
 	/* Figma binds size to body/large and line-height to body/default. */
 	--dv-type-control-endpoint-family: var(--dv-font-family-ui);
 	--dv-type-control-endpoint-size: var(--dv-type-body-large-size);
-	--dv-type-control-endpoint-line-height: var(--dv-type-body-default-line-height);
+	--dv-type-control-endpoint-line-height: var(
+		--dv-type-body-default-line-height
+	);
 	--dv-type-control-endpoint-tracking: 0px;
-	--dv-type-control-endpoint-weight: var(--dv-font-weight-semibold);
+	--dv-type-control-endpoint-weight: var(--dv-font-weight-bold);
 
 	/* --- type/caption · DM Sans Medium · 12/18 · +0.1 -------------------- */
 	--dv-type-caption-family: var(--dv-font-family-ui);
@@ -257,13 +265,13 @@
 	--dv-type-caption-tracking: 0.1px;
 	--dv-type-caption-weight: var(--dv-font-weight-medium);
 
-	/* --- type/eyebrow · DM Sans SemiBold · 11/16 · +1.8 ------------------ */
+	/* --- type/eyebrow · DM Sans bold · 11/16 · +1.8 ------------------ */
 	/* Figma types eyebrows in capitals by hand: use text-transform: uppercase. */
 	--dv-type-eyebrow-family: var(--dv-font-family-ui);
 	--dv-type-eyebrow-size: 11px;
 	--dv-type-eyebrow-line-height: 16px;
 	--dv-type-eyebrow-tracking: 1.8px;
-	--dv-type-eyebrow-weight: var(--dv-font-weight-semibold);
+	--dv-type-eyebrow-weight: var(--dv-font-weight-bold);
 }
 
 /* ==========================================================================
@@ -296,7 +304,9 @@ body {
    -------------------------------------------------------------------------- */
 .dv-container {
 	width: 100%;
-	max-width: calc(var(--dv-mobile-content-width) + 2 * var(--dv-mobile-safe-area));
+	max-width: calc(
+		var(--dv-mobile-content-width) + 2 * var(--dv-mobile-safe-area)
+	);
 	margin-inline: auto;
 	padding-inline: var(--dv-mobile-safe-area);
 }
@@ -327,7 +337,10 @@ footer {
 /* When the fixed bottom navigation is on the page, keep the footer visible
    above it: nav height + iPhone home-indicator area + a little air. */
 body:has(.dv-bottom-navigation) footer {
-	padding-bottom: calc(var(--dv-bottom-navigation-height) + env(safe-area-inset-bottom, 0px) + var(--dv-space-24));
+	padding-bottom: calc(
+		var(--dv-bottom-navigation-height) + env(safe-area-inset-bottom, 0px) +
+			var(--dv-space-24)
+	);
 }
 
 /* --------------------------------------------------------------------------

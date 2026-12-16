@@ -31,8 +31,12 @@ spl_autoload_register(function (string $class): void {
  * Vérifie que l'utilisateur est connecté.
  * Sinon, redirige vers la page de connexion.
  * Retourne l'id de l'utilisateur connecté.
+ *
+ * $allowDemo: true only on the pages the shared demo account may open
+ * (index, wardrobe, generateOutfit). Every other page refuses it server-side,
+ * so hiding a button is never the only protection.
  */
-function verifyLogin(): int {
+function verifyLogin(bool $allowDemo = false): int {
     // Démarre la session si elle n'est pas déjà démarrée
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
@@ -47,9 +51,9 @@ function verifyLogin(): int {
         exit();
     }
 
-    // L'utilisateur est sur le compte demo
-    if ($userId === new UserRepository()->getDemoUserId()) {
-        header('Location: demo/demo-index.php');
+    // Le compte demo est utilisé
+    if (!$allowDemo && ($_SESSION['role'] ?? 'demo') === 'demo') {
+        header('Location: welcome.php');
         exit();
     }
 
@@ -76,6 +80,17 @@ function verifyAdmin(): void {
         header('Location: 403.php');
         exit();
     }
+}
+
+/**
+ * True when the current session is the shared demo account.
+ * Reads the role stored in the session at login/register/demo start (no DB query).
+ */
+function isDemoSession(): bool {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    return ($_SESSION['role'] ?? '') === 'demo';
 }
 
 function setAndGetDemoUser(): User {

@@ -31,7 +31,8 @@
 	padding-inline: var(--dv-space-16);
 	border-style: solid;
 	/* top | right | bottom | left — 4px has no token: --dv-space-4 is 4px */
-	border-width: var(--dv-border-width) var(--dv-space-4) var(--dv-space-4) var(--dv-border-width);
+	border-width: var(--dv-border-width) var(--dv-space-4) var(--dv-space-4)
+		var(--dv-border-width);
 	border-color: var(--dv-color-border-default);
 	border-radius: var(--dv-radius-pill);
 	background-color: var(--dv-color-action-primary-default);
@@ -234,7 +235,8 @@
 		outline: none;
 		box-shadow:
 			0 0 0 var(--dv-border-focus-width) var(--dv-color-focus-gap),
-			0 0 0 calc(var(--dv-border-focus-width) + var(--dv-focus-width)) var(--dv-color-focus-ring);
+			0 0 0 calc(var(--dv-border-focus-width) + var(--dv-focus-width))
+				var(--dv-color-focus-ring);
 	}
 
 	&:disabled,
@@ -441,7 +443,8 @@
 			outline: none;
 			box-shadow:
 				0 0 0 var(--dv-border-focus-width) var(--dv-color-focus-gap),
-				0 0 0 calc(var(--dv-border-focus-width) + var(--dv-focus-width)) var(--dv-color-focus-ring);
+				0 0 0 calc(var(--dv-border-focus-width) + var(--dv-focus-width))
+					var(--dv-color-focus-ring);
 		}
 
 		&[aria-invalid="true"] {
@@ -518,7 +521,9 @@
 		align-items: center;
 		align-self: flex-start;
 		min-height: var(--dv-control-md-height);
-		margin-block: calc((var(--dv-type-caption-line-height) - var(--dv-control-md-height)) / 2);
+		margin-block: calc(
+			(var(--dv-type-caption-line-height) - var(--dv-control-md-height)) / 2
+		);
 		color: var(--dv-color-text-secondary);
 		font-family: var(--dv-type-caption-family);
 		font-size: var(--dv-type-caption-size);
@@ -649,7 +654,8 @@
 	gap: var(--dv-space-8);
 	width: 100%;
 	max-width: var(--dv-mobile-navigation-width);
-	padding: var(--dv-space-8) var(--dv-space-16) max(var(--dv-mobile-safe-area), env(safe-area-inset-bottom));
+	padding: var(--dv-space-8) var(--dv-space-16)
+		max(var(--dv-mobile-safe-area), env(safe-area-inset-bottom));
 	border-top: var(--dv-border-width) solid var(--dv-color-surface-subtle);
 	background-color: var(--dv-color-surface-card);
 	transform: translateX(-50%);
@@ -729,7 +735,8 @@
 		padding: var(--dv-space-12) var(--dv-space-8);
 		/* Same 4px right/bottom "hard shadow" as .dv-button (top | right | bottom | left) */
 		border-style: solid;
-		border-width: var(--dv-border-width) var(--dv-space-4) var(--dv-space-4) var(--dv-border-width);
+		border-width: var(--dv-border-width) var(--dv-space-4) var(--dv-space-4)
+			var(--dv-border-width);
 		border-color: var(--dv-color-border-default);
 		border-radius: var(--dv-radius-pill);
 		background-color: var(--dv-color-surface-canvas);
@@ -769,7 +776,11 @@
 	width: 100%;
 	padding: var(--dv-space-16);
 	border-radius: var(--dv-radius-control);
-	background-color: color-mix(in srgb, var(--dv-color-status-error) 7%, var(--dv-color-surface-card));
+	background-color: color-mix(
+		in srgb,
+		var(--dv-color-status-error) 7%,
+		var(--dv-color-surface-card)
+	);
 
 	/* Round 36px badge with the status icon */
 	.dv-status-message-badge {
@@ -780,7 +791,11 @@
 		width: calc(var(--dv-space-32) + var(--dv-space-4));
 		height: calc(var(--dv-space-32) + var(--dv-space-4));
 		border-radius: var(--dv-radius-pill);
-		background-color: color-mix(in srgb, var(--dv-color-status-error) 19%, var(--dv-color-surface-card));
+		background-color: color-mix(
+			in srgb,
+			var(--dv-color-status-error) 19%,
+			var(--dv-color-surface-card)
+		);
 		color: var(--dv-color-text-primary);
 
 		svg {
@@ -839,23 +854,43 @@
 	}
 
 	&.success {
-		background-color: color-mix(in srgb, var(--dv-color-status-success) 16%, var(--dv-color-surface-card));
+		background-color: color-mix(
+			in srgb,
+			var(--dv-color-status-success) 16%,
+			var(--dv-color-surface-card)
+		);
 
 		.dv-status-message-badge {
-			background-color: color-mix(in srgb, var(--dv-color-status-success) 58%, var(--dv-color-surface-card));
+			background-color: color-mix(
+				in srgb,
+				var(--dv-color-status-success) 58%,
+				var(--dv-color-surface-card)
+			);
 		}
 	}
 
 	&.warning {
-		background-color: color-mix(in srgb, var(--dv-color-status-warning) 18%, var(--dv-color-surface-card));
+		background-color: color-mix(
+			in srgb,
+			var(--dv-color-status-warning) 18%,
+			var(--dv-color-surface-card)
+		);
 
 		.dv-status-message-badge {
-			background-color: color-mix(in srgb, var(--dv-color-status-warning) 60%, var(--dv-color-surface-card));
+			background-color: color-mix(
+				in srgb,
+				var(--dv-color-status-warning) 60%,
+				var(--dv-color-surface-card)
+			);
 		}
 	}
 
 	&.information {
-		background-color: color-mix(in srgb, var(--dv-color-surface-subtle) 60%, var(--dv-color-surface-card));
+		background-color: color-mix(
+			in srgb,
+			var(--dv-color-surface-subtle) 60%,
+			var(--dv-color-surface-card)
+		);
 
 		.dv-status-message-badge {
 			background-color: var(--dv-color-surface-subtle);
@@ -1765,7 +1800,8 @@
 		height: 18px;
 		border: var(--dv-border-focus-width) solid var(--dv-color-surface-card);
 		border-radius: 50%;
-		box-shadow: 0 0 2px var(--dv-border-width) color-mix(in srgb, var(--dv-color-border-default) 35%, transparent);
+		box-shadow: 0 0 2px var(--dv-border-width)
+			color-mix(in srgb, var(--dv-color-border-default) 35%, transparent);
 		transform: translate(-50%, -50%);
 		pointer-events: none;
 	}
@@ -1800,7 +1836,8 @@
 			width: var(--dv-icon-lg-size);
 			height: var(--dv-icon-lg-size);
 			margin-top: -6px; /* (12px track - 24px thumb) / 2 */
-			border: var(--dv-border-pressed-width) solid var(--dv-color-border-default);
+			border: var(--dv-border-pressed-width) solid
+				var(--dv-color-border-default);
 			border-radius: 50%;
 			background-color: var(--dv-color-surface-card);
 		}
@@ -1809,7 +1846,8 @@
 			box-sizing: border-box;
 			width: var(--dv-icon-lg-size);
 			height: var(--dv-icon-lg-size);
-			border: var(--dv-border-pressed-width) solid var(--dv-color-border-default);
+			border: var(--dv-border-pressed-width) solid
+				var(--dv-color-border-default);
 			border-radius: 50%;
 			background-color: var(--dv-color-surface-card);
 		}
@@ -1933,7 +1971,9 @@
 		width: 100%;
 		min-height: var(--dv-control-lg-height);
 		/* room on the right for the 24px chevron */
-		padding: var(--dv-space-16) calc(var(--dv-space-16) + var(--dv-icon-lg-size) + var(--dv-space-12)) var(--dv-space-16) var(--dv-space-16);
+		padding: var(--dv-space-16)
+			calc(var(--dv-space-16) + var(--dv-icon-lg-size) + var(--dv-space-12))
+			var(--dv-space-16) var(--dv-space-16);
 		border: var(--dv-border-width) solid var(--dv-color-surface-subtle);
 		border-radius: var(--dv-radius-control);
 		background-color: var(--dv-color-surface-card);
@@ -2258,7 +2298,11 @@
 	color: var(--dv-color-text-primary);
 
 	&::backdrop {
-		background-color: color-mix(in srgb, var(--dv-palette-black) 48%, transparent);
+		background-color: color-mix(
+			in srgb,
+			var(--dv-palette-black) 48%,
+			transparent
+		);
 	}
 
 	h2 {
@@ -2278,7 +2322,10 @@
    Confirm dialog (Figma 110:2867) — components/confirm-dialog.php
    -------------------------------------------------------------------------- */
 .dv-confirm-dialog {
-	width: min(var(--dv-mobile-content-width), calc(100% - 2 * var(--dv-mobile-safe-area)));
+	width: min(
+		var(--dv-mobile-content-width),
+		calc(100% - 2 * var(--dv-mobile-safe-area))
+	);
 
 	.content {
 		display: flex;
@@ -2444,7 +2491,7 @@
 	font-weight: var(--dv-type-body-small-weight);
 
 	strong {
-		font-weight: var(--dv-font-weight-semibold);
+		font-weight: var(--dv-font-weight-bold);
 	}
 }
 

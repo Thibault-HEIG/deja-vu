@@ -9,11 +9,11 @@
  * - 'description' (string) Content of the meta description. Default: $t['site_description'].
  * - 'basePath'    (string) Path from the current page to app/public/, used to
  *                  find the CSS. Default: './'. Pages inside a sub-folder
- *                  (for example demo/) pass '../'.
+ *                  pass '../'.
  */
 global $t;
 
-// Pages in app/public/ use './', pages in a sub-folder (demo/) use '../'.
+// Pages in app/public/ use './', pages in a sub-folder use '../'.
 $basePath = $basePath ?? './';
 ?>
 

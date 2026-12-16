@@ -26,7 +26,6 @@
  * - 'variant'  (string)   'card' (212px tile, default) or 'outfit' (photo frame
  *                         whose size comes from outfit-preview.php; no hearts).
  * - 'basePath' (string)   Path from the current page to app/public/. Default: './'
- *                         (pages in demo/ pass '../').
  */
 global $t;
 

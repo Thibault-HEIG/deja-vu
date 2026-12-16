@@ -18,10 +18,9 @@
  *                Figma shows the 'arrow-left' (back) and 'close' (cancel) actions as
  *                icon only: their label is then only read by screen readers (.sr-only).
  * - 'backIcon'  (string) Any icon of img/icons/: 'arrow-left' (default) | 'close' |
- *                'user' (account) | 'outfits' / 'hanger' (demo pages).
+ *                'user' (account) | 'outfits' | 'hanger'.
  * - 'logoHref'  (string) Link of the logo. Default: $basePath . 'index.php'.
  * - 'basePath'  (string) Path from the current page to app/public/. Default: './'
- *                (pages in demo/ pass '../').
  */
 global $t;
 

@@ -5,7 +5,8 @@ require_once __DIR__ . '/../src/utilsFunctions.php';
 
 $itemRepo = new ItemRepository();
 
-$currentUserId = verifyLogin();
+$currentUserId = verifyLogin(allowDemo: true);
+$isDemo = isDemoSession();
 $t = setAndGetTranslations();
 
 $category = $_GET['category'] ?? '';
@@ -49,6 +50,8 @@ if ($clothesCount === 1) {
     <?php render('top-menu'); ?>
 
     <main class="dv-container wardrobe-page">
+        <?php if ($isDemo) { render('demo-banner'); } ?>
+
         <div class="dv-page-heading">
             <h1><?= htmlspecialchars($t['my_wardrobe']) ?></h1>
             <p><?= htmlspecialchars($countLabel) ?></p>
@@ -61,16 +64,19 @@ if ($clothesCount === 1) {
             <div class="wardrobe-content">
                 <?php render('wardrobe-filters', ['current' => $category, 'counts' => $categoryCounts]); ?>
 
+                <?php // Demo: the shared wardrobe is read-only (no add tile, tiles are not links). ?>
                 <div class="wardrobe-gallery">
-                    <a class="dv-wardrobe-add-tile" href="addItem.php">
-                        <?= renderIcon('plus', ['class' => 'icon']) ?>
-                        <span><?= htmlspecialchars($t['add_item']) ?></span>
-                    </a>
+                    <?php if (!$isDemo) { ?>
+                        <a class="dv-wardrobe-add-tile" href="addItem.php">
+                            <?= renderIcon('plus', ['class' => 'icon']) ?>
+                            <span><?= htmlspecialchars($t['add_item']) ?></span>
+                        </a>
+                    <?php } ?>
                     <?php foreach ($items as $item) { ?>
                         <?php render('garment-tile', [
                             'imgUrl' => $item->getImgUrl(),
                             'alt' => $t['categories'][$item->getCategory()] ?? $t['garment_tile_alt'],
-                            'href' => 'editItem.php?id=' . (int) $item->getId(),
+                            'href' => $isDemo ? null : 'editItem.php?id=' . (int) $item->getId(),
                             'rate' => $item->getRate(),
                         ]); ?>
                     <?php } ?>
@@ -79,7 +85,7 @@ if ($clothesCount === 1) {
         <?php } ?>
     </main>
 
-    <?php render('bottom-navigation', ['active' => 'wardrobe']); ?>
+    <?php render('bottom-navigation', ['active' => 'wardrobe', 'isDemo' => $isDemo]); ?>
     <?php render('footer'); ?>
 </body>
 

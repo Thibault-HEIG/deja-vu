@@ -9,7 +9,8 @@ $userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
 $itemRepo = new ItemRepository();
 
-$currentUserId = verifyLogin();
+$currentUserId = verifyLogin(allowDemo: true);
+$isDemo = isDemoSession();
 $t = setAndGetTranslations();
 $user = $userRepo->getById($currentUserId);
 $name = $user->getName();
@@ -65,6 +66,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <?php render('top-menu'); ?>
 
     <main class="dv-container" id="index">
+        <?php if ($isDemo) { render('demo-banner'); } ?>
+
         <?php if (isset($latestOutfit)) { ?>
             <!-- 08 · Votre tenue -->
             <div class="dv-page-heading">
@@ -124,7 +127,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <?php } ?>
     </main>
 
-    <?php render('bottom-navigation', ['active' => 'outfits']); ?>
+    <?php render('bottom-navigation', ['active' => 'outfits', 'isDemo' => $isDemo]); ?>
     <?php render('footer'); ?>
 </body>
 

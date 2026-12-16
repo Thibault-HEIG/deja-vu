@@ -10,8 +10,8 @@
  *   - current  (string) Active category: '' (all), 'top', 'jacket', 'bottom', 'accessory' or 'shoes'. Default: ''.
  *   - counts   (array)  Number of items per category, e.g. ['all' => 5, 'top' => 1, ...].
  *                       A missing key hides the count of that chip. Default: [].
- *   - basePath (string) Prefix of the link ('./' or '../' from app/public/demo/). Default: './'.
- *   - page     (string) Page the links point to. Default: 'wardrobe.php' (demo: 'demo-wardrobe.php').
+ *   - basePath (string) Prefix of the link ('./' from app/public/). Default: './'.
+ *   - page     (string) Page the links point to. Default: 'wardrobe.php'.
  *
  * Example:
  *   render('wardrobe-filters', ['current' => $category, 'counts' => $categoryCounts]);

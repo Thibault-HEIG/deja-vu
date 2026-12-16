@@ -11,12 +11,10 @@ $userRepo = new UserRepository();
 
 $seasons = $seasonRepo->getAll();
 
-$currentUserId = verifyLogin();
+$currentUserId = verifyLogin(allowDemo: true);
+$isDemo = isDemoSession();
 $t = setAndGetTranslations();
 $user = $userRepo->getById($currentUserId);
-
-// The demo user reaches this page from demo/demo-index.php: send them back there, not to index.php.
-$homeHref = $user->getRole() === 'demo' ? 'demo/demo-index.php' : 'index.php';
 
 $latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
 $errors   = [];
@@ -55,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         try {
             $outfit = $outfitGenerator->generateOutfit();
             $outfitRepo->insert($outfit);
-            header('Location: ' . $homeHref);
+            header('Location: index.php');
             exit;
         } catch (RuntimeException $e) {
             $errors[] = $e->getMessage();
@@ -70,7 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <?php render('head', ['title' => $t['generate_title'], 'description' => $t['site_description']]); ?>
 
 <body>
-    <?php render('top-menu', ['backHref' => $homeHref]); ?>
+    <?php render('top-menu', ['backHref' => 'index.php']); ?>
 
     <main class="dv-container" id="generate-outfit">
         <div class="dv-page-heading">
@@ -162,7 +160,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </div>
     </dialog>
 
-    <?php render('bottom-navigation', ['active' => 'outfits']); ?>
+    <?php render('bottom-navigation', ['active' => 'outfits', 'isDemo' => $isDemo]); ?>
     <?php render('footer'); ?>
     <script src="js/generateOutfit.js"></script>
 </body>

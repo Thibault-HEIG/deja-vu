@@ -1,5 +1,5 @@
 /* ==========================================================================
-   index.css — page layout for index.php and demo/demo-index.php
+   index.css — page layout for index.php
    Figma: 08 · Votre tenue (with an outfit) and 04 · Accueil vide (no outfit).
    Components (.dv-page-heading, .dv-weather-summary, .dv-outfit-preview,
    .dv-wardrobe-empty, .dv-button) are styled in components.css.
@@ -18,14 +18,14 @@
 		gap: var(--dv-space-32);
 	}
 
-	/* 04: "Bonjour Camille" — body default, secondary text (no big heading in Figma) */
+	/* 04: "Bonjour Camille" — editorial h1 (Cormorant Garamond) in primary blue */
 	.greeting {
-		font-family: var(--dv-type-body-default-family);
-		font-size: var(--dv-type-body-default-size);
-		line-height: var(--dv-type-body-default-line-height);
-		letter-spacing: var(--dv-type-body-default-tracking);
-		font-weight: var(--dv-type-body-default-weight);
-		color: var(--dv-color-text-secondary);
+		font-family: var(--dv-type-heading-h1-family);
+		font-size: var(--dv-type-heading-h1-size);
+		line-height: var(--dv-type-heading-h1-line-height);
+		letter-spacing: var(--dv-type-heading-h1-tracking);
+		font-weight: var(--dv-type-heading-h1-weight);
+		color: var(--dv-palette-primary-dark);
 	}
 
 	/* "Main experience": weather + outfit preview (08) or empty card (04) */

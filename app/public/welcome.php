@@ -1,8 +1,16 @@
 <?php
 require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 require_once __DIR__ . '/../src/renderer.php';
+require_once __DIR__ . '/../src/utilsFunctions.php';
 
 $t = setAndGetTranslations();
+
+// "Try the demo" logs the visitor in as the demo account.
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    setAndGetDemoUser();
+    header('Location: index.php');
+    exit;
+}
 ?>
 
 <!DOCTYPE html>
@@ -26,10 +34,12 @@ $t = setAndGetTranslations();
                 <?php render('garment-tile', ['imgUrl' => 'img/examples/jacket.jpg', 'alt' => $t['categories']['jacket']]); ?>
             </div>
 
-            <a class="dv-button secondary" href="demo/demo-index.php">
-                <?= renderIcon('arrow-right') ?>
-                <span><?= htmlspecialchars($t['welcome_try_demo']) ?></span>
-            </a>
+            <form action="welcome.php" method="POST">
+                <button type="submit" class="dv-button secondary">
+                    <?= renderIcon('arrow-right') ?>
+                    <span><?= htmlspecialchars($t['welcome_try_demo']) ?></span>
+                </button>
+            </form>
         </div>
 
         <div class="welcome-actions">
