@@ -1,4 +1,4 @@
-USE clothes_match;
+USE clothes_match; -- "jf9wxp_dejavu" for production
 
 CREATE TABLE IF NOT EXISTS seasons (
     id INT AUTO_INCREMENT PRIMARY KEY,

@@ -105,6 +105,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <?php render('photo-upload', ['tmpFile' => $tmpFile, 'required' => false]); ?>
 
+            <?php render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]); ?>
+
             <div class="dv-category-select">
                 <label for="category"><?= htmlspecialchars($t['category_select_label']) ?></label>
                 <div class="control">
@@ -119,8 +121,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <?php render('season-select', ['seasons' => $seasons, 'selectedId' => $seasonChoice, 'required' => true, 'allSeasons' => true]); ?>
-
-            <?php render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]); ?>
 
             <?php render('item-rating', ['value' => $rate]); ?>
 
