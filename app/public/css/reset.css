@@ -29,3 +29,8 @@ a {
   text-decoration: none;
   color: inherit;
 }
+
+/* The `hidden` attribute must always win, even over components that set `display` (e.g. .dv-button) */
+[hidden] {
+	display: none !important;
+}

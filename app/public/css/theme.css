@@ -1,96 +1,359 @@
 /* ==========================================================================
-   theme.css — Déjà-vu
-   Palette sourced from logo_light.svg (#9fa8ff) and logo_dark.svg (#554bd1).
-   Complementary tones: warm linen neutrals + dusty rose accent.
-   Philosophy: natural, fashion-forward, pure — lots of air, no decoration noise.
+   theme.css — Déjà-vu design tokens + shared base rules
+   --------------------------------------------------------------------------
+   Source of truth: Figma file "Déjà-vu" (TOn5CsKjnT1tFKFv4m8CqS)
+     - Variable collections: "Déjà-vu / Palette", "Déjà-vu / Layout",
+       "Déjà-vu / Semantic"
+     - Text styles: type/* (page "Typographies")
+     - Paint style control/harmony-blend, effect style focus/button
+
+   Naming rule: Figma path "a/b/c" becomes "--dv-a-b-c" (lowercase).
+     Layer 1 — primitives  : --dv-palette-*, --dv-space-*, --dv-radius-*
+     Layer 2 — semantic    : --dv-color-*, --dv-control-*, --dv-type-* ...
+                             (they point to Layer 1 with var() when Figma
+                             uses a VARIABLE_ALIAS)
+
+   Rules for the rest of the CSS:
+     - Use Layer 2 (semantic) tokens in components and pages.
+     - Never redeclare these tokens in another file.
+     - Mobile only: 390px frame, 343px content. No desktop breakpoints.
+   ========================================================================== */
+
+:root {
+	/* ======================================================================
+	   LAYER 1 · PRIMITIVES
+	   ====================================================================== */
+
+	/* --- Palette (collection "Déjà-vu / Palette") ------------------------ */
+	--dv-palette-primary-dark: #95a3fd;
+	--dv-palette-primary-light: #b9caf8;
+	--dv-palette-primary-white: #edf2ff;
+	--dv-palette-primary-soft: #d1ddff;
+	--dv-palette-secondary-light: #ffdbaf;
+	--dv-palette-secondary-white: #fff4e7;
+	--dv-palette-secondary-dark: #e9a756;
+	--dv-palette-black: #282118;
+	--dv-palette-white: #ffffff;
+	--dv-palette-grey: #959595;
+	--dv-palette-rose-neutral-500: #9b8580;
+	--dv-palette-warm-neutral-700: #71665a;
+	--dv-palette-warm-neutral-600: #7e7469;
+	--dv-palette-warm-neutral-500: #968b7f;
+	--dv-palette-green: #88d180;
+	--dv-palette-yellow: #eace5b;
+	--dv-palette-danger: #b14444;
+	--dv-palette-warning: var(--dv-palette-yellow);
+	--dv-palette-success: var(--dv-palette-green);
+
+	/* --- Spacing (collection "Déjà-vu / Layout", Space/*) ---------------- */
+	--dv-space-4: 4px;
+	--dv-space-8: 8px;
+	--dv-space-12: 12px;
+	--dv-space-16: 16px;
+	--dv-space-24: 24px;
+	--dv-space-32: 32px;
+	--dv-space-40: 40px;
+	--dv-space-48: 48px;
+	--dv-space-64: 64px;
+	--dv-space-80: 80px;
+
+	/* --- Radii (collection "Déjà-vu / Layout", Radius/*) ----------------- */
+	--dv-radius-card: 24px;
+	--dv-radius-pill: 999px;
+
+	/* --- Font weights (from the text styles: Regular / Medium / bold) */
+	--dv-font-weight-regular: 400;
+	--dv-font-weight-medium: 500;
+	--dv-font-weight-bold: 700;
+
+	/* ======================================================================
+	   LAYER 2 · SEMANTIC (collection "Déjà-vu / Semantic")
+	   ====================================================================== */
+
+	/* --- Surfaces -------------------------------------------------------- */
+	--dv-color-surface-canvas: var(--dv-palette-secondary-white);
+	--dv-color-surface-card: var(--dv-palette-white);
+	--dv-color-surface-subtle: var(--dv-palette-primary-white);
+	--dv-color-surface-brand: var(--dv-palette-primary-light);
+	--dv-color-surface-accent: var(--dv-palette-secondary-light);
+
+	/* --- Text ------------------------------------------------------------ */
+	--dv-color-text-primary: var(--dv-palette-black);
+	--dv-color-text-on-action: var(--dv-palette-black);
+	--dv-color-text-secondary: var(--dv-palette-warm-neutral-700);
+	--dv-color-text-placeholder: var(--dv-palette-warm-neutral-600);
+
+	/* --- Borders & focus ------------------------------------------------- */
+	--dv-color-border-default: var(--dv-palette-black);
+	--dv-color-border-input: var(--dv-palette-warm-neutral-500);
+	--dv-color-focus-ring: var(--dv-palette-black);
+	--dv-color-focus-gap: var(--dv-palette-white);
+
+	/* --- Actions (buttons, chips, tabs...) ------------------------------- */
+	--dv-color-action-primary-default: var(--dv-palette-primary-light);
+	--dv-color-action-primary-hover: var(--dv-palette-primary-dark);
+	--dv-color-action-primary-pressed: var(--dv-palette-primary-dark);
+	--dv-color-action-secondary: var(--dv-palette-secondary-dark);
+	--dv-color-action-secondary-default: var(--dv-palette-white);
+	--dv-color-action-secondary-hover: var(--dv-palette-secondary-light);
+	--dv-color-action-tertiary-hover: var(--dv-palette-primary-white);
+	--dv-color-action-tertiary-pressed: var(--dv-palette-primary-light);
+	--dv-color-action-disabled: var(--dv-palette-primary-white);
+
+	/* --- Rating (stars) -------------------------------------------------- */
+	--dv-color-rating-selected: var(--dv-palette-secondary-dark);
+	--dv-color-rating-outline: var(--dv-palette-secondary-dark);
+	/* Not used by any Figma component yet; kept for parity with Figma. */
+	--dv-color-rating-outline-muted: var(--dv-palette-rose-neutral-500);
+
+	/* --- Status messages ------------------------------------------------- */
+	--dv-color-status-error: var(--dv-palette-danger);
+	--dv-color-status-success: var(--dv-palette-green);
+	--dv-color-status-warning: var(--dv-palette-warning);
+
+	/* --- Harmony range (generateOutfit sliders) -------------------------- */
+	--dv-color-harmony-colour: var(--dv-palette-secondary-white);
+	--dv-color-harmony-season: var(--dv-palette-primary-white);
+	--dv-color-harmony-blend-peach: var(--dv-palette-secondary-light);
+	--dv-color-harmony-blend-periwinkle: var(--dv-palette-primary-soft);
+	/* Paint style "control/harmony-blend": its two stops are the tokens above. */
+	--dv-gradient-harmony-blend: linear-gradient(
+		90deg,
+		var(--dv-color-harmony-blend-peach) 0%,
+		var(--dv-color-harmony-blend-periwinkle) 100%
+	);
+
+	/* --- Controls (buttons, fields) -------------------------------------- */
+	--dv-control-sm-height: 36px;
+	--dv-control-md-height: 44px;
+	--dv-control-lg-height: 52px;
+	--dv-radius-control: 16px;
+
+	/* --- Icons ----------------------------------------------------------- */
+	--dv-icon-sm-size: 16px;
+	--dv-icon-md-size: 20px;
+	--dv-icon-lg-size: 24px;
+	--dv-icon-stroke: 1.75px;
+
+	/* --- Borders, focus ring, opacity ------------------------------------ */
+	--dv-border-width: 1px;
+	--dv-border-focus-width: 2px;
+	--dv-border-pressed-width: 1.5px;
+	--dv-focus-width: 3px;
+	--dv-focus-offset: 2px;
+	--dv-opacity-disabled: 0.4; /* Figma stores 40 (%) */
+	/* Effect style "focus/button": 3px solid ring, no blur. */
+	--dv-shadow-focus: 0 0 0 var(--dv-focus-width) var(--dv-color-focus-ring);
+
+	/* --- Rating sizes ---------------------------------------------------- */
+	--dv-rating-target: 44px;
+	--dv-rating-gap: 4px;
+	--dv-rating-stroke-compact: 1px;
+	--dv-rating-stroke-default: 1.25px;
+
+	/* --- Mobile layout --------------------------------------------------- */
+	--dv-mobile-content-width: 343px;
+	--dv-mobile-navigation-width: 390px;
+	--dv-mobile-safe-area: 16px;
+	/* Height of the "bottom-navigation" component (14:469): 8px top padding
+	   + 64px tab + 16px bottom padding + 1px border. Not a Figma variable. */
+	--dv-bottom-navigation-height: 89px;
+
+	/* ======================================================================
+	   TYPOGRAPHY (font/family/* and type/* variables + text styles)
+	   Each text style has: -family, -size, -line-height, -tracking
+	   (letter-spacing) and -weight. Use them together, for example:
+	     font-family: var(--dv-type-heading-h1-family);
+	     font-size: var(--dv-type-heading-h1-size);
+	     line-height: var(--dv-type-heading-h1-line-height);
+	     letter-spacing: var(--dv-type-heading-h1-tracking);
+	     font-weight: var(--dv-type-heading-h1-weight);
+	   ====================================================================== */
+
+	/* --- Families -------------------------------------------------------- */
+	--dv-font-family-editorial:
+		"Cormorant Garamond", Georgia, "Times New Roman", serif;
+	--dv-font-family-ui:
+		"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+	/* --- type/display · Cormorant Garamond Medium · 64/68 ---------------- */
+	--dv-type-display-family: var(--dv-font-family-editorial);
+	--dv-type-display-size: 64px;
+	--dv-type-display-line-height: 68px;
+	--dv-type-display-tracking: -1.2px;
+	--dv-type-display-weight: var(--dv-font-weight-medium);
+
+	/* --- type/editorial · Cormorant Garamond Medium Italic · 48/54 ------- */
+	--dv-type-editorial-family: var(--dv-font-family-editorial);
+	--dv-type-editorial-size: 48px;
+	--dv-type-editorial-line-height: 54px;
+	--dv-type-editorial-tracking: -0.6px;
+	--dv-type-editorial-weight: var(--dv-font-weight-medium);
+	--dv-type-editorial-style: italic;
+
+	/* --- type/heading/h1 · Cormorant Garamond Bold · 40/46 ------------- */
+	--dv-type-heading-h1-family: var(--dv-font-family-editorial);
+	--dv-type-heading-h1-size: 40px;
+	--dv-type-heading-h1-line-height: 46px;
+	--dv-type-heading-h1-tracking: -0.6px;
+	--dv-type-heading-h1-weight: var(--dv-font-weight-bold);
+
+	/* --- type/heading/h2 · Cormorant Garamond Medium · 32/38 ------------- */
+	--dv-type-heading-h2-family: var(--dv-font-family-editorial);
+	--dv-type-heading-h2-size: 32px;
+	--dv-type-heading-h2-line-height: 38px;
+	--dv-type-heading-h2-tracking: -0.3px;
+	--dv-type-heading-h2-weight: var(--dv-font-weight-medium);
+
+	/* --- type/heading/h3 · DM Sans Medium · 24/30 ------------------------ */
+	--dv-type-heading-h3-family: var(--dv-font-family-ui);
+	--dv-type-heading-h3-size: 24px;
+	--dv-type-heading-h3-line-height: 30px;
+	--dv-type-heading-h3-tracking: -0.3px;
+	--dv-type-heading-h3-weight: var(--dv-font-weight-medium);
+
+	/* --- type/body/large · DM Sans Regular · 18/28 ----------------------- */
+	--dv-type-body-large-family: var(--dv-font-family-ui);
+	--dv-type-body-large-size: 18px;
+	--dv-type-body-large-line-height: 28px;
+	--dv-type-body-large-tracking: 0px;
+	--dv-type-body-large-weight: var(--dv-font-weight-regular);
+
+	/* --- type/body/default · DM Sans Regular · 16/24 --------------------- */
+	--dv-type-body-default-family: var(--dv-font-family-ui);
+	--dv-type-body-default-size: 16px;
+	--dv-type-body-default-line-height: 24px;
+	--dv-type-body-default-tracking: 0px;
+	--dv-type-body-default-weight: var(--dv-font-weight-regular);
+
+	/* --- type/body/small · DM Sans Regular · 14/22 ----------------------- */
+	--dv-type-body-small-family: var(--dv-font-family-ui);
+	--dv-type-body-small-size: 14px;
+	--dv-type-body-small-line-height: 22px;
+	--dv-type-body-small-tracking: 0px;
+	--dv-type-body-small-weight: var(--dv-font-weight-regular);
+
+	/* --- type/label · DM Sans bold · 14/20 · +0.1 -------------------- */
+	--dv-type-label-family: var(--dv-font-family-ui);
+	--dv-type-label-size: 14px;
+	--dv-type-label-line-height: 20px;
+	--dv-type-label-tracking: 0.1px;
+	--dv-type-label-weight: var(--dv-font-weight-bold);
+
+	/* --- type/form-label · DM Sans bold · 16/24 ---------------------- */
+	/* Figma binds size + line-height to the body/default variables. */
+	--dv-type-form-label-family: var(--dv-font-family-ui);
+	--dv-type-form-label-size: var(--dv-type-body-default-size);
+	--dv-type-form-label-line-height: var(--dv-type-body-default-line-height);
+	--dv-type-form-label-tracking: 0px;
+	--dv-type-form-label-weight: var(--dv-font-weight-bold);
+
+	/* --- type/control-endpoint · DM Sans bold · 18/24 ---------------- */
+	/* Figma binds size to body/large and line-height to body/default. */
+	--dv-type-control-endpoint-family: var(--dv-font-family-ui);
+	--dv-type-control-endpoint-size: var(--dv-type-body-large-size);
+	--dv-type-control-endpoint-line-height: var(
+		--dv-type-body-default-line-height
+	);
+	--dv-type-control-endpoint-tracking: 0px;
+	--dv-type-control-endpoint-weight: var(--dv-font-weight-bold);
+
+	/* --- type/caption · DM Sans Medium · 12/18 · +0.1 -------------------- */
+	--dv-type-caption-family: var(--dv-font-family-ui);
+	--dv-type-caption-size: 12px;
+	--dv-type-caption-line-height: 18px;
+	--dv-type-caption-tracking: 0.1px;
+	--dv-type-caption-weight: var(--dv-font-weight-medium);
+
+	/* --- type/eyebrow · DM Sans bold · 11/16 · +1.8 ------------------ */
+	/* Figma types eyebrows in capitals by hand: use text-transform: uppercase. */
+	--dv-type-eyebrow-family: var(--dv-font-family-ui);
+	--dv-type-eyebrow-size: 11px;
+	--dv-type-eyebrow-line-height: 16px;
+	--dv-type-eyebrow-tracking: 1.8px;
+	--dv-type-eyebrow-weight: var(--dv-font-weight-bold);
+}
+
+/* ==========================================================================
+   SHARED BASE RULES
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   Design tokens
-   -------------------------------------------------------------------------- */
-:root {
-  /* Brand */
-  --clr-violet-light: #9fa8ff;   /* logo_light fill  */
-  --clr-violet-dark:  #554bd1;   /* logo_dark fill    */
-  --clr-violet-pale:  #eceeff;   /* tinted bg wash   */
-
-  /* Complementary — warm naturals */
-  --clr-linen:        #f5f2ee;   /* page background  */
-  --clr-linen-dark:   #ebe6df;   /* subtle surface   */
-  --clr-linen-border: #d8d0c5;   /* dividers         */
-
-  /* Complementary — dusty rose (split-complementary of violet) */
-  --clr-rose:         #e8c4b8;   /* soft accent      */
-  --clr-rose-dark:    #c9907d;   /* hover / emphasis */
-
-  /* Text */
-  --clr-ink:          #1a1714;   /* primary text     */
-  --clr-ink-muted:    #6b6460;   /* secondary text   */
-  --clr-ink-ghost:    #a8a09a;   /* placeholders     */
-
-  /* Functional */
-  --clr-white:        #ffffff;
-  --clr-star:         #d4a852;   /* star rating gold */
-
-  /* Typography */
-  --font-serif:   "Georgia", "Times New Roman", serif;
-  --font-sans:    system-ui, -apple-system, "Segoe UI", sans-serif;
-
-  /* Spacing */
-  --gap-xs:  0.5rem;
-  --gap-sm:  1rem;
-  --gap-md:  1.5rem;
-  --gap-lg:  2.5rem;
-  --gap-xl:  4rem;
-
-  /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 14px;
-  --radius-pill: 999px;
-
-  /* Transitions */
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --transition: 220ms var(--ease);
-}
-
-/* --------------------------------------------------------------------------
-   Body — shared across all pages
+   Body — mobile frame (390px) centred on larger screens
    -------------------------------------------------------------------------- */
 body {
-	font-family: var(--font-sans);
-	background-color: var(--clr-linen);
-	color: var(--clr-ink);
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: var(--dv-mobile-navigation-width);
+	min-height: 100vh;
+	min-height: 100dvh;
+	margin-inline: auto;
+
+	font-family: var(--dv-font-family-ui);
+	font-size: var(--dv-type-body-default-size);
+	line-height: var(--dv-type-body-default-line-height);
+	font-weight: var(--dv-type-body-default-weight);
+	background-color: var(--dv-color-surface-canvas);
+	color: var(--dv-color-text-primary);
 	-webkit-font-smoothing: antialiased;
 }
 
 /* --------------------------------------------------------------------------
-   Header language switcher — shared across all pages
+   Centred content column (343px of the 390px frame)
    -------------------------------------------------------------------------- */
-header > div {
-	display: flex;
-	flex-direction: row;
-	gap: var(--gap-xs);
-	align-items: center;
+.dv-container {
+	width: 100%;
+	max-width: calc(
+		var(--dv-mobile-content-width) + 2 * var(--dv-mobile-safe-area)
+	);
+	margin-inline: auto;
+	padding-inline: var(--dv-mobile-safe-area);
 }
 
 /* --------------------------------------------------------------------------
-   Footer — shared across all pages
+   Footer — shared across all pages (components/footer.php)
    -------------------------------------------------------------------------- */
 footer {
-  text-align: center;
-  padding: var(--gap-lg) var(--gap-md);
-  margin-top: auto;
-  font-size: 0.6rem;
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-4);
+	margin-top: auto;
+	padding: var(--dv-space-12) var(--dv-mobile-safe-area) var(--dv-space-16);
+	text-align: center;
+	font-family: var(--dv-type-caption-family);
+	font-size: var(--dv-type-caption-size);
+	line-height: var(--dv-type-caption-line-height);
+	letter-spacing: var(--dv-type-caption-tracking);
+	font-weight: var(--dv-type-caption-weight);
+	color: var(--dv-color-text-secondary);
 
-  .us {
-    color: var(--clr-violet-dark);
+	a {
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+}
 
-    .student-name {
-      font-weight: 600;
-    }
-  }
+/* When the fixed bottom navigation is on the page, keep the footer visible
+   above it: nav height + iPhone home-indicator area + a little air. */
+body:has(.dv-bottom-navigation) footer {
+	padding-bottom: calc(
+		var(--dv-bottom-navigation-height) + env(safe-area-inset-bottom, 0px) +
+			var(--dv-space-24)
+	);
+}
 
-  .them {
-    color: var(--clr-ink-muted);
-  }
+/* --------------------------------------------------------------------------
+   .sr-only — visually hidden, still read by screen readers
+   -------------------------------------------------------------------------- */
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
 }

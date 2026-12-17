@@ -31,8 +31,12 @@ spl_autoload_register(function (string $class): void {
  * Vérifie que l'utilisateur est connecté.
  * Sinon, redirige vers la page de connexion.
  * Retourne l'id de l'utilisateur connecté.
+ *
+ * $allowDemo: true only on the pages the shared demo account may open
+ * (index, wardrobe, generateOutfit). Every other page refuses it server-side,
+ * so hiding a button is never the only protection.
  */
-function verifyLogin(): int {
+function verifyLogin(bool $allowDemo = false): int {
     // Démarre la session si elle n'est pas déjà démarrée
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
@@ -43,6 +47,12 @@ function verifyLogin(): int {
 
     // L'utilisateur n'est pas authentifié
     if (!$userId) {
+        header('Location: welcome.php');
+        exit();
+    }
+
+    // Le compte demo est utilisé
+    if (!$allowDemo && ($_SESSION['role'] ?? 'demo') === 'demo') {
         header('Location: welcome.php');
         exit();
     }
@@ -68,15 +78,52 @@ function verifyAdmin(): void {
     if ($userRole !== 'admin') {
         // Refuse l'accès avec une erreur 403 Forbidden
         header('Location: 403.php');
+        exit();
     }
 }
 
 /**
- * Envoie un e-mail avec PHPMailer.
- * La configuration vient des variables d'environnement :
- * le .env en local (Mailpit), les variables Infomaniak en production.
- * Retourne true si l'e-mail est parti, false sinon.
+ * Logs the current user out completely, including the browser session cookie.
  */
+function logoutUser(string $location): void {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    session_destroy();
+    header('Location: ' . $location);
+    exit();
+}
+
+/**
+ * True when the current session is the shared demo account.
+ * Reads the role stored in the session at login/register/demo start (no DB query).
+ */
+function isDemoSession(): bool {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    return ($_SESSION['role'] ?? '') === 'demo';
+}
+
+function setAndGetDemoUser(): User {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    $userRepo = new UserRepository();
+
+    $currentUserId = $userRepo->getDemoUserId();
+    $user = $userRepo->getById($currentUserId);
+
+    $_SESSION['user_id'] = $currentUserId;
+    $_SESSION['username'] = $user->getName();
+    $_SESSION['role'] = $user->getRole();
+
+    return $user;
+}
+
+// TODO : put in emails/ with a dedicated class.
 function sendMail(string $to, string $subject, string $htmlBody, string $textBody): bool {
     $mail = new PHPMailer(true);
 
@@ -95,7 +142,7 @@ function sendMail(string $to, string $subject, string $htmlBody, string $textBod
         $mail->Encoding = 'base64';
 
         // Expéditeur et destinataire
-        $fromEmail = getenv('MAIL_USERNAME') ?: 'no-reply@mailpit.localhost';
+        $fromEmail = getenv('FROM_EMAIL') ?: 'no-reply@mailpit.localhost';
         $mail->setFrom($fromEmail, 'Déjà-vu');
         $mail->addAddress($to);
 

@@ -5,13 +5,41 @@ require_once __DIR__ . '/../src/utilsFunctions.php';
 
 $itemRepo = new ItemRepository();
 
-$currentUserId = verifyLogin();
+$currentUserId = verifyLogin(allowDemo: true);
+$isDemo = isDemoSession();
 $t = setAndGetTranslations();
 
-$clothesCount = $itemRepo->getCountByUserId($currentUserId);
-
 $category = $_GET['category'] ?? '';
-$items = $itemRepo->getAllByUserIdAndCategory($currentUserId, $category);
+
+// ---------------------------------------------------------------------------
+// Fetch every item of the user once, then count them per category (filter
+// chips) and keep only the items of the selected category (gallery).
+// ---------------------------------------------------------------------------
+$allItems = $itemRepo->getAllByUserIdAndCategory($currentUserId);
+$clothesCount = count($allItems);
+
+// Fill table with keys
+$categoryCounts = ['all' => $clothesCount];
+foreach ($t['categories'] as $categoryKey => $categoryLabel) {
+    $categoryCounts[$categoryKey] = 0;
+}
+
+// Displayed filtered items
+$items = [];
+foreach ($allItems as $item) {
+    $categoryCounts[$item->getCategory()]++;
+    
+    if ($category === '' || $item->getCategory() === $category) {
+        $items[] = $item;
+    }
+}
+
+// Singular / Plural
+if ($clothesCount === 1) {
+    $countLabel = sprintf($t['wardrobe_count_one'], $clothesCount);
+} else {
+    $countLabel = sprintf($t['wardrobe_count_many'], $clothesCount);
+}
 ?>
 
 <!DOCTYPE html>
@@ -20,45 +48,48 @@ $items = $itemRepo->getAllByUserIdAndCategory($currentUserId, $category);
 <?php render('head', ['title' => $t['my_wardrobe'], 'description' => $t['site_description']]); ?>
 
 <body>
-    <header id="wardrobe-header">
-        <a href="index.php">
-            <span><?= $t['back'] ?></span>
-        </a>
-        <div>
-            <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
+    <?php render('top-menu'); ?>
+
+    <main class="dv-container wardrobe-page">
+        <?php if ($isDemo) {
+            render('demo-banner');
+        } ?>
+
+        <div class="dv-page-heading">
+            <h1><?= htmlspecialchars($t['my_wardrobe']) ?></h1>
+            <p><?= htmlspecialchars($countLabel) ?></p>
         </div>
-    </header>
-    <section id="wardrobe">
-        <div>
-            <h2><?= $t['my_wardrobe'] ?></h2>
-            <span><?= $clothesCount ?> <?= $t['items_ready'] ?></span>
-        </div>
-        <div id="wardrobe-container">
-            <nav>
-                <a href="wardrobe.php#wardrobe" <?= $category === '' ? 'aria-current="true"' : '' ?>><?= $t['filter_all'] ?></a>
-                <a href="?category=top#wardrobe" <?= $category === 'top' ? 'aria-current="true"' : '' ?>><?= $t['filter_top'] ?></a>
-                <a href="?category=bottom#wardrobe" <?= $category === 'bottom' ? 'aria-current="true"' : '' ?>><?= $t['filter_bottom'] ?></a>
-                <a href="?category=jacket#wardrobe" <?= $category === 'jacket' ? 'aria-current="true"' : '' ?>><?= $t['filter_jacket'] ?></a>
-                <a href="?category=accessory#wardrobe" <?= $category === 'accessory' ? 'aria-current="true"' : '' ?>><?= $t['filter_accessory'] ?></a>
-                <a href="?category=shoes#wardrobe" <?= $category === 'shoes' ? 'aria-current="true"' : '' ?>><?= $t['filter_shoes'] ?></a>
-            </nav>
-            <div id="wardrobe-items">
-                <div class="wardrobe-item-container">
-                    <a href="addItem.php" id="add-item" class="wardrobe-item">
-                        <img src="img/icons/add.svg" alt="<?= $t['add_item'] ?>">
-                    </a>
-                </div>
-                <?php foreach ($items as $item): ?>
-                    <div class="wardrobe-item-container">
-                        <a href="editItem.php?id=<?= (int) $item->getId() ?>">
-                            <img src="<?= htmlspecialchars($item->getImgUrl()) ?>" class="wardrobe-item" data-category="<?= htmlspecialchars($item->getCategory()) ?>">
+
+        <?php if ($clothesCount === 0) { ?>
+            <!-- No item at all: empty card instead of filters + gallery (no Figma for this state) -->
+            <?php render('wardrobe-empty'); ?>
+        <?php } else { ?>
+            <div class="wardrobe-content">
+                <?php render('wardrobe-filters', ['current' => $category, 'counts' => $categoryCounts]); ?>
+
+                <?php // Demo: the shared wardrobe is read-only (no add tile, tiles are not links). 
+                ?>
+                <div class="wardrobe-gallery">
+                    <?php if (!$isDemo) { ?>
+                        <a class="dv-wardrobe-add-tile" href="addItem.php">
+                            <?= renderIcon('plus', ['class' => 'icon']) ?>
+                            <span><?= htmlspecialchars($t['add_item']) ?></span>
                         </a>
-                        <span class="stars" style="--rate:<?= (int) $item->getRate() ?>" role="img"></span>
-                    </div>
-                <?php endforeach; ?>
+                    <?php } ?>
+                    <?php foreach ($items as $item) { ?>
+                        <?php render('garment-tile', [
+                            'imgUrl' => $item->getImgUrl(),
+                            'alt' => $t['categories'][$item->getCategory()] ?? $t['garment_tile_alt'],
+                            'href' => $isDemo ? null : 'editItem.php?id=' . (int) $item->getId(),
+                            'rate' => $item->getRate(),
+                        ]); ?>
+                    <?php } ?>
+                </div>
             </div>
-        </div>
-    </section>
+        <?php } ?>
+    </main>
+
+    <?php render('bottom-navigation', ['active' => 'wardrobe', 'isDemo' => $isDemo]); ?>
     <?php render('footer'); ?>
 </body>
 

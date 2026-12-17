@@ -82,24 +82,21 @@ Preserving clarity for HEIG-VD students is a **top priority**. Write explicit, s
 
 ---
 
-## 5. Figma-to-Code Workflow & Prompt Skills
+## 5. Working Rules
 
-All Figma-to-code transcription is **one-way (Figma → Code)** using the project skills in `.agent/skills/`:
-- `.agent/skills/figma-sync-tokens/` — syncs Figma variables, text styles, Google Fonts (`head.php`), and SVG icons/logos into `theme.css` and `img/`.
-- `.agent/skills/figma-sync-component/` — transcribes Figma components into `components.css` and flat partials in `app/public/components/` (no `atoms/`/`molecules/` subdirectories; single-selection seasons; slidable radio-based `item-rating`; no skeleton loaders).
-- `.agent/skills/figma-sync-screen/` — composes full PHP pages from Figma screens while preserving backend logic and marking Figma-only unfinished UI with `TODO` comments.
+- **Keep scope tight:** Only modify files directly related to the task. Do not change `modele-de-donnees/schema.sql`, `.github/workflows/deploy.yml` or `compose.yaml`, and do not delete files, unless explicitly requested.
+- **Always ask before making a change to the back-end**. Developers must understand 100% of the back-end PHP code.
+- **Figma is the source of truth** for design. If you find contradictions or you are unsure of what to do, just ask. Or simply mention the choice you made if you're confident enough.
 
----
+## 6. Definition of Done
 
-## 6. Internationalization (`i18n`)
+A task is done only when every box applies. If one can't be met or checked, say which one and why in your final report.
 
-When adding, modifying, or removing any text key in `app/src/i18n/languages/`, read and follow **`app/src/i18n/AGENTS.md`** in full. *(Exception: `admin.php` keeps `"Tenues générées"` to match Figma Screen 10, as it is an internal admin metric rather than end-user copy.)*
-
----
-
-## 7. Quick Checks & Working Rules
-
-- **Verify PHP syntax** after editing any `.php` file: `php -l <path/to/file.php>`
-- **Verify i18n key parity** after editing translations: run the PHP check in `app/src/i18n/AGENTS.md`.
-- **Keep scope tight:** Only modify files directly related to the task. Avoid adding external packages/dependencies, changing `modele-de-donnees/schema.sql`, deleting files, or changing `.github/workflows/deploy.yml` / `compose.yaml` unless explicitly requested.
-- **Keep `app/README.md` up-to-date:** after changing the repo architecture or database schema, apply the modifications to the README.
+- [ ] **Beginner-friendly:** follows §4. No new dependency (PHP/JS library, CDN script, external API) unless the user asked for it. PHPMailer, Google Fonts and ClearBackdrop are the allowed exceptions.
+- [ ] **No inline CSS/JS:** no `style="..."`, `<style>`, inline `<script>` or `on*=""` handlers. Code lives in `app/public/css/` and `app/public/js/`.
+- [ ] **PHP compiles:** `php -l <file>` passes for every edited `.php` file.
+- [ ] **Everything translated:** no hardcoded user-facing text, including page `<title>`, labels, errors, JS messages (via `data-*`), `alt` / `aria-label` / `placeholder`, and emails. Rules and parity check in `app/src/i18n/AGENTS.md` (the check must exit `0`).
+- [ ] **Secure:** output escaped with `htmlspecialchars()`, SQL uses prepared statements, no secrets in code.
+- [ ] **Visually checked:** if Docker is running, the page is opened at 390px width, matches Figma, and has no JS console errors. If it isn't running, say so.
+- [ ] **In scope:** only related files changed (§5), and back-end changes were approved first.
+- [ ] **Docs current:** `app/README.md` is updated if the architecture or DB schema changed.

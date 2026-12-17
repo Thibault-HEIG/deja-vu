@@ -17,7 +17,11 @@ $errors   = [];
 
 $category = $_POST['category'] ?? '';
 
-$season_id = isset($_POST['season_id']) ? (int) $_POST['season_id'] : 1; // Spring (default)
+// "all" = the "Toutes saisons" button: saved as spring (1), but kept as "all" so the
+// button stays pressed if the form comes back with an error.
+$seasonChoice = $_POST['season_id'] ?? 1; // Spring (default)
+$seasonChoice = $seasonChoice === 'all' ? 'all' : (int) $seasonChoice;
+$season_id = $seasonChoice === 'all' ? 1 : $seasonChoice;
 
 $hue = isset($_POST['hue']) ? (int) $_POST['hue'] : 0;
 $saturation = isset($_POST['saturation']) ? (int) $_POST['saturation'] : 0;
@@ -57,90 +61,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php render('head', ['title' => $t['add_item'], 'description' => $t['add_item_description']]); ?>
 
 <body>
-    <link rel="stylesheet" href="css/colorPicker.css">
-    <header id="addItem-header">
-        <a href="wardrobe.php">
-            <span><?= htmlspecialchars($t['cancel']) ?></span>
-        </a>
-        <div>
-            <a href="?lang=fr">FR</a> | <a href="?lang=en">EN</a> | <a href="?lang=de">DE</a>
+    <?php render('top-menu', ['backHref' => 'wardrobe.php', 'backLabel' => $t['nav_cancel'], 'backIcon' => 'close']); ?>
+
+    <main class="dv-container item-form-page">
+        <div class="dv-page-heading">
+            <h1><?= htmlspecialchars($t['add_item']) ?></h1>
         </div>
-    </header>
-    <section id="hero">
-        <h1><?= htmlspecialchars($t['add_item']) ?></h1>
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
             <?php (new Message('error', $errors))->display(); ?>
         <?php } ?>
-    </section>
 
-    <form method="post" enctype="multipart/form-data">
+        <form method="post" enctype="multipart/form-data" class="item-form">
 
-        <div class="photo-upload">
-            <label for="photo"><?= htmlspecialchars($t['photo']) ?></label>
-            <input type="file" id="photo" name="photo" accept="image/*" <?= !empty($tmpFile) ? '' : 'required' ?>>
-            <!-- Filled by addItem.js once the API returns the processed PNG path -->
-            <input type="hidden" id="tmp_file" name="tmp_file" value="<?= htmlspecialchars($tmpFile) ?>">
+            <?php render('photo-upload', ['tmpFile' => $tmpFile]); ?>
 
-            <!-- Preview + status shown after file selection -->
-            <p id="photo-status" data-state="<?= !empty($tmpFile) ? 'done' : 'idle' ?>"
-                data-error="<?= htmlspecialchars($t['remove_background_error']) ?>"
-                data-done="<?= htmlspecialchars($t['bg_removed']) ?>"
-                data-loading="<?= htmlspecialchars($t['removing_background']) ?>"><?= !empty($tmpFile) ? htmlspecialchars($t['bg_removed']) : '' ?></p>
-            <img id="photo-preview" src="<?= htmlspecialchars($tmpFile) ?>" alt="<?= htmlspecialchars($t['preview']) ?>" <?= !empty($tmpFile) ? '' : 'hidden' ?>>
-        </div>
-
-        <div class="category-select">
-            <label for="category"><?= htmlspecialchars($t['type']) ?></label>
-            <select id="category" name="category" required>
-                <option value=""><?= htmlspecialchars($t['choose']) ?></option>
-                <?php foreach ($t['categories'] as $value => $label): ?>
-                    <option value="<?= htmlspecialchars($value) ?>" <?= $category === $value ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($label) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-
-        <div class="season-select">
-            <legend><?= htmlspecialchars($t['season']) ?></legend>
-            <?php foreach ($seasons as $season): ?>
-                <input type="radio" name="season_id" value="<?= $season->getId() ?>" required <?= $season_id === $season->getId() ? "checked" : "" ?>>
-                <label for="season_id"><?= htmlspecialchars($t['season_' . $season->getId()]) ?></label>
-            <?php endforeach; ?>
-        </div>
-
-        <div class="color-select">
-            <label><?= htmlspecialchars($t['color']) ?></label>
-            <div class="hsv-picker">
-                <div class="zone" id="zone">
-                    <canvas id="carre" width="260" height="200"></canvas>
-                    <div class="rond" id="rond"></div>
-                </div>
-
-                <input type="range" id="h" name="hue" value="<?= htmlspecialchars($hue) ?>">
-                <input type="hidden" id="s" name="saturation" value="<?= htmlspecialchars($saturation) ?>">
-                <input type="hidden" id="v" name="brightness" value="<?= htmlspecialchars($brightness) ?>">
-
-                <div class=" apercu" id="apercu">
+            <div class="dv-category-select">
+                <label for="category"><?= htmlspecialchars($t['category_select_label']) ?></label>
+                <div class="control">
+                    <select id="category" name="category" required>
+                        <option value=""><?= htmlspecialchars($t['category_select_placeholder']) ?></option>
+                        <?php foreach ($t['categories'] as $value => $label) { ?>
+                            <option value="<?= htmlspecialchars($value) ?>" <?= $category === $value ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+                        <?php } ?>
+                    </select>
+                    <?= renderIcon('chevron-down', ['class' => 'chevron']) ?>
                 </div>
             </div>
-        </div>
 
-        <div class="rate-select">
-            <label><?= htmlspecialchars($t['rating']) ?></label>
-            <p class="tip"><?= htmlspecialchars($t['rating_tip']) ?></p>
-            <?php for ($i = 1; $i <= 5; $i++): ?>
-                <input type="radio" name="rate" value="<?= $i ?>" required <?= $rate === $i ? "checked" : "" ?>><span><?= $i ?>★</span>
-            <?php endfor; ?>
-        </div>
+            <?php
+            render('season-select', ['seasons' => $seasons, 'selectedId' => $seasonChoice, 'required' => true, 'allSeasons' => true]);
+            ?>
 
-        <button type="submit"><?= htmlspecialchars($t['btn_add']) ?></button>
-    </form>
+            <?php render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]); ?>
+
+            <?php render('item-rating', ['value' => $rate]); ?>
+
+            <button type="submit" class="dv-button primary md">
+                <?= renderIcon('plus') ?>
+                <span><?= htmlspecialchars($t['btn_add']) ?></span>
+            </button>
+        </form>
+    </main>
+
+    <?php render('bottom-navigation', ['active' => 'wardrobe']); ?>
     <?php render('footer'); ?>
     <script src="js/colorPicker.js"></script>
     <script src="js/addItem.js"></script>
+    <script src="js/itemRating.js"></script>
 </body>
 
 </html>

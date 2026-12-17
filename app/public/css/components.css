@@ -1,0 +1,2538 @@
+/* ==========================================================================
+   components.css — Déjà-vu reusable design-system components
+   --------------------------------------------------------------------------
+   One explicit `.dv-*` root class per component (`.dv-button`, `.dv-field`,
+   `.dv-garment-tile`...), native CSS nesting for children, structural
+   modifiers as plain classes (`.primary`, `.md`, `.open`) and interactive
+   states with pseudo-classes / ARIA attributes (`:hover`, `[aria-pressed]`...).
+   Only use the `--dv-*` tokens from theme.css — never redeclare them here.
+   Page layout belongs in the page CSS files, not here.
+   ========================================================================== */
+
+/* ===== A · Chrome, navigation, buttons, fields, auth, status messages ===== */
+
+/* --------------------------------------------------------------------------
+   .dv-button — Figma "Buttons & ratings" › button (8:4058)
+   Works on <button> and <a>. Modifiers:
+     hierarchy : .primary (default) | .secondary | .tertiary
+     tone      : .destructive (tertiary only, red label)
+     size      : .md (default, 44px) | .sm (36px, dense only) | .lg (52px)
+   States: :hover, :active (pressed), :focus-visible, :disabled or
+   [aria-disabled="true"] (links), [aria-busy="true"] (loading).
+   The thick right/bottom border (4px) is the Figma "hard shadow" look; it
+   becomes 1px when pressed so the button seems pushed in.
+   -------------------------------------------------------------------------- */
+.dv-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--dv-space-8);
+	height: var(--dv-control-md-height);
+	padding-inline: var(--dv-space-16);
+	border-style: solid;
+	/* top | right | bottom | left — 4px has no token: --dv-space-4 is 4px */
+	border-width: var(--dv-border-width) var(--dv-space-4) var(--dv-space-4)
+		var(--dv-border-width);
+	border-color: var(--dv-color-border-default);
+	border-radius: var(--dv-radius-pill);
+	background-color: var(--dv-color-action-primary-default);
+	color: var(--dv-color-text-on-action);
+	font-family: var(--dv-type-label-family);
+	font-size: var(--dv-type-label-size);
+	line-height: var(--dv-type-label-line-height);
+	letter-spacing: var(--dv-type-label-tracking);
+	font-weight: var(--dv-type-label-weight);
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+
+	/* Leading icon from renderIcon() */
+	svg {
+		flex-shrink: 0;
+		width: var(--dv-icon-md-size);
+		height: var(--dv-icon-md-size);
+	}
+
+	&:hover {
+		background-color: var(--dv-color-action-primary-hover);
+	}
+
+	&:active {
+		background-color: var(--dv-color-action-primary-pressed);
+		border-width: var(--dv-border-width);
+	}
+
+	/* --- Hierarchy ------------------------------------------------------ */
+	&.secondary {
+		background-color: var(--dv-color-action-secondary-default);
+
+		&:hover {
+			background-color: var(--dv-color-action-secondary-hover);
+		}
+
+		&:active {
+			background-color: var(--dv-color-action-secondary);
+		}
+	}
+
+	/* Tertiary (Figma "button-tertiary" 110:1870): text-only, muted label.
+	   No hard shadow: one even border that only shows on hover/press/focus.
+	   Tone .destructive turns the label red (delete actions). */
+	&.tertiary {
+		background-color: transparent;
+		border-width: var(--dv-border-width);
+		border-color: transparent;
+		color: var(--dv-color-text-secondary);
+
+		&:hover,
+		&:active {
+			border-color: var(--dv-color-border-input);
+			color: var(--dv-color-text-primary);
+		}
+
+		&.destructive,
+		&.destructive:hover,
+		&.destructive:active {
+			color: var(--dv-color-status-error);
+		}
+	}
+
+	/* --- Sizes ---------------------------------------------------------- */
+	&.sm {
+		height: var(--dv-control-sm-height);
+	}
+
+	&.lg {
+		height: var(--dv-control-lg-height);
+		padding-inline: var(--dv-space-24);
+	}
+
+	/* --- Focus: 2px white separation + 3px dark ring (effect focus/button) */
+	&:focus-visible {
+		outline: none;
+		border-width: var(--dv-border-focus-width);
+		border-color: var(--dv-color-focus-gap);
+		box-shadow: var(--dv-shadow-focus);
+	}
+
+	/* --- Disabled: no hover/click at all (pointer-events: none) --------- */
+	&:disabled,
+	&[aria-disabled="true"] {
+		background-color: var(--dv-color-action-disabled);
+		border-width: var(--dv-border-width);
+		border-color: transparent;
+		opacity: var(--dv-opacity-disabled);
+		pointer-events: none;
+	}
+
+	&.secondary:disabled,
+	&.secondary[aria-disabled="true"] {
+		border-color: var(--dv-color-border-default);
+	}
+
+	/* Tertiary focus: a plain 2px dark outline, no white gap ring. */
+	&.tertiary:focus-visible {
+		border-color: var(--dv-color-focus-ring);
+		box-shadow: none;
+		color: var(--dv-color-text-primary);
+	}
+
+	&.tertiary.destructive:focus-visible {
+		color: var(--dv-color-status-error);
+	}
+
+	/* Disabled tertiary: both tones fade the primary text colour. */
+	&.tertiary:disabled,
+	&.tertiary[aria-disabled="true"] {
+		background-color: transparent;
+		color: var(--dv-color-text-primary);
+	}
+
+	/* --- Loading (aria-busy="true"): keep the label, block repeated clicks
+	   and draw a 16px spinner (img/icons/loading.svg) in front of it.
+	   The spinner is a ::before box painted with currentColor through a
+	   CSS mask, so it takes the label colour with no extra markup.
+	   Figma keeps the button width identical to its default state:
+	   - text-only: 4px padding + 16px spinner + 8px gap = 16px + 16px padding;
+	   - with icon: 4px padding + 6px reserve on each side, so padding is
+	     4 + 6 + 8 (the gap before the right reserve) = 18px. */
+	&[aria-busy="true"] {
+		padding-inline: var(--dv-space-4);
+		cursor: progress;
+		pointer-events: none;
+
+		&::before {
+			content: "";
+			flex-shrink: 0;
+			width: var(--dv-icon-sm-size);
+			height: var(--dv-icon-sm-size);
+			background-color: currentColor;
+			mask: url("../img/icons/loading.svg") center / contain no-repeat;
+			animation: dv-spin 1s linear infinite;
+		}
+
+		/* The spinner replaces the normal icon. */
+		svg {
+			display: none;
+		}
+
+		&:has(svg) {
+			padding-inline: calc(var(--dv-space-4) + 6px + var(--dv-space-8));
+		}
+	}
+}
+
+@keyframes dv-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dv-button[aria-busy="true"]::before {
+		animation: none;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   .dv-icon-button — round 44px button that only holds an icon.
+   No Figma master (node 8:3748 "Icon button library" contains the item
+   rating): built from the tertiary button states. Give it an aria-label.
+   Modifier: .secondary (white with border).
+   -------------------------------------------------------------------------- */
+.dv-icon-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: var(--dv-control-md-height);
+	height: var(--dv-control-md-height);
+	border: var(--dv-border-width) solid transparent;
+	border-radius: var(--dv-radius-pill);
+	background-color: transparent;
+	color: var(--dv-color-text-primary);
+	cursor: pointer;
+
+	svg {
+		width: var(--dv-icon-lg-size);
+		height: var(--dv-icon-lg-size);
+	}
+
+	&.secondary {
+		background-color: var(--dv-color-action-secondary-default);
+		border-color: var(--dv-color-border-default);
+	}
+
+	&:hover {
+		background-color: var(--dv-color-action-tertiary-hover);
+	}
+
+	&:active {
+		background-color: var(--dv-color-action-tertiary-pressed);
+	}
+
+	&:focus-visible {
+		outline: none;
+		box-shadow:
+			0 0 0 var(--dv-border-focus-width) var(--dv-color-focus-gap),
+			0 0 0 calc(var(--dv-border-focus-width) + var(--dv-focus-width))
+				var(--dv-color-focus-ring);
+	}
+
+	&:disabled,
+	&[aria-disabled="true"] {
+		opacity: var(--dv-opacity-disabled);
+		pointer-events: none;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   .dv-field — Figma "Field library" › text-field (14:496) + password-field
+   (14:527). Markup:
+     <div class="dv-field">
+       <label for="email">…</label>
+       <input id="email" type="email" aria-describedby="email-error" aria-invalid="true">
+       <p class="dv-field-hint" id="email-hint">…</p>     (optional)
+       <p class="dv-field-error" id="email-error">…</p>   (only on error)
+     </div>
+   Password: wrap the input + toggle in <div class="dv-password-field">.
+   -------------------------------------------------------------------------- */
+.dv-field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-8);
+	width: 100%;
+
+	label,
+	.dv-field-label {
+		font-family: var(--dv-type-form-label-family);
+		font-size: var(--dv-type-form-label-size);
+		line-height: var(--dv-type-form-label-line-height);
+		letter-spacing: var(--dv-type-form-label-tracking);
+		font-weight: var(--dv-type-form-label-weight);
+		color: var(--dv-color-text-primary);
+	}
+
+	input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+	textarea {
+		width: 100%;
+		height: var(--dv-control-lg-height);
+		padding-inline: var(--dv-space-16);
+		border: var(--dv-border-width) solid var(--dv-color-border-input);
+		border-radius: var(--dv-radius-control);
+		background-color: var(--dv-color-surface-subtle);
+		color: var(--dv-color-text-primary);
+		font-family: var(--dv-type-body-large-family);
+		font-size: var(--dv-type-body-large-size);
+		line-height: var(--dv-type-body-large-line-height);
+		letter-spacing: var(--dv-type-body-large-tracking);
+		font-weight: var(--dv-type-body-large-weight);
+
+		&::placeholder {
+			color: var(--dv-color-text-placeholder);
+			opacity: 1;
+		}
+
+		/* Figma focus = 2px dark border. The inset shadow adds the 2nd pixel
+		   so the text does not move. */
+		&:focus-visible {
+			outline: none;
+			border-color: var(--dv-color-focus-ring);
+			box-shadow: inset 0 0 0 var(--dv-border-width) var(--dv-color-focus-ring);
+		}
+
+		&[aria-invalid="true"] {
+			border-color: var(--dv-color-status-error);
+		}
+
+		&:disabled {
+			cursor: not-allowed;
+		}
+	}
+
+	textarea {
+		height: auto;
+		min-height: var(--dv-control-lg-height);
+		padding-block: var(--dv-space-12);
+	}
+
+	/* Disabled field: the whole group (label included) fades, like Figma. */
+	&:has(input:disabled, textarea:disabled) {
+		opacity: var(--dv-opacity-disabled);
+	}
+
+	.dv-field-hint,
+	.dv-field-error {
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+		color: var(--dv-color-text-secondary);
+	}
+
+	.dv-field-error {
+		color: var(--dv-color-status-error);
+	}
+}
+
+/* Password input + "Afficher / Masquer" text action inside the control. */
+.dv-password-field {
+	position: relative;
+
+	/* Leave room on the right for the toggle (about 60px in Figma). */
+	input:not([type="checkbox"], [type="radio"]) {
+		padding-inline-end: var(--dv-space-80);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   .dv-password-toggle — Figma password-visibility-action (45:1630)
+   <button type="button" class="dv-password-toggle" aria-controls="password"
+           aria-pressed="false" data-label-show="…" data-label-hide="…" hidden>
+   js/passwordToggle.js removes `hidden` and swaps the input type.
+   -------------------------------------------------------------------------- */
+.dv-password-toggle {
+	position: absolute;
+	top: 50%;
+	right: var(--dv-space-8);
+	transform: translateY(-50%);
+	min-width: var(--dv-control-md-height);
+	height: var(--dv-control-md-height);
+	padding-inline: var(--dv-space-8);
+	border: none;
+	border-radius: var(--dv-radius-control);
+	background: none;
+	color: var(--dv-color-text-secondary);
+	font-family: var(--dv-type-caption-family);
+	font-size: var(--dv-type-caption-size);
+	line-height: var(--dv-type-caption-line-height);
+	letter-spacing: var(--dv-type-caption-tracking);
+	font-weight: var(--dv-type-caption-weight);
+	cursor: pointer;
+
+	&:hover,
+	&:focus-visible {
+		color: var(--dv-color-text-primary);
+	}
+
+	&:focus-visible {
+		outline: none;
+		box-shadow: var(--dv-shadow-focus);
+	}
+
+	&:disabled {
+		pointer-events: none;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   .dv-checkbox — consent checkbox (register screen 39:625, signup box 14:761)
+   <label class="dv-checkbox"><input type="checkbox" name="…" required> <span>…</span></label>
+   The whole row is the 44px target. Radius 4px has no token: --dv-space-4.
+   -------------------------------------------------------------------------- */
+.dv-checkbox {
+	display: flex;
+	align-items: center;
+	gap: var(--dv-space-8);
+	min-height: var(--dv-control-md-height);
+	color: var(--dv-color-text-primary);
+	font-family: var(--dv-type-caption-family);
+	font-size: var(--dv-type-caption-size);
+	line-height: var(--dv-type-caption-line-height);
+	letter-spacing: var(--dv-type-caption-tracking);
+	font-weight: var(--dv-type-caption-weight);
+	cursor: pointer;
+
+	a {
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
+	input[type="checkbox"] {
+		appearance: none;
+		display: grid;
+		place-content: center;
+		flex-shrink: 0;
+		width: var(--dv-icon-md-size);
+		height: var(--dv-icon-md-size);
+		border: var(--dv-border-width) solid var(--dv-color-border-default);
+		border-radius: var(--dv-space-4);
+		background-color: var(--dv-color-surface-card);
+		cursor: pointer;
+
+		/* The check mark: icons/check.svg used as a mask, painted in text colour. */
+		&::before {
+			content: "";
+			width: var(--dv-icon-sm-size);
+			height: var(--dv-icon-sm-size);
+			background-color: var(--dv-color-text-primary);
+			mask: url("../img/icons/check.svg") center / contain no-repeat;
+			transform: scale(0);
+		}
+
+		&:checked {
+			background-color: var(--dv-color-action-primary-default);
+
+			&::before {
+				transform: scale(1);
+			}
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow:
+				0 0 0 var(--dv-border-focus-width) var(--dv-color-focus-gap),
+				0 0 0 calc(var(--dv-border-focus-width) + var(--dv-focus-width))
+					var(--dv-color-focus-ring);
+		}
+
+		&[aria-invalid="true"] {
+			border-color: var(--dv-color-status-error);
+		}
+	}
+
+	&:has(input:disabled) {
+		opacity: var(--dv-opacity-disabled);
+		cursor: not-allowed;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   .dv-auth-box — Figma login-box (14:647) / create-account-box (14:761)
+   Markup stays in login.php / register.php:
+     <form class="dv-auth-box">
+       <div class="dv-auth-box-intro"><h1>…</h1><p>…</p></div>
+       <div class="dv-auth-box-fields"> .dv-field … </div>
+       <a class="dv-auth-box-link" href="…">Mot de passe oublié ?</a>
+       <p class="dv-auth-box-error">…</p>
+       <div class="dv-auth-box-actions">
+         <button class="dv-button primary">…</button>
+         <div class="dv-auth-box-secondary"><a class="dv-button tertiary">…</a></div>
+       </div>
+     </form>
+   While submitting: aria-busy="true" on the form + the button.
+   -------------------------------------------------------------------------- */
+.dv-auth-box {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-24);
+	width: 100%;
+	min-width: 280px;
+	padding: var(--dv-space-24);
+	border-radius: var(--dv-radius-card);
+	background-color: var(--dv-color-surface-card);
+
+	.dv-auth-box-intro {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-8);
+
+		h1,
+		h2 {
+			font-family: var(--dv-type-heading-h2-family);
+			font-size: var(--dv-type-heading-h2-size);
+			line-height: var(--dv-type-heading-h2-line-height);
+			letter-spacing: var(--dv-type-heading-h2-tracking);
+			font-weight: var(--dv-type-heading-h2-weight);
+			color: var(--dv-color-text-primary);
+		}
+
+		p {
+			font-family: var(--dv-type-body-small-family);
+			font-size: var(--dv-type-body-small-size);
+			line-height: var(--dv-type-body-small-line-height);
+			letter-spacing: var(--dv-type-body-small-tracking);
+			font-weight: var(--dv-type-body-small-weight);
+			color: var(--dv-color-text-secondary);
+		}
+	}
+
+	.dv-auth-box-fields {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-24);
+	}
+
+	/* Small underlined link ("Mot de passe oublié ?"). The negative margin
+	   keeps the 18px Figma line while the touch target stays 44px. */
+	.dv-auth-box-link {
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+		min-height: var(--dv-control-md-height);
+		margin-block: calc(
+			(var(--dv-type-caption-line-height) - var(--dv-control-md-height)) / 2
+		);
+		color: var(--dv-color-text-secondary);
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+		text-decoration: underline;
+		text-underline-offset: 2px;
+
+		&:hover {
+			color: var(--dv-color-text-primary);
+		}
+
+		&:focus-visible {
+			outline: none;
+			border-radius: var(--dv-space-4);
+			box-shadow: var(--dv-shadow-focus);
+		}
+	}
+
+	.dv-auth-box-error {
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+		color: var(--dv-color-status-error);
+	}
+
+	.dv-auth-box-actions {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-12);
+
+		.dv-button {
+			width: 100%;
+		}
+
+		/* "Retour à la connexion" under the main button (password reset screens) */
+		.dv-auth-box-link {
+			align-self: center;
+		}
+	}
+
+	.dv-auth-box-secondary {
+		padding-top: var(--dv-space-12);
+		border-top: var(--dv-border-width) solid var(--dv-color-surface-subtle);
+	}
+
+	&[aria-busy="true"] {
+		cursor: progress;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   .dv-top-menu — Figma top-menu (45:1703), components/top-menu.php
+   390×76, sticky at the top. Leading action (Retour / Annuler / Mon compte)
+   on the left, logo/dark on the right.
+   -------------------------------------------------------------------------- */
+.dv-top-menu {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	gap: var(--dv-space-16);
+	padding: var(--dv-space-16) var(--dv-space-24);
+	background-color: var(--dv-color-surface-canvas);
+
+	.dv-top-menu-action {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--dv-space-8);
+		min-height: var(--dv-control-md-height);
+		border-radius: var(--dv-radius-pill);
+		color: var(--dv-color-text-on-action);
+		font-family: var(--dv-type-label-family);
+		font-size: var(--dv-type-label-size);
+		line-height: var(--dv-type-label-line-height);
+		letter-spacing: var(--dv-type-label-tracking);
+		font-weight: var(--dv-type-label-weight);
+		/* Visible labels ("Mon compte", "Garde-robe") must never wrap. */
+		white-space: nowrap;
+
+		svg {
+			flex-shrink: 0;
+			width: var(--dv-icon-md-size);
+			height: var(--dv-icon-md-size);
+		}
+
+		/* Button text is never underlined: hover only dims the action. */
+		&:hover {
+			opacity: 0.7;
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--dv-shadow-focus);
+		}
+	}
+
+	/* The logo always sits on the right, even without a leading action. */
+	.dv-top-menu-logo {
+		display: flex;
+		align-items: center;
+		min-height: var(--dv-control-md-height);
+		margin-inline-start: auto;
+		border-radius: var(--dv-space-4);
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--dv-shadow-focus);
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+   .dv-bottom-navigation — Figma bottom-navigation (14:469),
+   components/bottom-navigation.php. Fixed at the bottom of the 390px frame,
+   iPhone home-indicator aware. Footer clearance lives in theme.css.
+   -------------------------------------------------------------------------- */
+.dv-bottom-navigation {
+	position: fixed;
+	bottom: 0;
+	left: 50%;
+	z-index: 10;
+	display: flex;
+	gap: var(--dv-space-8);
+	width: 100%;
+	max-width: var(--dv-mobile-navigation-width);
+	padding: var(--dv-space-8) var(--dv-space-16)
+		max(var(--dv-mobile-safe-area), env(safe-area-inset-bottom));
+	border-top: var(--dv-border-width) solid var(--dv-color-surface-subtle);
+	background-color: var(--dv-color-surface-card);
+	transform: translateX(-50%);
+
+	/* One tab (Figma navigation-tab 14:387): equal widths, icon over label. */
+	a {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--dv-space-4);
+		min-height: var(--dv-space-64);
+		padding: var(--dv-space-8);
+		border-radius: var(--dv-radius-control);
+		color: var(--dv-color-text-primary);
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+		white-space: nowrap;
+
+		svg {
+			flex-shrink: 0;
+			width: var(--dv-icon-lg-size);
+			height: var(--dv-icon-lg-size);
+		}
+
+		&:hover,
+		&[aria-current="page"] {
+			background-color: var(--dv-color-surface-subtle);
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--dv-shadow-focus);
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+   .dv-language-select — Figma language-select (72:1547),
+   components/language-select.php. Three pill links (category-chip look),
+   the current language has aria-current="true".
+   -------------------------------------------------------------------------- */
+.dv-language-select {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-8);
+
+	.dv-language-select-label {
+		font-family: var(--dv-type-form-label-family);
+		font-size: var(--dv-type-form-label-size);
+		line-height: var(--dv-type-form-label-line-height);
+		letter-spacing: var(--dv-type-form-label-tracking);
+		font-weight: var(--dv-type-form-label-weight);
+		color: var(--dv-color-text-primary);
+	}
+
+	ul {
+		display: flex;
+		gap: var(--dv-space-8);
+	}
+
+	li {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--dv-control-md-height);
+		padding: var(--dv-space-12) var(--dv-space-8);
+		/* Same 4px right/bottom "hard shadow" as .dv-button (top | right | bottom | left) */
+		border-style: solid;
+		border-width: var(--dv-border-width) var(--dv-space-4) var(--dv-space-4)
+			var(--dv-border-width);
+		border-color: var(--dv-color-border-default);
+		border-radius: var(--dv-radius-pill);
+		background-color: var(--dv-color-surface-canvas);
+		color: var(--dv-color-text-primary);
+		font-family: var(--dv-type-label-family);
+		font-size: var(--dv-type-label-size);
+		line-height: var(--dv-type-label-line-height);
+		letter-spacing: var(--dv-type-label-tracking);
+		font-weight: var(--dv-type-label-weight);
+		white-space: nowrap;
+
+		&:hover {
+			background-color: var(--dv-color-surface-card);
+		}
+
+		&[aria-current="true"] {
+			background-color: var(--dv-color-surface-accent);
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--dv-shadow-focus);
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+   .dv-status-message — Figma status-message (84:2029), output by
+   Message::display(). Modifiers: .error (default) | .success | .warning |
+   .information. Tinted surfaces are mixed with white (color-mix) to match
+   the Figma layer opacities.
+   -------------------------------------------------------------------------- */
+.dv-status-message {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--dv-space-12);
+	width: 100%;
+	padding: var(--dv-space-16);
+	border-radius: var(--dv-radius-control);
+	background-color: color-mix(
+		in srgb,
+		var(--dv-color-status-error) 7%,
+		var(--dv-color-surface-card)
+	);
+
+	/* Round 36px badge with the status icon */
+	.dv-status-message-badge {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		width: calc(var(--dv-space-32) + var(--dv-space-4));
+		height: calc(var(--dv-space-32) + var(--dv-space-4));
+		border-radius: var(--dv-radius-pill);
+		background-color: color-mix(
+			in srgb,
+			var(--dv-color-status-error) 19%,
+			var(--dv-color-surface-card)
+		);
+		color: var(--dv-color-text-primary);
+
+		svg {
+			width: var(--dv-icon-md-size);
+			height: var(--dv-icon-md-size);
+		}
+	}
+
+	.dv-status-message-copy {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-4);
+		min-width: 0;
+	}
+
+	.dv-status-message-title {
+		font-family: var(--dv-type-form-label-family);
+		font-size: var(--dv-type-form-label-size);
+		line-height: var(--dv-type-form-label-line-height);
+		letter-spacing: var(--dv-type-form-label-tracking);
+		font-weight: var(--dv-type-form-label-weight);
+		color: var(--dv-color-text-primary);
+	}
+
+	ul {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-4);
+		font-family: var(--dv-type-body-small-family);
+		font-size: var(--dv-type-body-small-size);
+		line-height: var(--dv-type-body-small-line-height);
+		letter-spacing: var(--dv-type-body-small-tracking);
+		font-weight: var(--dv-type-body-small-weight);
+		color: var(--dv-color-text-secondary);
+	}
+
+	/* Several messages = Figma "status-message-list" (110:4911): bulleted,
+	   primary text, 8px under the title. `li + li` only matches from the
+	   second item, so a single message keeps the plain muted look. */
+	.dv-status-message-copy:has(li + li) {
+		gap: var(--dv-space-8);
+
+		ul {
+			color: var(--dv-color-text-primary);
+		}
+
+		li {
+			display: flex;
+			gap: var(--dv-space-8);
+
+			&::before {
+				content: "•";
+				flex-shrink: 0;
+			}
+		}
+	}
+
+	&.success {
+		background-color: color-mix(
+			in srgb,
+			var(--dv-color-status-success) 16%,
+			var(--dv-color-surface-card)
+		);
+
+		.dv-status-message-badge {
+			background-color: color-mix(
+				in srgb,
+				var(--dv-color-status-success) 58%,
+				var(--dv-color-surface-card)
+			);
+		}
+	}
+
+	&.warning {
+		background-color: color-mix(
+			in srgb,
+			var(--dv-color-status-warning) 18%,
+			var(--dv-color-surface-card)
+		);
+
+		.dv-status-message-badge {
+			background-color: color-mix(
+				in srgb,
+				var(--dv-color-status-warning) 60%,
+				var(--dv-color-surface-card)
+			);
+		}
+	}
+
+	&.information {
+		background-color: color-mix(
+			in srgb,
+			var(--dv-color-surface-subtle) 60%,
+			var(--dv-color-surface-card)
+		);
+
+		.dv-status-message-badge {
+			background-color: var(--dv-color-surface-subtle);
+		}
+	}
+
+	/* The warning and information glyphs are drawn larger in Figma. */
+	&.warning,
+	&.information {
+		.dv-status-message-badge svg {
+			width: var(--dv-icon-lg-size);
+			height: var(--dv-icon-lg-size);
+		}
+	}
+}
+
+/* ===== B · Garment tiles, ratings, outfit preview, starting piece, weather ===== */
+
+/* --------------------------------------------------------------------------
+   Garment tile (Figma 14:776) — components/garment-tile.php
+   Photo first (172px, object-fit: contain), compact hearts second (40px).
+   .outfit = display-only photo frame sized by .dv-outfit-preview.
+   -------------------------------------------------------------------------- */
+.dv-garment-tile {
+	display: flex;
+	flex-direction: column;
+	height: 212px; /* Figma: 172px photo + 40px rating footer */
+	min-width: 0;
+	overflow: hidden;
+	background-color: var(--dv-color-surface-card);
+	border-radius: var(--dv-radius-control);
+	color: var(--dv-color-text-primary);
+
+	.media {
+		width: 100%;
+		height: 172px;
+		object-fit: contain;
+	}
+
+	.dv-item-rating-compact {
+		align-self: center;
+		padding: var(--dv-space-12);
+	}
+
+	/* Only the link version (href) can take the focus. */
+	&:focus-visible {
+		outline: none;
+		box-shadow: var(--dv-shadow-focus);
+	}
+
+	&.outfit {
+		height: auto;
+
+		.media {
+			height: 100%;
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Item rating · compact (Figma 14:1808) — read-only, inside garment tiles
+   Five 16px hearts, 4px gaps. Filled = .selected (rendered by PHP).
+   -------------------------------------------------------------------------- */
+.dv-item-rating-compact {
+	display: flex;
+	gap: var(--dv-rating-gap);
+	color: var(--dv-color-rating-selected);
+
+	svg {
+		flex-shrink: 0;
+		width: var(--dv-icon-sm-size);
+		height: var(--dv-icon-sm-size);
+		stroke-width: var(--dv-rating-stroke-compact);
+	}
+
+	/* Keep the stroke at its real px width even though the icon is scaled down. */
+	path {
+		vector-effect: non-scaling-stroke;
+	}
+
+	.selected {
+		fill: currentColor;
+		stroke: none;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Item rating · interactive (Figma 10:952) — components/item-rating.php
+   5 native radios + 44px <label> hearts. Filled hearts = the checked radio and
+   every heart before it. Slide gesture: js/itemRating.js.
+   -------------------------------------------------------------------------- */
+.dv-item-rating {
+	min-inline-size: 0;
+	border: 0;
+
+	legend {
+		margin-bottom: var(--dv-space-12);
+		font-family: var(--dv-type-form-label-family);
+		font-size: var(--dv-type-form-label-size);
+		line-height: var(--dv-type-form-label-line-height);
+		letter-spacing: var(--dv-type-form-label-tracking);
+		font-weight: var(--dv-type-form-label-weight);
+		color: var(--dv-color-text-primary);
+	}
+
+	.hearts {
+		position: relative;
+		display: flex;
+		gap: var(--dv-rating-gap);
+		/* Horizontal slides pick hearts (itemRating.js); vertical ones still scroll. */
+		touch-action: pan-y;
+	}
+
+	/* The radio stays in the page (keyboard, form validation) but is invisible:
+	   its <label> is the visible 44px target. */
+	input {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	label {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--dv-rating-target);
+		height: var(--dv-rating-target);
+		border-radius: var(--dv-radius-pill);
+		color: var(--dv-color-rating-selected);
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	svg {
+		width: var(--dv-icon-lg-size);
+		height: var(--dv-icon-lg-size);
+		stroke-width: var(--dv-rating-stroke-default);
+	}
+
+	path {
+		vector-effect: non-scaling-stroke;
+	}
+
+	/* Filled hearts: the label of the checked radio, and every label that
+	   comes before a checked radio ("has a checked radio after it"). */
+	input:checked + label svg,
+	label:has(~ input:checked) svg {
+		fill: currentColor;
+		stroke: none;
+	}
+
+	input:focus-visible + label {
+		box-shadow: var(--dv-shadow-focus);
+	}
+
+	&:disabled {
+		opacity: var(--dv-opacity-disabled);
+
+		label {
+			cursor: not-allowed;
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Outfit preview (Figma 14:908) — components/outfit-preview.php
+   Rows: top + jacket / bottom + accessory / shoes. A piece alone on its row
+   takes the full width. .empty = one overall message (Figma state=empty).
+   -------------------------------------------------------------------------- */
+.dv-outfit-preview {
+	display: grid;
+	/* minmax(0, …): the photos' natural height must not stretch the rows. */
+	grid-template-rows: repeat(3, minmax(0, 1fr));
+	gap: var(--dv-space-12);
+	height: 388px; /* Figma screen 08: 3 rows of ~121px + 2 gaps */
+
+	.row {
+		display: flex;
+		gap: var(--dv-space-12);
+		min-height: 0;
+
+		> .dv-garment-tile {
+			flex: 1 1 0;
+		}
+	}
+
+	&.empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--dv-space-16);
+		height: 240px;
+		padding-inline: var(--dv-space-24);
+		background-color: var(--dv-color-surface-subtle);
+		border-radius: var(--dv-radius-card);
+		color: var(--dv-color-text-primary);
+		text-align: center;
+		font-family: var(--dv-type-body-default-family);
+		font-size: var(--dv-type-body-default-size);
+		line-height: var(--dv-type-body-default-line-height);
+		letter-spacing: var(--dv-type-body-default-tracking);
+		font-weight: var(--dv-type-body-default-weight);
+
+		svg {
+			width: var(--dv-icon-lg-size);
+			height: var(--dv-icon-lg-size);
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Starting piece (Figma 14:936) — markup lives in generateOutfit.php:
+   <button type="button" class="dv-starting-piece">
+       <span class="thumbnail">(hanger icon OR <img>)</span>
+       <span class="details"><span class="title">…</span><span class="caption">…</span></span>
+       <span class="action">Choisir / Changer</span>
+   </button>
+   The whole card is the 44px+ target; .action looks like a tertiary button.
+   -------------------------------------------------------------------------- */
+.dv-starting-piece {
+	display: flex;
+	align-items: center;
+	gap: var(--dv-space-12);
+	width: 100%;
+	padding: var(--dv-space-16);
+	background-color: var(--dv-color-surface-card);
+	border: 0;
+	border-radius: var(--dv-radius-control);
+	color: var(--dv-color-text-primary);
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+
+	.thumbnail {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		width: 64px;
+		height: 64px;
+		overflow: hidden;
+		background-color: var(--dv-color-surface-subtle);
+		border-radius: 12px; /* Figma: 12px, not bound to a radius variable */
+
+		svg {
+			width: var(--dv-icon-lg-size);
+			height: var(--dv-icon-lg-size);
+		}
+
+		img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+		}
+
+		/* Selected state: the photo replaces the hanger, no tinted background. */
+		&:has(img) {
+			background-color: transparent;
+		}
+	}
+
+	.details {
+		display: flex;
+		flex: 1 1 0;
+		flex-direction: column;
+		gap: var(--dv-space-4);
+		min-width: 0;
+	}
+
+	.title {
+		font-family: var(--dv-type-label-family);
+		font-size: var(--dv-type-label-size);
+		line-height: var(--dv-type-label-line-height);
+		letter-spacing: var(--dv-type-label-tracking);
+		font-weight: var(--dv-type-label-weight);
+	}
+
+	.caption {
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+	}
+
+	.action {
+		display: inline-flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: center;
+		height: var(--dv-control-md-height);
+		padding-inline: var(--dv-space-16);
+		border-radius: var(--dv-radius-pill);
+		color: var(--dv-color-text-on-action);
+		font-family: var(--dv-type-label-family);
+		font-size: var(--dv-type-label-size);
+		line-height: var(--dv-type-label-line-height);
+		letter-spacing: var(--dv-type-label-tracking);
+		font-weight: var(--dv-type-label-weight);
+	}
+
+	&:hover .action {
+		background-color: var(--dv-color-action-tertiary-hover);
+	}
+
+	&:active .action {
+		background-color: var(--dv-color-action-tertiary-pressed);
+	}
+
+	&:focus-visible {
+		outline: none;
+		box-shadow: var(--dv-shadow-focus);
+	}
+
+	&:disabled {
+		opacity: var(--dv-opacity-disabled);
+		cursor: not-allowed;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Weather summary (Figma 14:979) — components/weather-summary.php
+   Default = plain row used on screens 04 / 08 (secondary captions).
+   .card = boxed component master (subtle background, 16px padding).
+   -------------------------------------------------------------------------- */
+.dv-weather-summary {
+	display: flex;
+	align-items: center;
+	gap: var(--dv-space-12);
+	color: var(--dv-color-text-primary);
+
+	> svg {
+		flex-shrink: 0;
+		width: var(--dv-icon-lg-size);
+		height: var(--dv-icon-lg-size);
+	}
+
+	.values,
+	.forecast {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-4);
+	}
+
+	.values {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.temperature {
+		font-family: var(--dv-type-label-family);
+		font-size: var(--dv-type-label-size);
+		line-height: var(--dv-type-label-line-height);
+		letter-spacing: var(--dv-type-label-tracking);
+		font-weight: var(--dv-type-label-weight);
+	}
+
+	.condition,
+	.forecast {
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+		color: var(--dv-color-text-secondary);
+	}
+
+	&.card {
+		padding: var(--dv-space-16);
+		background-color: var(--dv-color-surface-subtle);
+		border-radius: var(--dv-radius-control);
+
+		.condition,
+		.forecast {
+			color: var(--dv-color-text-primary);
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Page heading (screen "Page introduction" frames, e.g. 05, 08, 09, 10)
+   <div class="dv-page-heading">
+       <p class="eyebrow">…</p>   (optional)
+       <h1>Ma garde-robe</h1>
+       <p>5 pièces</p>            (optional subtitle)
+   </div>
+   .display = large welcome heading (01: h1 40/46 + body subtitle).
+   -------------------------------------------------------------------------- */
+.dv-page-heading {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-8);
+	color: var(--dv-color-text-primary);
+
+	.eyebrow {
+		font-family: var(--dv-type-eyebrow-family);
+		font-size: var(--dv-type-eyebrow-size);
+		line-height: var(--dv-type-eyebrow-line-height);
+		letter-spacing: var(--dv-type-eyebrow-tracking);
+		font-weight: var(--dv-type-eyebrow-weight);
+		text-transform: uppercase;
+	}
+
+	:is(h1, h2) {
+		font-family: var(--dv-type-heading-h2-family);
+		font-size: var(--dv-type-heading-h2-size);
+		line-height: var(--dv-type-heading-h2-line-height);
+		letter-spacing: var(--dv-type-heading-h2-tracking);
+		font-weight: var(--dv-type-heading-h2-weight);
+	}
+
+	p:not(.eyebrow) {
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+		color: var(--dv-color-text-secondary);
+	}
+
+	&.display {
+		:is(h1, h2) {
+			font-family: var(--dv-type-heading-h1-family);
+			font-size: var(--dv-type-heading-h1-size);
+			line-height: var(--dv-type-heading-h1-line-height);
+			letter-spacing: var(--dv-type-heading-h1-tracking);
+			font-weight: var(--dv-type-heading-h1-weight);
+		}
+
+		p:not(.eyebrow) {
+			font-family: var(--dv-type-body-default-family);
+			font-size: var(--dv-type-body-default-size);
+			line-height: var(--dv-type-body-default-line-height);
+			letter-spacing: var(--dv-type-body-default-tracking);
+			font-weight: var(--dv-type-body-default-weight);
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Metric card (Figma 80:2065) — 09 Mon compte, 10 Administration
+   <div class="dv-metric-group">                 (2 cards side by side)
+       <div class="dv-metric-card personal">
+           <p class="label">Pièces ajoutées</p>
+           <p class="value">5</p>
+       </div> …
+   </div>
+   .personal  = value shown first (account)          · plain
+   .featured  = white card, editorial 40px value      · admin top row
+   .supporting (default) = label first, 24px value   · admin second row
+   -------------------------------------------------------------------------- */
+.dv-metric-group {
+	display: flex;
+	gap: var(--dv-space-12);
+
+	> * {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+}
+
+.dv-metric-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-4);
+	color: var(--dv-color-text-primary);
+
+	.label {
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+	}
+
+	.value {
+		font-family: var(--dv-type-heading-h3-family);
+		font-size: var(--dv-type-heading-h3-size);
+		line-height: var(--dv-type-heading-h3-line-height);
+		letter-spacing: var(--dv-type-heading-h3-tracking);
+		font-weight: var(--dv-type-heading-h3-weight);
+	}
+
+	&.personal .value {
+		order: -1;
+	}
+
+	&.featured {
+		padding: var(--dv-space-16);
+		background-color: var(--dv-color-surface-card);
+		border-radius: var(--dv-radius-card);
+
+		.value {
+			font-family: var(--dv-type-heading-h1-family);
+			font-size: var(--dv-type-heading-h1-size);
+			line-height: var(--dv-type-heading-h1-line-height);
+			letter-spacing: var(--dv-type-heading-h1-tracking);
+			font-weight: var(--dv-type-heading-h1-weight);
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Distribution bar (Figma 80:2119) — 10 Administration
+   <div class="dv-distribution-bar">
+       <p><span class="label">Hauts</span><span class="share">38 %</span></p>
+       <meter min="0" max="100" value="38">38 %</meter>
+   </div>
+   A native <meter> draws the bar from real data (no inline style needed).
+   -------------------------------------------------------------------------- */
+.dv-distribution-bar {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-8);
+	color: var(--dv-color-text-primary);
+
+	p {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--dv-space-12);
+	}
+
+	.label {
+		flex: 1 1 0;
+		min-width: 0;
+		font-family: var(--dv-type-body-small-family);
+		font-size: var(--dv-type-body-small-size);
+		line-height: var(--dv-type-body-small-line-height);
+		letter-spacing: var(--dv-type-body-small-tracking);
+		font-weight: var(--dv-type-body-small-weight);
+	}
+
+	.share {
+		white-space: nowrap;
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+	}
+
+	/* Rail = surface-subtle, filled part = surface-brand, 6px high. */
+	meter {
+		display: block;
+		width: 100%;
+		height: 6px;
+		appearance: none;
+		background: var(--dv-color-surface-subtle);
+		border: 0;
+		border-radius: var(--dv-radius-card);
+		overflow: hidden;
+	}
+
+	/* Chrome / Safari draw the meter with these pseudo-elements. */
+	meter::-webkit-meter-bar {
+		height: 6px;
+		background: var(--dv-color-surface-subtle);
+		border: 0;
+		border-radius: var(--dv-radius-card);
+	}
+
+	meter::-webkit-meter-optimum-value {
+		background: var(--dv-color-surface-brand);
+	}
+
+	/* Firefox */
+	meter::-moz-meter-bar {
+		background: var(--dv-color-surface-brand);
+	}
+}
+
+/* ===== C · Seasons, harmony range, color picker, category chips/filters/select, photo upload, empty wardrobe ===== */
+
+/* --------------------------------------------------------------------------
+   Season select — components/season-select.php (Figma 14:351 + 14:353)
+   Fieldset + 4 native radios. Each radio is invisible but stays on top of its
+   card (so the browser "required" bubble points to the right place); the
+   <label> right after it is the visible card.
+   -------------------------------------------------------------------------- */
+.dv-season-select {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-12);
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+
+	/* float makes the legend a normal flex item (no fieldset legend quirks) */
+	legend {
+		float: left;
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		padding: 0;
+	}
+
+	.label {
+		font-family: var(--dv-type-label-family);
+		font-size: var(--dv-type-label-size);
+		line-height: var(--dv-type-label-line-height);
+		letter-spacing: var(--dv-type-label-tracking);
+		font-weight: var(--dv-type-label-weight);
+		color: var(--dv-color-text-primary);
+	}
+
+	.hint {
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+		color: var(--dv-color-text-secondary);
+	}
+
+	/* Four equal columns, 8px gap (343px reference width) */
+	.options {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: var(--dv-space-8);
+	}
+
+	/* "adapted" mode: centred "Toutes saisons" radio drawn as a tertiary
+	   button. Checked = Figma's tertiary "pressed" look (kept while selected). */
+	.all-seasons {
+		position: relative;
+		display: flex;
+		justify-content: center;
+
+		input {
+			position: absolute;
+			inset: 0;
+			margin: 0;
+			opacity: 0;
+			pointer-events: none;
+		}
+
+		input:checked + label {
+			border-color: var(--dv-color-border-input);
+			color: var(--dv-color-text-primary);
+		}
+
+		input:focus-visible + label {
+			border-width: var(--dv-border-focus-width);
+			border-color: var(--dv-color-focus-ring);
+			color: var(--dv-color-text-primary);
+		}
+	}
+}
+
+.dv-season-option {
+	position: relative;
+
+	input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	label {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--dv-space-4);
+		height: 100%;
+		min-height: 88px; /* Figma: each option is at least 79×88px */
+		/* 8px padding minus the 1px border kept on every state (no layout jump) */
+		padding: calc(var(--dv-space-8) - var(--dv-border-width));
+		border: var(--dv-border-width) solid transparent;
+		border-radius: var(--dv-radius-control);
+		background-color: var(--dv-color-surface-card);
+		color: var(--dv-color-text-primary);
+		text-align: center;
+		cursor: pointer;
+
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+
+		&:hover {
+			background-color: var(--dv-color-action-tertiary-hover);
+		}
+	}
+
+	.icon {
+		width: var(--dv-icon-md-size);
+		height: var(--dv-icon-md-size);
+		flex-shrink: 0;
+	}
+
+	/* Selected: pastel fill AND an outline (not colour only) */
+	input:checked + label {
+		background-color: var(--dv-color-surface-brand);
+		border-color: var(--dv-color-border-default);
+	}
+
+	input:focus-visible + label {
+		box-shadow: var(--dv-shadow-focus);
+	}
+
+	input:disabled + label {
+		opacity: var(--dv-opacity-disabled);
+		cursor: not-allowed;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Harmony range — Tier A, markup in generateOutfit.php (Figma 14:355, screen 07)
+   One continuous Couleur → Saison gradient (band + rail). Value 0 = colour
+   emphasis (left), 1 = season emphasis (right). The thumb is a position, not a
+   progress fill. Expected markup:
+
+   <div class="dv-harmony-range">
+       <label for="harmony" class="label"><?= $t['harmony'] ?></label>
+       <div class="endpoints" id="harmony-endpoints">
+           <span><?= $t['color'] ?></span>
+           <span><?= $t['season'] ?></span>
+       </div>
+       <input type="range" id="harmony" name="harmony" min="0" max="1" step="0.01"
+           value="..." aria-describedby="harmony-endpoints">
+   </div>
+   -------------------------------------------------------------------------- */
+.dv-harmony-range {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-8);
+
+	.label {
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+		color: var(--dv-color-text-secondary);
+	}
+
+	/* "Couleur | Saison" band on the shared harmony gradient */
+	.endpoints {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		border-radius: var(--dv-radius-control);
+		background-image: var(--dv-gradient-harmony-blend);
+
+		span {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			min-height: var(--dv-control-md-height);
+			padding-block: var(--dv-space-8);
+			text-align: center;
+			color: var(--dv-color-text-primary);
+			font-family: var(--dv-type-control-endpoint-family);
+			font-size: var(--dv-type-control-endpoint-size);
+			line-height: var(--dv-type-control-endpoint-line-height);
+			letter-spacing: var(--dv-type-control-endpoint-tracking);
+			font-weight: var(--dv-type-control-endpoint-weight);
+		}
+	}
+
+	/* Native range: 44px hit area, 8px gradient rail, 24px white thumb */
+	input[type="range"] {
+		-webkit-appearance: none;
+		appearance: none;
+		display: block;
+		width: 100%;
+		height: var(--dv-control-md-height);
+		margin: 0;
+		background: transparent;
+		cursor: pointer;
+
+		&::-webkit-slider-runnable-track {
+			height: 8px;
+			border-radius: 4px;
+			background-image: var(--dv-gradient-harmony-blend);
+		}
+
+		&::-moz-range-track {
+			height: 8px;
+			border-radius: 4px;
+			background-image: var(--dv-gradient-harmony-blend);
+		}
+
+		&::-webkit-slider-thumb {
+			-webkit-appearance: none;
+			appearance: none;
+			box-sizing: border-box;
+			width: var(--dv-icon-lg-size);
+			height: var(--dv-icon-lg-size);
+			margin-top: -8px; /* (8px rail - 24px thumb) / 2 */
+			border: var(--dv-border-width) solid var(--dv-color-border-input);
+			border-radius: 50%;
+			background-color: var(--dv-color-surface-card);
+		}
+
+		&::-moz-range-thumb {
+			box-sizing: border-box;
+			width: var(--dv-icon-lg-size);
+			height: var(--dv-icon-lg-size);
+			border: var(--dv-border-width) solid var(--dv-color-border-input);
+			border-radius: 50%;
+			background-color: var(--dv-color-surface-card);
+		}
+
+		&:focus-visible {
+			outline: none;
+		}
+
+		/* Figma focus: 2px ring around the thumb with a 2px gap */
+		&:focus-visible::-webkit-slider-thumb {
+			box-shadow:
+				0 0 0 var(--dv-border-focus-width) var(--dv-color-focus-gap),
+				0 0 0 calc(2 * var(--dv-border-focus-width)) var(--dv-color-focus-ring);
+		}
+
+		&:focus-visible::-moz-range-thumb {
+			box-shadow:
+				0 0 0 var(--dv-border-focus-width) var(--dv-color-focus-gap),
+				0 0 0 calc(2 * var(--dv-border-focus-width)) var(--dv-color-focus-ring);
+		}
+
+		&:disabled {
+			cursor: not-allowed;
+		}
+	}
+
+	/* Disabled: same gradient direction, the whole control fades */
+	&:has(input:disabled) {
+		opacity: var(--dv-opacity-disabled);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Color picker (Figma 14:1372, closed/open) — components/color-picker.php
+   Card "Couleur" with a large swatch (a button that opens the controls), the
+   saturation/brightness area, the hue slider and "Choisir cette couleur".
+   js/colorPicker.js sets the swatch colour, the cursor position and the
+   --hue-gradient variable of #h (inline, because they are dynamic values),
+   and toggles `hidden` on .controls + aria-expanded on the swatch.
+   -------------------------------------------------------------------------- */
+.dv-color-picker {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-16);
+	padding: var(--dv-space-24);
+	border-radius: var(--dv-radius-card);
+	background-color: var(--dv-color-surface-card);
+
+	.title {
+		font-family: var(--dv-type-form-label-family);
+		font-size: var(--dv-type-form-label-size);
+		line-height: var(--dv-type-form-label-line-height);
+		letter-spacing: var(--dv-type-form-label-tracking);
+		font-weight: var(--dv-type-form-label-weight);
+		color: var(--dv-color-text-primary);
+	}
+
+	/* Large selected colour (295×128px in Figma) — colour set by colorPicker.js */
+	.swatch {
+		width: 100%;
+		height: 128px;
+		border: var(--dv-border-width) solid var(--dv-color-border-input);
+		border-radius: var(--dv-radius-control);
+		background-color: var(--dv-color-surface-brand);
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--dv-shadow-focus);
+		}
+	}
+
+	/* Open state. :not([hidden]) so `display: flex` never beats the hidden attribute. */
+	.controls:not([hidden]) {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-16);
+	}
+
+	/* Saturation (left → right) / brightness (top → bottom) area, square in Figma */
+	.zone {
+		position: relative;
+		aspect-ratio: 1;
+		cursor: crosshair;
+		touch-action: none; /* lets the finger drag instead of scrolling the page */
+
+		canvas {
+			display: block;
+			width: 100%;
+			height: 100%;
+			border-radius: 12px; /* Figma value, no radius token */
+		}
+	}
+
+	.rond {
+		position: absolute;
+		width: 18px;
+		height: 18px;
+		border: var(--dv-border-focus-width) solid var(--dv-color-surface-card);
+		border-radius: 50%;
+		box-shadow: 0 0 2px var(--dv-border-width)
+			color-mix(in srgb, var(--dv-color-border-default) 35%, transparent);
+		transform: translate(-50%, -50%);
+		pointer-events: none;
+	}
+
+	/* Hue slider: 44px hit area, 12px rainbow track painted from --hue-gradient */
+	.hue {
+		-webkit-appearance: none;
+		appearance: none;
+		display: block;
+		width: 100%;
+		height: var(--dv-control-md-height);
+		margin: 0;
+		background: transparent;
+		cursor: pointer;
+
+		&::-webkit-slider-runnable-track {
+			height: 12px;
+			border-radius: 6px;
+			background-image: var(--hue-gradient);
+		}
+
+		&::-moz-range-track {
+			height: 12px;
+			border-radius: 6px;
+			background-image: var(--hue-gradient);
+		}
+
+		&::-webkit-slider-thumb {
+			-webkit-appearance: none;
+			appearance: none;
+			box-sizing: border-box;
+			width: var(--dv-icon-lg-size);
+			height: var(--dv-icon-lg-size);
+			margin-top: -6px; /* (12px track - 24px thumb) / 2 */
+			border: var(--dv-border-pressed-width) solid
+				var(--dv-color-border-default);
+			border-radius: 50%;
+			background-color: var(--dv-color-surface-card);
+		}
+
+		&::-moz-range-thumb {
+			box-sizing: border-box;
+			width: var(--dv-icon-lg-size);
+			height: var(--dv-icon-lg-size);
+			border: var(--dv-border-pressed-width) solid
+				var(--dv-color-border-default);
+			border-radius: 50%;
+			background-color: var(--dv-color-surface-card);
+		}
+
+		&:focus-visible {
+			outline: none;
+		}
+
+		&:focus-visible::-webkit-slider-thumb {
+			box-shadow: var(--dv-shadow-focus);
+		}
+
+		&:focus-visible::-moz-range-thumb {
+			box-shadow: var(--dv-shadow-focus);
+		}
+	}
+
+	.dv-button {
+		width: 100%;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Category chip + wardrobe filters — components/wardrobe-filters.php
+   (Figma 14:364 + 14:366, screen 05: label left, count right)
+   -------------------------------------------------------------------------- */
+.dv-wardrobe-filters {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--dv-space-8);
+}
+
+.dv-category-chip {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--dv-space-8);
+	min-height: var(--dv-control-md-height);
+	/* 12px padding minus the 1px border kept on every state (no layout jump) */
+	padding: calc(var(--dv-space-12) - var(--dv-border-width));
+	border: var(--dv-border-width) solid transparent;
+	border-radius: var(--dv-radius-pill);
+	background-color: var(--dv-color-surface-subtle);
+	color: var(--dv-color-text-primary);
+	text-decoration: none;
+	cursor: pointer;
+
+	.label {
+		font-family: var(--dv-type-label-family);
+		font-size: var(--dv-type-label-size);
+		line-height: var(--dv-type-label-line-height);
+		letter-spacing: var(--dv-type-label-tracking);
+		font-weight: var(--dv-type-label-weight);
+	}
+
+	.count {
+		flex-shrink: 0;
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+	}
+
+	&:hover {
+		border-color: var(--dv-color-border-input);
+	}
+
+	&:focus-visible {
+		outline: none;
+		box-shadow: var(--dv-shadow-focus);
+	}
+
+	/* Active category: pastel fill AND an outline */
+	&[aria-current="page"],
+	&[aria-pressed="true"] {
+		background-color: var(--dv-color-surface-brand);
+		border-color: var(--dv-color-border-default);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Category select — Tier A, markup in addItem.php / editItem.php (Figma 14:368)
+   Native <select> + chevron icon on top of it. Expected markup:
+
+   <div class="dv-category-select">
+       <label for="category"><?= $t['category_select_label'] ?></label>
+       <div class="control">
+           <select id="category" name="category" required
+               aria-invalid="true" aria-describedby="category-error">   (only on error)
+               <option value=""><?= $t['category_select_placeholder'] ?></option>
+               ...
+           </select>
+           <?= renderIcon('chevron-down', ['class' => 'chevron']) ?>
+       </div>
+       <p class="error" id="category-error">...</p>   (only on error)
+   </div>
+   -------------------------------------------------------------------------- */
+.dv-category-select {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-8);
+
+	label {
+		font-family: var(--dv-type-label-family);
+		font-size: var(--dv-type-label-size);
+		line-height: var(--dv-type-label-line-height);
+		letter-spacing: var(--dv-type-label-tracking);
+		font-weight: var(--dv-type-label-weight);
+		color: var(--dv-color-text-primary);
+	}
+
+	.control {
+		position: relative;
+	}
+
+	select {
+		-webkit-appearance: none;
+		appearance: none;
+		display: block;
+		width: 100%;
+		min-height: var(--dv-control-lg-height);
+		/* room on the right for the 24px chevron */
+		padding: var(--dv-space-16)
+			calc(var(--dv-space-16) + var(--dv-icon-lg-size) + var(--dv-space-12))
+			var(--dv-space-16) var(--dv-space-16);
+		border: var(--dv-border-width) solid var(--dv-color-surface-subtle);
+		border-radius: var(--dv-radius-control);
+		background-color: var(--dv-color-surface-card);
+		color: var(--dv-color-text-primary);
+		font-family: var(--dv-type-body-default-family);
+		font-size: var(--dv-type-body-default-size);
+		line-height: var(--dv-type-body-default-line-height);
+		letter-spacing: var(--dv-type-body-default-tracking);
+		font-weight: var(--dv-type-body-default-weight);
+		cursor: pointer;
+
+		&:hover {
+			border-color: var(--dv-color-border-input);
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--dv-shadow-focus);
+		}
+
+		&[aria-invalid="true"] {
+			border-color: var(--dv-color-status-error);
+		}
+
+		&:disabled {
+			opacity: var(--dv-opacity-disabled);
+			cursor: not-allowed;
+		}
+	}
+
+	.chevron {
+		position: absolute;
+		top: 50%;
+		right: var(--dv-space-16);
+		width: var(--dv-icon-lg-size);
+		height: var(--dv-icon-lg-size);
+		transform: translateY(-50%);
+		color: var(--dv-color-text-primary);
+		pointer-events: none; /* taps go through to the <select> */
+	}
+
+	.error {
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+		color: var(--dv-color-status-error);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Photo upload — components/photo-upload.php (Figma 14:370, screen 06)
+   States: empty (preview [hidden]) / filled (preview visible) and the
+   background-removal status #photo-status[data-state] + aria-busy on the card.
+   -------------------------------------------------------------------------- */
+.dv-photo-upload {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-12);
+	min-width: 0;
+	margin: 0;
+	padding: var(--dv-space-16);
+	border: 0;
+	border-radius: var(--dv-radius-card);
+	background-color: var(--dv-color-surface-card);
+
+	/* float makes the legend a normal flex item (no fieldset legend quirks) */
+	.title {
+		float: left;
+		width: 100%;
+		padding: 0;
+		font-family: var(--dv-type-label-family);
+		font-size: var(--dv-type-label-size);
+		line-height: var(--dv-type-label-line-height);
+		letter-spacing: var(--dv-type-label-tracking);
+		font-weight: var(--dv-type-label-weight);
+		color: var(--dv-color-text-primary);
+	}
+
+	.dropzone {
+		position: relative;
+		border-radius: var(--dv-radius-control);
+		background-color: var(--dv-color-surface-subtle);
+	}
+
+	/* The real file input: invisible, but focusable and still able to show
+	   the browser "required" message at the bottom of the dropzone. */
+	input[type="file"] {
+		position: absolute;
+		bottom: 0;
+		left: 50%;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+	}
+
+	/* Empty state: camera icon + "Appareil photo ou galerie" */
+	.placeholder {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--dv-space-8);
+		min-height: 180px; /* Figma: 330px card − title, button, hint and gaps */
+		padding: var(--dv-space-16);
+		text-align: center;
+		color: var(--dv-color-text-primary);
+		cursor: pointer;
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+
+		.icon {
+			width: 32px;
+			height: 32px;
+		}
+	}
+
+	.preview {
+		display: block;
+		width: 100%;
+		height: 180px;
+		object-fit: contain;
+		border-radius: var(--dv-radius-control);
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	/* Filled state: the photo replaces the camera placeholder */
+	.dropzone:has(.preview:not([hidden])) {
+		background-color: transparent;
+
+		.placeholder {
+			display: none;
+		}
+	}
+
+	.dv-button {
+		width: 100%;
+		cursor: pointer;
+	}
+
+	.when-filled {
+		display: none;
+	}
+
+	&:has(.preview:not([hidden])) {
+		.when-empty {
+			display: none;
+		}
+
+		.when-filled {
+			display: inline;
+		}
+	}
+
+	/* Keyboard focus is on the hidden input: show the ring on the button */
+	&:has(input[type="file"]:focus-visible) .dv-button {
+		box-shadow: var(--dv-shadow-focus);
+	}
+
+	/* While the background is being removed, block a second upload */
+	&[aria-busy="true"] .dv-button {
+		opacity: var(--dv-opacity-disabled);
+		pointer-events: none;
+	}
+
+	.status,
+	.hint {
+		font-family: var(--dv-type-caption-family);
+		font-size: var(--dv-type-caption-size);
+		line-height: var(--dv-type-caption-line-height);
+		letter-spacing: var(--dv-type-caption-tracking);
+		font-weight: var(--dv-type-caption-weight);
+		color: var(--dv-color-text-primary);
+	}
+
+	/* TODO: Figma only designs empty/filled/error; idle/loading/done are styled from tokens. */
+	.status {
+		display: flex;
+		align-items: center;
+		gap: var(--dv-space-8);
+
+		&[data-state="idle"] {
+			display: none;
+		}
+
+		&[data-state="loading"] {
+			color: var(--dv-color-text-secondary);
+
+			/* Spinning loading.svg, painted with the text colour through a mask */
+			&::before {
+				content: "";
+				width: var(--dv-icon-sm-size);
+				height: var(--dv-icon-sm-size);
+				flex-shrink: 0;
+				background-color: currentColor;
+				-webkit-mask: url("../img/icons/loading.svg") center / contain no-repeat;
+				mask: url("../img/icons/loading.svg") center / contain no-repeat;
+				animation: dv-photo-upload-spin 0.8s linear infinite;
+			}
+		}
+
+		&[data-state="error"] {
+			color: var(--dv-color-status-error);
+		}
+	}
+}
+
+@keyframes dv-photo-upload-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Empty wardrobe — components/wardrobe-empty.php (Figma 14:372, screen 04)
+   -------------------------------------------------------------------------- */
+.dv-wardrobe-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--dv-space-16);
+	padding: var(--dv-space-24);
+	border-radius: var(--dv-radius-card);
+	background-color: var(--dv-color-surface-subtle);
+	color: var(--dv-color-text-primary);
+
+	.icon {
+		width: 32px;
+		height: 32px;
+	}
+
+	.title {
+		font-family: var(--dv-type-heading-h2-family);
+		font-size: var(--dv-type-heading-h2-size);
+		line-height: var(--dv-type-heading-h2-line-height);
+		letter-spacing: var(--dv-type-heading-h2-tracking);
+		font-weight: var(--dv-type-heading-h2-weight);
+	}
+
+	.text {
+		font-family: var(--dv-type-body-small-family);
+		font-size: var(--dv-type-body-small-size);
+		line-height: var(--dv-type-body-small-line-height);
+		letter-spacing: var(--dv-type-body-small-tracking);
+		font-weight: var(--dv-type-body-small-weight);
+	}
+
+	.dv-button {
+		width: 100%;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Wardrobe add tile — Tier A, markup in wardrobe.php (Figma 14:768, screen 05)
+   Always the first tile of the gallery, same footprint as a garment tile.
+   Expected markup:
+
+   <a class="dv-wardrobe-add-tile" href="addItem.php">
+       <?= renderIcon('plus', ['class' => 'icon']) ?>
+       <span><?= $t['add_item'] ?></span>
+   </a>
+   -------------------------------------------------------------------------- */
+.dv-wardrobe-add-tile {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--dv-space-12);
+	height: 100%;
+	min-height: 212px; /* Figma: 165.5×212px, like a garment tile */
+	padding-inline: var(--dv-space-12);
+	border-radius: var(--dv-radius-control);
+	background-color: var(--dv-color-surface-subtle);
+	color: var(--dv-color-text-primary);
+	text-align: center;
+	text-decoration: none;
+	font-family: var(--dv-type-label-family);
+	font-size: var(--dv-type-label-size);
+	line-height: var(--dv-type-label-line-height);
+	letter-spacing: var(--dv-type-label-tracking);
+	font-weight: var(--dv-type-label-weight);
+
+	.icon {
+		width: 32px;
+		height: 32px;
+	}
+
+	&:hover {
+		background-color: var(--dv-color-action-tertiary-pressed);
+	}
+
+	&:focus-visible {
+		outline: none;
+		box-shadow: var(--dv-shadow-focus);
+	}
+}
+
+/* ===== D · Modals, demo banner, long text ===== */
+
+/* --------------------------------------------------------------------------
+   Modal backdrop shared by every native <dialog> of the app: brand black at
+   48% (Figma "Voile modal"). The <dialog> itself has no padding, so a click
+   that lands on it (and not on its child) is a click on the backdrop.
+   -------------------------------------------------------------------------- */
+.dv-confirm-dialog,
+.dv-piece-picker {
+	max-width: none;
+	max-height: calc(100dvh - 2 * var(--dv-space-24));
+	margin: auto;
+	padding: 0;
+	overflow-y: auto;
+	border: 0;
+	border-radius: var(--dv-radius-card);
+	background-color: var(--dv-color-surface-canvas);
+	color: var(--dv-color-text-primary);
+
+	&::backdrop {
+		background-color: color-mix(
+			in srgb,
+			var(--dv-palette-black) 48%,
+			transparent
+		);
+	}
+
+	h2 {
+		font-family: var(--dv-type-heading-h2-family);
+		font-size: var(--dv-type-heading-h2-size);
+		line-height: var(--dv-type-heading-h2-line-height);
+		letter-spacing: var(--dv-type-heading-h2-tracking);
+		font-weight: var(--dv-type-heading-h2-weight);
+	}
+
+	.dv-button {
+		width: 100%;
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Confirm dialog (Figma 110:2867) — components/confirm-dialog.php
+   -------------------------------------------------------------------------- */
+.dv-confirm-dialog {
+	width: min(
+		var(--dv-mobile-content-width),
+		calc(100% - 2 * var(--dv-mobile-safe-area))
+	);
+
+	.content {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-16);
+		padding: var(--dv-space-24);
+	}
+
+	.intro {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-8);
+
+		p {
+			color: var(--dv-color-text-secondary);
+		}
+	}
+
+	/* Garment variant: 72px photo, cut-out pieces stay whole */
+	.photo {
+		width: 72px;
+		height: 72px;
+		border-radius: 8px; /* Figma value, no radius token */
+		background-color: var(--dv-color-surface-subtle);
+		object-fit: contain;
+	}
+
+	.actions {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-4);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Piece picker (Figma 110:3356) + piece-picker-tile (110:3226)
+   Markup in generateOutfit.php, behaviour in js/generateOutfit.js.
+   -------------------------------------------------------------------------- */
+.dv-piece-picker {
+	width: min(358px, calc(100% - 2 * var(--dv-space-16)));
+
+	.content {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-16);
+		padding: var(--dv-space-24) var(--dv-space-16);
+	}
+
+	header {
+		display: flex;
+		align-items: flex-start;
+		gap: var(--dv-space-8);
+
+		h2 {
+			flex: 1;
+		}
+
+		/* White round close button */
+		.dv-icon-button {
+			background-color: var(--dv-color-surface-card);
+
+			svg {
+				width: var(--dv-icon-md-size);
+				height: var(--dv-icon-md-size);
+			}
+		}
+	}
+
+	.empty {
+		color: var(--dv-color-text-secondary);
+	}
+
+	/* Scrolls inside the card: 2 rows of 120px + 8px gap stay visible */
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-auto-rows: 120px;
+		gap: var(--dv-space-8);
+		max-height: 248px;
+		overflow-y: auto;
+		/* keeps the focus ring of the edge tiles visible inside the scroll box */
+		padding: var(--dv-focus-width);
+		margin: calc(-1 * var(--dv-focus-width));
+	}
+
+	.piece {
+		position: relative;
+		padding: var(--dv-space-4);
+		border: var(--dv-border-width) solid var(--dv-color-border-default);
+		border-radius: var(--dv-radius-control);
+		background-color: var(--dv-color-surface-card);
+		cursor: pointer;
+
+		img {
+			width: 100%;
+			height: 100%;
+			border-radius: var(--dv-radius-control);
+			object-fit: contain;
+		}
+
+		/* Check badge of the selected tile: ::before is the 24px brand circle,
+		   ::after the 16px check (icons/check.svg as a mask, painted in text colour). */
+		&::before,
+		&::after {
+			content: "";
+			position: absolute;
+			visibility: hidden;
+		}
+
+		&::before {
+			top: var(--dv-space-4);
+			right: var(--dv-space-4);
+			width: 24px;
+			height: 24px;
+			border-radius: 50%;
+			background-color: var(--dv-color-surface-brand);
+		}
+
+		&::after {
+			top: calc(var(--dv-space-4) + 4px);
+			right: calc(var(--dv-space-4) + 4px);
+			width: var(--dv-icon-sm-size);
+			height: var(--dv-icon-sm-size);
+			background-color: var(--dv-color-text-on-action);
+			mask: url("../img/icons/check.svg") center / contain no-repeat;
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--dv-shadow-focus);
+		}
+
+		/* Selected: tinted background, thicker ring and the check badge */
+		&[aria-pressed="true"] {
+			border-width: 1.5px; /* Figma value, between border and focus widths */
+			border-color: var(--dv-color-focus-ring);
+			background-color: var(--dv-color-surface-subtle);
+
+			&::before,
+			&::after {
+				visibility: visible;
+			}
+		}
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Demo banner (Figma 110:2235) — components/demo-banner.php
+   -------------------------------------------------------------------------- */
+.dv-demo-banner {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--dv-space-16);
+	padding: var(--dv-space-16) var(--dv-space-24);
+	border-radius: var(--dv-radius-card);
+	background-color: var(--dv-color-surface-subtle);
+	color: var(--dv-color-text-primary);
+	font-family: var(--dv-type-body-small-family);
+	font-size: var(--dv-type-body-small-size);
+	line-height: var(--dv-type-body-small-line-height);
+	letter-spacing: var(--dv-type-body-small-tracking);
+	font-weight: var(--dv-type-body-small-weight);
+
+	strong {
+		font-weight: var(--dv-font-weight-bold);
+	}
+}
+
+/* --------------------------------------------------------------------------
+   Long text page (Figma page-texte-long 110:3827) — components/long-text.php
+   -------------------------------------------------------------------------- */
+.dv-long-text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-24);
+	padding-block: var(--dv-space-16) var(--dv-space-32);
+
+	header {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-12);
+
+		p {
+			color: var(--dv-color-text-secondary);
+		}
+	}
+
+	section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--dv-space-8);
+	}
+
+	h1 {
+		font-family: var(--dv-type-heading-h1-family);
+		font-size: var(--dv-type-heading-h1-size);
+		line-height: var(--dv-type-heading-h1-line-height);
+		letter-spacing: var(--dv-type-heading-h1-tracking);
+		font-weight: var(--dv-type-heading-h1-weight);
+	}
+
+	h2 {
+		font-family: var(--dv-type-heading-h2-family);
+		font-size: var(--dv-type-heading-h2-size);
+		line-height: var(--dv-type-heading-h2-line-height);
+		letter-spacing: var(--dv-type-heading-h2-tracking);
+		font-weight: var(--dv-type-heading-h2-weight);
+	}
+}

@@ -10,7 +10,6 @@ $t = setAndGetTranslations();
 
 $seasonRepo = new SeasonRepository();
 $itemRepo  = new ItemRepository();
-$userRepo  = new UserRepository();
 
 $seasons = $seasonRepo->getAll();
 $errors  = [];
@@ -33,9 +32,8 @@ if ($item === null) {
 $isOwner = $itemRepo->isOwnedBy($itemId, $currentUserId);
 
 if (!$isOwner) {
-    // L'action est interdite : code 403 + message d'erreur (pas de redirection)
-    http_response_code(403);
-    $errors[] = $t['err_item_forbidden'];
+    header('Location: wardrobe.php');
+    exit;
 }
 
 // ---------------------------------------------------------------------------
@@ -44,7 +42,10 @@ if (!$isOwner) {
 $rawImg = $_FILES['photo'] ?? [];
 $tmpFile = $_POST['tmp_file'] ?? $item->getImgUrl();
 $category   = $_POST['category'] ?? $item->getCategory();
-$season_id  = isset($_POST['season_id']) ? (int) $_POST['season_id'] : $item->getSeason()->getId();
+// "all" = "Toutes saisons": saved as spring (1), kept as "all" to re-check the button after an error.
+$seasonChoice = $_POST['season_id'] ?? $item->getSeason()->getId();
+$seasonChoice = $seasonChoice === 'all' ? 'all' : (int) $seasonChoice;
+$season_id  = $seasonChoice === 'all' ? 1 : $seasonChoice;
 $hue        = isset($_POST['hue']) ? (int) $_POST['hue'] : (int) $item->getColor()->getHue();
 $saturation = isset($_POST['saturation']) ? (int) $_POST['saturation'] : (int) $item->getColor()->getSaturation();
 $brightness = isset($_POST['brightness']) ? (int) $_POST['brightness'] : (int) $item->getColor()->getBrightness();
@@ -53,7 +54,7 @@ $rate       = isset($_POST['rate']) ? (int) $_POST['rate'] : $item->getRate();
 // ---------------------------------------------------------------------------
 // 4. POST : vérifier puis enregistrer
 // ---------------------------------------------------------------------------
-if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['delete_item'])) {
         if ($itemRepo->deleteById($itemId)) {
             header('Location: wardrobe.php');
@@ -68,26 +69,14 @@ if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors = getInputErrors($rawImg, $tmpFile, $category, $season_id, $color, $rate);
 
         if (empty($errors)) {
-            $updatedItem = new Item($category, new Season($season_id), $color, $rate, $item->getImgUrl(), $itemId);
+            // The sent image goes in the Item: update() moves it if it differs from the stored one
+            $updatedItem = new Item($category, new Season($season_id), $color, $rate, $tmpFile, $itemId);
 
-            if ($itemRepo->update($updatedItem)) {
-                // Image unchanged : we can skip the move operation.
-                $imageChanged = $tmpFile !== $item->getImgUrl();
-                if (!$imageChanged) {
-                    header('Location: wardrobe.php');
-                    exit;
-                }
-
-                // Image changed : move the new image to the right folder
-                $userToken = $userRepo->getById($currentUserId)->getSecretToken();
-                if ($itemRepo->moveToActualImgPath(!empty($tmpFile) ? $tmpFile : $rawImg, $userToken, $itemId)) {
-                    header('Location: wardrobe.php');
-                    exit;
-                }
-                $errors[] = $t['error_image_move'];
-            } else {
-                $errors[] = $t['err_item_update'];
+            if ($itemRepo->update($updatedItem, $rawImg)) {
+                header('Location: wardrobe.php');
+                exit;
             }
+            $errors[] = $t['err_item_update'];
         }
     }
 }
@@ -99,96 +88,72 @@ if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php render('head', ['title' => $t['edit_item'], 'description' => $t['edit_item_description']]); ?>
 
 <body>
-    <link rel="stylesheet" href="css/colorPicker.css">
-    <header id="addItem-header">
-        <a href="wardrobe.php">
-            <span><?= htmlspecialchars($t['back']) ?></span>
-        </a>
-        <div>
-            <a href="?id=<?= $itemId ?>&lang=fr">FR</a> | <a href="?id=<?= $itemId ?>&lang=en">EN</a> | <a href="?id=<?= $itemId ?>&lang=de">DE</a>
-        </div>
-    </header>
-    <section id="hero">
-        <h1><?= htmlspecialchars($t['edit_item']) ?></h1>
+    <?php render('top-menu', ['backHref' => 'wardrobe.php', 'backLabel' => $t['nav_cancel'], 'backIcon' => 'close']); ?>
 
-        <!-- Affichage dynamique des erreurs -->
-        <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
+    <!-- Figma 06 · Modifier un vêtement (110:2970), same layout as 06 · Ajouter une pièce -->
+    <main class="dv-container item-form-page">
+        <div class="dv-page-heading">
+            <h1><?= htmlspecialchars($t['edit_item']) ?></h1>
+        </div>
+
+        <!-- Affichage dynamique des erreurs (aussi le message 403 si le vêtement n'est pas à l'utilisateur) -->
+        <?php if (!empty($errors)) { ?>
             <?php (new Message('error', $errors))->display(); ?>
         <?php } ?>
-    </section>
 
-    <?php if ($isOwner): ?>
-        <form method="post">
-            <button type="submit" name="delete_item"><?= htmlspecialchars($t['btn_delete']) ?></button>
-        </form>
+        <form method="post" enctype="multipart/form-data" class="item-form" id="item-form">
 
-        <form method="post" enctype="multipart/form-data" name="update_item">
+            <?php render('photo-upload', ['tmpFile' => $tmpFile, 'required' => false]); ?>
 
-            <div class="photo-upload">
-                <label for="photo"><?= htmlspecialchars($t['edit']) . " " . htmlspecialchars($t['photo']) ?></label> <!-- TODO: make translations robust (different words order in German) -->
-                <input type="file" id="photo" name="photo" accept="image/*">
-                <!-- Filled by addItem.js once the API returns the processed PNG path -->
-                <input type="hidden" id="tmp_file" name="tmp_file" value="<?= htmlspecialchars($tmpFile) ?>">
-
-                <!-- Preview + status shown after file selection -->
-                <p id="photo-status" data-state="<?= (!empty($tmpFile)) ? 'done' : 'idle' ?>"
-                    data-error="<?= htmlspecialchars($t['remove_background_error']) ?>"
-                    data-done="<?= htmlspecialchars($t['bg_removed']) ?>"
-                    data-loading="<?= htmlspecialchars($t['removing_background']) ?>"><?= ($tmpFile !== $item->getImgUrl()) ? htmlspecialchars($t['bg_removed']) : '' ?></p>
-                <img id="photo-preview" src="<?= htmlspecialchars($tmpFile) ?>" alt="<?= htmlspecialchars($t['preview']) ?>">
-            </div>
-
-            <div class="category-select">
-                <label for="category"><?= htmlspecialchars($t['type']) ?></label>
-                <select id="category" name="category" required>
-                    <option value=""><?= htmlspecialchars($t['choose']) ?></option>
-                    <?php foreach ($t['categories'] as $value => $label): ?>
-                        <option value="<?= htmlspecialchars($value) ?>" <?= $category === $value ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($label) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-
-            <div class="season-select">
-                <legend><?= htmlspecialchars($t['season']) ?></legend>
-                <?php foreach ($seasons as $season): ?>
-                    <input type="radio" name="season_id" value="<?= $season->getId() ?>" required <?= $season_id === $season->getId() ? "checked" : "" ?>>
-                    <label for="season_id"><?= htmlspecialchars($t['season_' . $season->getId()]) ?></label>
-                <?php endforeach; ?>
-            </div>
-
-            <div class="color-select">
-                <label><?= htmlspecialchars($t['color']) ?></label>
-                <div class="hsv-picker">
-                    <div class="zone" id="zone">
-                        <canvas id="carre" width="260" height="200"></canvas>
-                        <div class="rond" id="rond"></div>
-                    </div>
-
-                    <input type="range" id="h" name="hue" value="<?= htmlspecialchars($hue) ?>">
-                    <input type="hidden" id="s" name="saturation" value="<?= htmlspecialchars($saturation) ?>">
-                    <input type="hidden" id="v" name="brightness" value="<?= htmlspecialchars($brightness) ?>">
-
-                    <div class="apercu" id="apercu">
-                    </div>
+            <div class="dv-category-select">
+                <label for="category"><?= htmlspecialchars($t['category_select_label']) ?></label>
+                <div class="control">
+                    <select id="category" name="category" required>
+                        <option value=""><?= htmlspecialchars($t['category_select_placeholder']) ?></option>
+                        <?php foreach ($t['categories'] as $value => $label) { ?>
+                            <option value="<?= htmlspecialchars($value) ?>" <?= $category === $value ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+                        <?php } ?>
+                    </select>
+                    <?= renderIcon('chevron-down', ['class' => 'chevron']) ?>
                 </div>
             </div>
 
-            <div class="rate-select">
-                <label><?= htmlspecialchars($t['rating']) ?></label>
-                <p class="tip"><?= htmlspecialchars($t['rating_tip']) ?></p>
-                <?php for ($i = 1; $i <= 5; $i++): ?>
-                    <input type="radio" name="rate" value="<?= $i ?>" required <?= $rate === $i ? "checked" : "" ?>><span><?= $i ?>★</span>
-                <?php endfor; ?>
-            </div>
+            <?php render('season-select', ['seasons' => $seasons, 'selectedId' => $seasonChoice, 'required' => true, 'allSeasons' => true]); ?>
 
-            <button type="submit"><?= htmlspecialchars($t['btn_save']) ?></button>
+            <?php render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]); ?>
+
+            <?php render('item-rating', ['value' => $rate]); ?>
+
+            <div class="item-form-actions">
+                <button type="submit" name="update_item" class="dv-button primary md">
+                    <?= renderIcon('check') ?>
+                    <span><?= htmlspecialchars($t['btn_save']) ?></span>
+                </button>
+                <button type="submit" name="delete_item" class="dv-button tertiary destructive md" formnovalidate data-dialog="delete-item-dialog">
+                    <?= renderIcon('trash') ?>
+                    <span><?= htmlspecialchars($t['btn_delete']) ?></span>
+                </button>
+            </div>
         </form>
-    <?php endif; ?>
+    </main>
+
+    <?php render('confirm-dialog', [
+        'id' => 'delete-item-dialog',
+        'title' => $t['delete_item_title'],
+        'text' => $t['delete_item_text'],
+        'confirmLabel' => $t['btn_delete'],
+        'confirmName' => 'delete_item',
+        'destructive' => true,
+        'formId' => 'item-form',
+        'imageUrl' => $item->getImgUrl(),
+    ]); ?>
+
+    <?php render('bottom-navigation', ['active' => 'wardrobe']); ?>
     <?php render('footer'); ?>
     <script src="js/colorPicker.js"></script>
     <script src="js/addItem.js"></script>
+    <script src="js/itemRating.js"></script>
+    <script src="js/confirmDialog.js"></script>
 </body>
 
 </html>

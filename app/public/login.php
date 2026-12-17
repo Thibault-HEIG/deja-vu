@@ -6,7 +6,7 @@ require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 session_start();
 
 // Si l'utilisateur est déjà connecté, le rediriger vers l'accueil
-if (isset($_SESSION['user_id'])) {
+if (isset($_SESSION['user_id']) && ($_SESSION['role'] ?? 'demo') !== 'demo') {
     header('Location: index.php');
     exit();
 }
@@ -52,24 +52,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php render('head', ['title' => $t['login_title'], 'description' => $t['site_description']]); ?>
 
 <body>
-    <main>
-        <h1><?= $t['login_title'] ?></h1>
+    <?php render('top-menu', ['backHref' => 'welcome.php', 'logoHref' => 'welcome.php']); ?>
 
+    <main class="dv-container auth-page">
         <?php (new Message('error', $errors))->display(); ?>
 
-        <form method="post">
-            <label for="email"><?= $t['email'] ?></label>
-            <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" required autofocus>
+        <form class="dv-auth-box" method="post">
+            <div class="dv-auth-box-intro">
+                <h1><?= htmlspecialchars($t['login_title']) ?></h1>
+            </div>
 
-            <label for="password"><?= $t['password'] ?></label>
-            <input type="password" id="password" name="password" required>
+            <div class="dv-auth-box-fields">
+                <div class="dv-field">
+                    <label for="email"><?= htmlspecialchars($t['email']) ?></label>
+                    <input type="email" id="email" name="email" value="<?= htmlspecialchars($email) ?>" placeholder="<?= htmlspecialchars($t['email_placeholder']) ?>" autocomplete="email" required autofocus>
+                </div>
 
-            <button type="submit"><?= $t['btn_login'] ?></button>
+                <div class="dv-field">
+                    <label for="password"><?= htmlspecialchars($t['password']) ?></label>
+                    <div class="dv-password-field">
+                        <input type="password" id="password" name="password" placeholder="<?= htmlspecialchars($t['password_placeholder']) ?>" autocomplete="current-password" required>
+                        <button type="button" class="dv-password-toggle" aria-controls="password" aria-pressed="false" data-label-show="<?= htmlspecialchars($t['password_show']) ?>" data-label-hide="<?= htmlspecialchars($t['password_hide']) ?>" hidden><?= htmlspecialchars($t['password_show']) ?></button>
+                    </div>
+                </div>
+            </div>
+
+            <a class="dv-auth-box-link" href="forgotPassword.php"><?= htmlspecialchars($t['login_forgot_password']) ?></a>
+
+            <div class="dv-auth-box-actions">
+                <button class="dv-button primary" type="submit" data-label-loading="<?= htmlspecialchars($t['login_sending']) ?>"><?= htmlspecialchars($t['btn_login']) ?></button>
+                <div class="dv-auth-box-secondary">
+                    <a class="dv-button tertiary" href="register.php"><?= htmlspecialchars($t['register_link']) ?></a>
+                </div>
+            </div>
         </form>
-
-        <p><?= $t['no_account'] ?> <a href="register.php"><?= $t['register_link'] ?></a></p>
     </main>
+
     <?php render('footer'); ?>
+
+    <script src="js/passwordToggle.js"></script>
+    <script src="js/buttonLoading.js"></script>
 </body>
 
 </html>
