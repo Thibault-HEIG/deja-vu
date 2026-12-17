@@ -105,11 +105,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
     </main>
 
+    <?php render('hint-dialog'); ?>
+
     <?php render('bottom-navigation', ['active' => 'wardrobe']); ?>
     <?php render('footer'); ?>
     <script src="js/colorPicker.js"></script>
     <script src="js/addItem.js"></script>
     <script src="js/itemRating.js"></script>
+    <script src="js/hint.js"></script>
 </body>
 
 </html>

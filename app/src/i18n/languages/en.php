@@ -21,6 +21,8 @@ return [
     'status_success' => 'Done',
     'status_warning' => 'Heads up',
     'status_information' => 'Good to know',
+    'hint_open' => 'Help: %s',
+    'hint_close' => 'Got it',
 
     // Shared components: season-select, wardrobe filters, photo upload, empty wardrobe, category select, color picker
     'filter_categories' => 'Categories',
@@ -40,6 +42,7 @@ return [
     'rating_value' => 'Rating: %d out of 5',
     'rating_unrated' => 'Not rated yet',
     'rating_legend' => 'Preference',
+    'hint_rating' => 'Well-rated pieces show up more often in the outfits you compose.',
     'rating_option' => '%d out of 5',
     'outfit_preview_label' => 'Your outfit',
     'outfit_preview_empty' => 'Your outfit will show up here.',
@@ -99,6 +102,8 @@ return [
     'season' => 'Season',
     'season_preference' => 'Preferred season',
     'season_adapted' => 'Suitable season',
+    'hint_season_preference' => 'The outfit will favor the clothes best suited to this season.',
+    'hint_season_adapted' => 'Pick the ideal temperature to wear this piece.',
     'season_1' => 'Spring',
     'season_2' => 'Summer',
     'season_3' => 'Autumn',
@@ -106,6 +111,7 @@ return [
 
     // addItem.php: color-picker, item-rating and submit action
     'color' => 'Main color',
+    'hint_color' => 'If the piece has several colors, pick the one that stands out most. Our algorithm uses it to find pieces that go well with it.',
     'btn_add' => 'Add the piece',
 
     // generateOutfit.php: page heading and starting-piece button
@@ -118,6 +124,7 @@ return [
 
     // generateOutfit.php: harmony-range form group and submit action
     'harmony' => 'Harmony',
+    'hint_harmony' => 'Favor matching colors or matching seasons. In the middle, both count equally. Our algorithm is homemade, so a suggestion may sometimes be off.',
     'harmony_color' => 'Color',
     'harmony_season' => 'Season',
     'btn_compose_outfit' => 'Compose my outfit',

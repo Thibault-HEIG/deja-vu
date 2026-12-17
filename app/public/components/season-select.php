@@ -23,6 +23,9 @@
  *   - required   (bool)     Adds `required` to the radios. Default: false.
  *   - allSeasons (bool)     "adapted" mode: adds the "Toutes saisons" choice and
  *                           uses $t['season_adapted'] as default legend. Default: false.
+ *   - hint       (string)   Text of the "?" button next to the legend (components/hint.php).
+ *                           Default: $t['hint_season_adapted'] or $t['hint_season_preference'].
+ *                           The page must render('hint-dialog') and load js/hint.js.
  *
  * Example:
  *   render('season-select', ['seasons' => $seasons, 'selectedId' => $season_id, 'required' => true, 'allSeasons' => true]);
@@ -38,6 +41,7 @@ $optional   = $optional ?? false;
 $required   = $required ?? false;
 $allSeasons = $allSeasons ?? false;
 $legend     = $legend ?? ($allSeasons ? $t['season_adapted'] : $t['season_preference']);
+$hint       = $hint ?? ($allSeasons ? $t['hint_season_adapted'] : $t['hint_season_preference']);
 
 // Figma order: winter (4), spring (1), summer (2), autumn (3).
 $seasonOrder = [4, 1, 2, 3];
@@ -66,7 +70,10 @@ foreach ($seasons as $season) {
 ?>
 <fieldset class="dv-season-select">
     <legend>
-        <span class="label"><?= htmlspecialchars($legend) ?></span>
+        <span class="label">
+            <?= htmlspecialchars($legend) ?>
+            <?php render('hint', ['title' => $legend, 'text' => $hint]); ?>
+        </span>
         <?php if ($optional) { ?>
             <span class="hint"><?= htmlspecialchars($t['optional']) ?></span>
         <?php } ?>

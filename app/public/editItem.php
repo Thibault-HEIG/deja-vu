@@ -148,11 +148,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'imageUrl' => $item->getImgUrl(),
     ]); ?>
 
+    <?php render('hint-dialog'); ?>
+
     <?php render('bottom-navigation', ['active' => 'wardrobe']); ?>
     <?php render('footer'); ?>
     <script src="js/colorPicker.js"></script>
     <script src="js/addItem.js"></script>
     <script src="js/itemRating.js"></script>
+    <script src="js/hint.js"></script>
     <script src="js/confirmDialog.js"></script>
 </body>
 

@@ -21,6 +21,8 @@ return [
     'status_success' => 'Erledigt',
     'status_warning' => 'Achtung',
     'status_information' => 'Hinweis',
+    'hint_open' => 'Hilfe: %s',
+    'hint_close' => 'Verstanden',
 
     // Shared components: season-select, wardrobe filters, photo upload, empty wardrobe, category select, color picker
     'filter_categories' => 'Kategorien',
@@ -40,6 +42,7 @@ return [
     'rating_value' => 'Bewertung: %d von 5',
     'rating_unrated' => 'Noch nicht bewertet',
     'rating_legend' => 'Vorliebe',
+    'hint_rating' => 'Gut bewertete Teile kommen öfter in den Outfits vor, die du zusammenstellst.',
     'rating_option' => '%d von 5',
     'outfit_preview_label' => 'Dein Outfit',
     'outfit_preview_empty' => 'Hier erscheint dein Outfit.',
@@ -99,6 +102,8 @@ return [
     'season' => 'Jahreszeit',
     'season_preference' => 'Bevorzugte Jahreszeit',
     'season_adapted' => 'Passende Jahreszeit',
+    'hint_season_preference' => 'Das Outfit bevorzugt die Kleidung, die am besten zu dieser Jahreszeit passt.',
+    'hint_season_adapted' => 'Wähle die ideale Temperatur, um dieses Teil zu tragen.',
     'season_1' => 'Frühling',
     'season_2' => 'Sommer',
     'season_3' => 'Herbst',
@@ -106,6 +111,7 @@ return [
 
     // addItem.php: color-picker, item-rating and submit action
     'color' => 'Hauptfarbe',
+    'hint_color' => 'Hat das Teil mehrere Farben, wähle die vorherrschende. Unser Algorithmus nutzt sie, um passende Teile zu finden.',
     'btn_add' => 'Teil hinzufügen',
 
     // generateOutfit.php: page heading and starting-piece button
@@ -118,6 +124,7 @@ return [
 
     // generateOutfit.php: harmony-range form group and submit action
     'harmony' => 'Harmonie',
+    'hint_harmony' => 'Setze auf passende Farben oder passende Jahreszeiten. In der Mitte zählt beides gleich. Unser Algorithmus ist selbst gemacht, ein Vorschlag kann also mal danebenliegen.',
     'harmony_color' => 'Farbe',
     'harmony_season' => 'Jahreszeit',
     'btn_compose_outfit' => 'Mein Outfit zusammenstellen',
