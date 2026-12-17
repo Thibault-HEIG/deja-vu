@@ -1730,6 +1730,8 @@
 		margin: 0;
 		background: transparent;
 		cursor: pointer;
+		/* A finger on the slider only moves the thumb, never the page */
+		touch-action: none;
 
 		&::-webkit-slider-runnable-track {
 			height: 8px;
@@ -2161,6 +2163,84 @@
 		transform: translateY(-50%);
 		color: var(--dv-color-text-primary);
 		pointer-events: none; /* taps go through to the <select> */
+	}
+
+	/* Open list (Figma state=open). `appearance: base-select` lets CSS style
+	   the list of a real <select>: no JS, same keyboard and screen reader
+	   behaviour. Browsers without it keep their own native picker, so the
+	   rules below only apply where it is supported. */
+	@supports (appearance: base-select) {
+		select,
+		select::picker(select) {
+			appearance: base-select;
+		}
+
+		select {
+			/* base-select draws its own arrow: we keep the .chevron icon */
+			&::picker-icon {
+				display: none;
+			}
+
+			/* The list card: 8px below the field, same width */
+			&::picker(select) {
+				margin-top: var(--dv-space-8);
+				padding: var(--dv-space-8);
+				border: 0;
+				border-radius: var(--dv-radius-control);
+				background-color: var(--dv-color-surface-card);
+			}
+
+			/* "Choose a category" is only a placeholder: Figma's list shows
+			   the five categories. */
+			option[value=""] {
+				display: none;
+			}
+
+			option {
+				display: flex;
+				align-items: center;
+				gap: var(--dv-space-8);
+				min-height: 44px;
+				padding: var(--dv-space-12);
+				border-radius: 8px;
+				cursor: pointer;
+
+				/* Hover: half-strength subtle fill, so it never looks like the
+				   chosen row (which uses the full surface-subtle colour). */
+				&:hover:not(:checked) {
+					background-color: color-mix(in srgb, var(--dv-color-surface-subtle) 50%, transparent);
+				}
+
+				/* Keyboard: same focus ring as the closed field */
+				&:focus-visible {
+					outline: none;
+					box-shadow: var(--dv-shadow-focus);
+				}
+
+				&:checked {
+					background-color: var(--dv-color-surface-subtle);
+				}
+
+				/* Check mark of the chosen option, pushed to the right edge.
+				   The browser only shows ::checkmark on the :checked option. */
+				&::checkmark {
+					order: 1;
+					margin-left: auto;
+					content: "";
+					width: var(--dv-icon-lg-size);
+					height: var(--dv-icon-lg-size);
+					background-color: currentColor;
+					mask: url("../img/icons/check.svg") center / contain no-repeat;
+				}
+			}
+		}
+
+		/* Chevron points up while the list is open (Figma state=open).
+		   Repeats translateY(-50%): the `rotate` property would apply before
+		   `transform` and flip the centring shift downwards. */
+		.control:has(select:open) .chevron {
+			transform: translateY(-50%) rotate(180deg);
+		}
 	}
 
 	.error {
