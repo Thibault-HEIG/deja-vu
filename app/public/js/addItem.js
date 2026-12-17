@@ -89,5 +89,11 @@ async function resizeImage(file, max = 1200) {
 function setStatus(state, message) {
     photoStatus.textContent   = message;
     photoStatus.dataset.state = state;
+
+    // aria-busy tells screen readers (and the CSS) that the photo card is working.
+    const photoCard = photoStatus.closest('.dv-photo-upload');
+    if (photoCard) {
+        photoCard.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+    }
 }
 

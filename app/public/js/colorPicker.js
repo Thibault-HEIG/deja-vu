@@ -70,7 +70,10 @@ function dessinerTeinte() {
         const teinte = LIMITES.h[0] + (LIMITES.h[1] - LIMITES.h[0]) * i / 12;
         couleurs.push(css(hsvToRgb(teinte, 100, 100)));
     }
-    hInput.style.background = 'linear-gradient(to right, ' + couleurs.join(', ') + ')';
+    // On range le dégradé dans une variable CSS : components.css l'utilise
+    // pour peindre la piste du curseur (.dv-color-picker .hue), sans toucher
+    // à la zone cliquable de 44px.
+    hInput.style.setProperty('--hue-gradient', 'linear-gradient(to right, ' + couleurs.join(', ') + ')');
 }
 // Met à jour l'affichage avec la couleur actuelle
 function afficher() {
@@ -125,3 +128,27 @@ hInput.addEventListener('input', function () {
 dessinerTeinte();
 dessinerCarre();
 afficher();
+
+// -- Closed / open states (Figma color-picker 14:1372) --
+// PHP renders the picker open so it works without JavaScript; we close it here.
+// The swatch button opens or closes the controls; "Choisir cette couleur" closes
+// them. The colour itself is already saved in the hidden inputs while you move.
+const swatchButton = document.getElementById('apercu');
+const colorControls = document.getElementById('color-controls');
+const colorConfirmButton = document.getElementById('color-confirm');
+
+function setColorPickerOpen(isOpen) {
+    colorControls.hidden = !isOpen;
+    swatchButton.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+
+swatchButton.addEventListener('click', function () {
+    setColorPickerOpen(colorControls.hidden);
+});
+
+colorConfirmButton.addEventListener('click', function () {
+    setColorPickerOpen(false);
+    swatchButton.focus(); // the confirm button disappears: keep the focus nearby
+});
+
+setColorPickerOpen(false);

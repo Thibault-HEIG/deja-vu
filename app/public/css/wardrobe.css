@@ -1,0 +1,28 @@
+/* ==========================================================================
+   wardrobe.css — page layout for wardrobe.php
+   (Figma 05 · Garde-robe). Components (.dv-*) are styled in components.css:
+   this file only places them on the page.
+   ========================================================================== */
+
+/* Page body: heading, then filters + gallery (Figma "Page body": 16px top, 24px bottom, 32px gap) */
+.wardrobe-page {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-32);
+	padding-top: var(--dv-space-16);
+	padding-bottom: var(--dv-space-24);
+}
+
+/* Filters above the gallery (Figma "Main experience": 24px gap) */
+.wardrobe-content {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dv-space-24);
+}
+
+/* Two equal columns of 165.5px tiles with a 12px gap; the add tile comes first */
+.wardrobe-gallery {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--dv-space-12);
+}
