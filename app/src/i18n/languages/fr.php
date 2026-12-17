@@ -26,7 +26,6 @@ return [
     'filter_categories' => 'Catégories',
     'photo_title' => 'Photo du vêtement',
     'photo_dropzone' => 'Appareil photo ou galerie',
-    'photo_choose' => 'Choisir une photo',
     'photo_change' => 'Changer la photo',
     'photo_hint' => 'Choisis une photo nette, sur fond uni.',
     'wardrobe_empty_title' => 'Ajoute ta première pièce.',
@@ -106,7 +105,7 @@ return [
     'season_4' => 'Hiver',
 
     // addItem.php: color-picker, item-rating and submit action
-    'color' => 'Couleur',
+    'color' => 'Couleur principale',
     'btn_add' => 'Ajouter la pièce',
 
     // generateOutfit.php: page heading and starting-piece button
@@ -287,7 +286,6 @@ return [
 
     // addItem.php / editItem.php: colour picker
     'color_change' => 'Changer la couleur',
-    'color_confirm' => 'Choisir cette couleur',
 
     // Demo pages: banner and leading links
     'demo_banner' => '%s : ces vêtements sont des exemples. Crée ton compte pour avoir tes propres habits.',

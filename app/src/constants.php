@@ -3,10 +3,13 @@
 const AVAILABLE_LANGUAGES = ['fr', 'en', 'de'];
 const DEFAULT_LANGUAGE = 'fr';
 
+// Couleurs qu'on peut choisir : seule source de ces limites.
+// databaseSecurity.php les utilise pour valider le formulaire, et
+// color-picker.php les transmet à colorPicker.js par des attributs data-*.
 const LIMITS = [
-    'h' => [0, 360],   // teinte en degrés
+    'h' => [0, 360], // teinte en degrés
     's' => [0, 70],  // saturation en %
-    'v' => [20, 90]   // luminosité en %
+    'v' => [10, 95], // luminosité en %
 ];
 
 // Types d'images autorisés : type MIME => extension
