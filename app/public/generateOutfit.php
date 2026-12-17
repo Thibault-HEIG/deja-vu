@@ -17,24 +17,26 @@ $t = setAndGetTranslations();
 $user = $userRepo->getById($currentUserId);
 
 $latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
-$errors   = [];
+$errors = [];
 
 $allItems = $itemRepo->getAllByUserIdAndCategory($user->getId());
 
+// -------------------------
 // Default values
+// -------------------------
 $seedItemId = isset($_POST['seed_item_id']) && $_POST['seed_item_id'] !== '' ? (int) $_POST['seed_item_id'] : null;
 $seedItem = null;
 $seasonHarmony = isset($_POST['harmony']) ? (float) $_POST['harmony'] : ($latestOutfit?->getSeasonHarmony() ?? 0.5);
 $colorHarmony = (float) 1.0 - $seasonHarmony;
-// The season is optional: after a POST without season, keep "no season" (null)
-// instead of falling back to the season of the latest outfit.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $seasonId = isset($_POST['season_id']) ? (int) $_POST['season_id'] : null;
 } else {
     $seasonId = $latestOutfit?->getSeasonWishId();
 }
 
+// -----------------------------------------------
 // Gestion de la soumission du formulaire
+// -----------------------------------------------
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $seedItem = isset($seedItemId) ? $itemRepo->getById($seedItemId) : null;

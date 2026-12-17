@@ -7,6 +7,10 @@ $t = setAndGetTranslations();
 
 $userId = verifyLogin();
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['logout'])) {
+    logoutUser('login.php');
+}
+
 // Refuser l'accès et afficher un message d'erreur avec un code 403 Forbidden
 http_response_code(403);
 ?>
@@ -33,8 +37,7 @@ http_response_code(403);
         <div class="error-actions">
             <a class="dv-button secondary" href="index.php"><?= htmlspecialchars($t['error_back_home']) ?></a>
 
-            <!-- "Changer de compte": logs out with the handler of account.php, which then opens login.php -->
-            <form method="post" action="account.php">
+            <form method="post">
                 <button class="dv-button tertiary" type="submit" name="logout"><?= htmlspecialchars($t['forbidden_switch_account']) ?></button>
             </form>
         </div>

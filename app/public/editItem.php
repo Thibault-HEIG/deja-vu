@@ -10,7 +10,6 @@ $t = setAndGetTranslations();
 
 $seasonRepo = new SeasonRepository();
 $itemRepo  = new ItemRepository();
-$userRepo  = new UserRepository();
 
 $seasons = $seasonRepo->getAll();
 $errors  = [];
@@ -33,9 +32,8 @@ if ($item === null) {
 $isOwner = $itemRepo->isOwnedBy($itemId, $currentUserId);
 
 if (!$isOwner) {
-    // L'action est interdite : code 403 + message d'erreur (pas de redirection)
-    http_response_code(403);
-    $errors[] = $t['err_item_forbidden'];
+    header('Location: wardrobe.php');
+    exit;
 }
 
 // ---------------------------------------------------------------------------
@@ -56,7 +54,7 @@ $rate       = isset($_POST['rate']) ? (int) $_POST['rate'] : $item->getRate();
 // ---------------------------------------------------------------------------
 // 4. POST : vérifier puis enregistrer
 // ---------------------------------------------------------------------------
-if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['delete_item'])) {
         if ($itemRepo->deleteById($itemId)) {
             header('Location: wardrobe.php');
@@ -71,26 +69,14 @@ if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors = getInputErrors($rawImg, $tmpFile, $category, $season_id, $color, $rate);
 
         if (empty($errors)) {
-            $updatedItem = new Item($category, new Season($season_id), $color, $rate, $item->getImgUrl(), $itemId);
+            // The sent image goes in the Item: update() moves it if it differs from the stored one
+            $updatedItem = new Item($category, new Season($season_id), $color, $rate, $tmpFile, $itemId);
 
-            if ($itemRepo->update($updatedItem)) {
-                // Image unchanged : we can skip the move operation.
-                $imageChanged = $tmpFile !== $item->getImgUrl();
-                if (!$imageChanged) {
-                    header('Location: wardrobe.php');
-                    exit;
-                }
-
-                // Image changed : move the new image to the right folder
-                $userToken = $userRepo->getById($currentUserId)->getSecretToken();
-                if ($itemRepo->moveToActualImgPath(!empty($tmpFile) ? $tmpFile : $rawImg, $userToken, $itemId)) {
-                    header('Location: wardrobe.php');
-                    exit;
-                }
-                $errors[] = $t['error_image_move'];
-            } else {
-                $errors[] = $t['err_item_update'];
+            if ($itemRepo->update($updatedItem, $rawImg)) {
+                header('Location: wardrobe.php');
+                exit;
             }
+            $errors[] = $t['err_item_update'];
         }
     }
 }
@@ -115,42 +101,40 @@ if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php (new Message('error', $errors))->display(); ?>
         <?php } ?>
 
-        <?php if ($isOwner) { ?>
-            <form method="post" enctype="multipart/form-data" class="item-form" id="item-form">
+        <form method="post" enctype="multipart/form-data" class="item-form" id="item-form">
 
-                <?php render('photo-upload', ['tmpFile' => $tmpFile, 'required' => false]); ?>
+            <?php render('photo-upload', ['tmpFile' => $tmpFile, 'required' => false]); ?>
 
-                <div class="dv-category-select">
-                    <label for="category"><?= htmlspecialchars($t['category_select_label']) ?></label>
-                    <div class="control">
-                        <select id="category" name="category" required>
-                            <option value=""><?= htmlspecialchars($t['category_select_placeholder']) ?></option>
-                            <?php foreach ($t['categories'] as $value => $label) { ?>
-                                <option value="<?= htmlspecialchars($value) ?>" <?= $category === $value ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
-                            <?php } ?>
-                        </select>
-                        <?= renderIcon('chevron-down', ['class' => 'chevron']) ?>
-                    </div>
+            <div class="dv-category-select">
+                <label for="category"><?= htmlspecialchars($t['category_select_label']) ?></label>
+                <div class="control">
+                    <select id="category" name="category" required>
+                        <option value=""><?= htmlspecialchars($t['category_select_placeholder']) ?></option>
+                        <?php foreach ($t['categories'] as $value => $label) { ?>
+                            <option value="<?= htmlspecialchars($value) ?>" <?= $category === $value ? 'selected' : '' ?>><?= htmlspecialchars($label) ?></option>
+                        <?php } ?>
+                    </select>
+                    <?= renderIcon('chevron-down', ['class' => 'chevron']) ?>
                 </div>
+            </div>
 
-                <?php render('season-select', ['seasons' => $seasons, 'selectedId' => $seasonChoice, 'required' => true, 'allSeasons' => true]); ?>
+            <?php render('season-select', ['seasons' => $seasons, 'selectedId' => $seasonChoice, 'required' => true, 'allSeasons' => true]); ?>
 
-                <?php render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]); ?>
+            <?php render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]); ?>
 
-                <?php render('item-rating', ['value' => $rate]); ?>
+            <?php render('item-rating', ['value' => $rate]); ?>
 
-                <div class="item-form-actions">
-                    <button type="submit" name="update_item" class="dv-button primary md">
-                        <?= renderIcon('check') ?>
-                        <span><?= htmlspecialchars($t['btn_save']) ?></span>
-                    </button>
-                    <button type="submit" name="delete_item" class="dv-button tertiary destructive md" formnovalidate data-dialog="delete-item-dialog">
-                        <?= renderIcon('trash') ?>
-                        <span><?= htmlspecialchars($t['btn_delete']) ?></span>
-                    </button>
-                </div>
-            </form>
-        <?php } ?>
+            <div class="item-form-actions">
+                <button type="submit" name="update_item" class="dv-button primary md">
+                    <?= renderIcon('check') ?>
+                    <span><?= htmlspecialchars($t['btn_save']) ?></span>
+                </button>
+                <button type="submit" name="delete_item" class="dv-button tertiary destructive md" formnovalidate data-dialog="delete-item-dialog">
+                    <?= renderIcon('trash') ?>
+                    <span><?= htmlspecialchars($t['btn_delete']) ?></span>
+                </button>
+            </div>
+        </form>
     </main>
 
     <?php render('confirm-dialog', [
@@ -166,12 +150,10 @@ if ($isOwner && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <?php render('bottom-navigation', ['active' => 'wardrobe']); ?>
     <?php render('footer'); ?>
-    <?php if ($isOwner) { ?>
-        <script src="js/colorPicker.js"></script>
-        <script src="js/addItem.js"></script>
-        <script src="js/itemRating.js"></script>
-        <script src="js/confirmDialog.js"></script>
-    <?php } ?>
+    <script src="js/colorPicker.js"></script>
+    <script src="js/addItem.js"></script>
+    <script src="js/itemRating.js"></script>
+    <script src="js/confirmDialog.js"></script>
 </body>
 
 </html>

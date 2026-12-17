@@ -13,7 +13,7 @@ $user = $userRepo->getById($userId);
 
 $errors = [];
 $successes = [];
-$deleteAccountError = ''; // wrong password in the "Supprimer mon compte" dialog
+$deleteAccountError = ''; // wrong password in the "Supprimer mon compte" dialog (JS)
 $name = $user->getName();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -56,9 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (isset($_POST['logout'])) {
-        session_destroy();
-        header('Location: login.php');
-        exit;
+        logoutUser('login.php');
     }
 
     // "Supprimer mon compte" dialog: the password is asked again before deleting.
@@ -70,9 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // TODO: UserRepository::deleteById() is not implemented yet (returns false).
             // It must also delete the user's outfits, items and photo folder first,
             // because the foreign keys of schema.sql have no ON DELETE CASCADE.
-            session_destroy();
-            header('Location: welcome.php');
-            exit;
+            logoutUser('welcome.php');
         } else {
             $errors[] = $t['err_account_delete'];
         }
@@ -97,9 +93,7 @@ $isAdmin = ($_SESSION['role'] ?? '') === 'admin';
     <main id="account" class="dv-container">
         <div class="dv-page-heading">
             <h1><?= htmlspecialchars($t['account_title']) ?></h1>
-            <?php if ($user->getEmail() !== '') { ?>
-                <p><?= htmlspecialchars($user->getEmail()) ?></p>
-            <?php } ?>
+            <p><?= !empty($user->getEmail()) ? htmlspecialchars($user->getEmail()) : '' ?></p>
         </div>
 
         <?php (new Message('error', $errors))->display(); ?>

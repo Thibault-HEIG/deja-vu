@@ -18,22 +18,23 @@ $category = $_GET['category'] ?? '';
 $allItems = $itemRepo->getAllByUserIdAndCategory($currentUserId);
 $clothesCount = count($allItems);
 
+// Fill table with keys
 $categoryCounts = ['all' => $clothesCount];
 foreach ($t['categories'] as $categoryKey => $categoryLabel) {
     $categoryCounts[$categoryKey] = 0;
 }
 
+// Displayed filtered items
 $items = [];
 foreach ($allItems as $item) {
-    if (isset($categoryCounts[$item->getCategory()])) {
-        $categoryCounts[$item->getCategory()]++;
-    }
+    $categoryCounts[$item->getCategory()]++;
+    
     if ($category === '' || $item->getCategory() === $category) {
         $items[] = $item;
     }
 }
 
-// "1 pièce" / "5 pièces"
+// Singular / Plural
 if ($clothesCount === 1) {
     $countLabel = sprintf($t['wardrobe_count_one'], $clothesCount);
 } else {
@@ -50,7 +51,9 @@ if ($clothesCount === 1) {
     <?php render('top-menu'); ?>
 
     <main class="dv-container wardrobe-page">
-        <?php if ($isDemo) { render('demo-banner'); } ?>
+        <?php if ($isDemo) {
+            render('demo-banner');
+        } ?>
 
         <div class="dv-page-heading">
             <h1><?= htmlspecialchars($t['my_wardrobe']) ?></h1>
@@ -64,7 +67,8 @@ if ($clothesCount === 1) {
             <div class="wardrobe-content">
                 <?php render('wardrobe-filters', ['current' => $category, 'counts' => $categoryCounts]); ?>
 
-                <?php // Demo: the shared wardrobe is read-only (no add tile, tiles are not links). ?>
+                <?php // Demo: the shared wardrobe is read-only (no add tile, tiles are not links). 
+                ?>
                 <div class="wardrobe-gallery">
                     <?php if (!$isDemo) { ?>
                         <a class="dv-wardrobe-add-tile" href="addItem.php">

@@ -83,6 +83,19 @@ function verifyAdmin(): void {
 }
 
 /**
+ * Logs the current user out completely, including the browser session cookie.
+ */
+function logoutUser(string $location): void {
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    session_destroy();
+    header('Location: ' . $location);
+    exit();
+}
+
+/**
  * True when the current session is the shared demo account.
  * Reads the role stored in the session at login/register/demo start (no DB query).
  */

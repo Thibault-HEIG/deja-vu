@@ -104,6 +104,7 @@ class ItemRepository extends Repository implements IDelete, IGet {
         return (int)$row['count'];
     }
 
+    // Category is optional.
     public function getAllByUserIdAndCategory(int $userId, string $category = ''): array {
 
         try {
@@ -163,9 +164,23 @@ class ItemRepository extends Repository implements IDelete, IGet {
         }
     }
 
-    /* Modifie un vêtement en base avec de nouvelles données.*/
-    public function update(Item $item): bool {
+    /**
+     * Modifie un vêtement en base avec de nouvelles données.
+     */
+    public function update(Item $newItem, array $rawUpload = []): bool {
         try {
+            $oldItem = $this->getById($newItem->getId());
+            $userToken = basename(dirname($oldItem->getImgUrl())); // "img/uploads/<token>/item_42.png" -> "<token>"
+
+            // If image changed, move it.
+            $newImage = $newItem->getImgUrl();
+            if ($newImage !== $oldItem->getImgUrl()) {
+                $source = $newImage !== '' ? $newImage : $rawUpload; // Use .png from API if available, else raw photo
+                if (!$this->moveToActualImgPath($source, $userToken, $newItem->getId())) {
+                    return false; // Failed to move the image
+                }
+            }
+
             $stmt = $this->pdo->prepare(
                 'UPDATE clothes
                  SET category = :category, season_id = :season_id, hue = :hue,
@@ -173,13 +188,13 @@ class ItemRepository extends Repository implements IDelete, IGet {
                  WHERE id = :id'
             );
             return $stmt->execute([
-                ':category'   => $item->getCategory(),
-                ':season_id'  => $item->getSeason()->getId(),
-                ':hue'        => $item->getColor()->getHue(),
-                ':saturation' => $item->getColor()->getSaturation(),
-                ':brightness' => $item->getColor()->getBrightness(),
-                ':user_rate'  => $item->getRate(),
-                ':id'         => $item->getId(),
+                ':category'   => $newItem->getCategory(),
+                ':season_id'  => $newItem->getSeason()->getId(),
+                ':hue'        => $newItem->getColor()->getHue(),
+                ':saturation' => $newItem->getColor()->getSaturation(),
+                ':brightness' => $newItem->getColor()->getBrightness(),
+                ':user_rate'  => $newItem->getRate(),
+                ':id'         => $newItem->getId(),
             ]);
         } catch (PDOException $exception) {
             throw $exception;

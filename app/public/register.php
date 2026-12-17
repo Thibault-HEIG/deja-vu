@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['username'] = $user->getName();
             $_SESSION['role'] = $user->getRole();
 
-            // Email - TODO : edit translations
+            // Email - TODO : edit email and translations
             $subject = "Welcome" . $user->getName();
             $htmlBody = "<h1>Coucou !</h1><p>Bienvenue sur l'app.</p>";
             $textBody = "Coucou ! Bienvenue sur l'app.";
@@ -111,8 +111,7 @@ $passwordsDiffer = in_array($t['err_password_match'], $errors, true);
 
             <?php // TODO: consent is not saved (no back-end). "required" only blocks the form in the browser. ?>
             <?php
-            // The two links are inserted into the translated sentence (%1$s, %2$s)
-            // because their position changes between languages.
+            // The two links are inserted into the translated sentence (%1$s, %2$s) because their position changes between languages.
             $termsLink = '<a href="terms.php">' . htmlspecialchars($t['terms_link']) . '</a>';
             $privacyLink = '<a href="privacy.php">' . htmlspecialchars($t['privacy_link']) . '</a>';
             ?>
