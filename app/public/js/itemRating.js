@@ -19,10 +19,11 @@ const ratingRows = document.querySelectorAll('.dv-item-rating .hearts');
 /**
  * Checks the radio of the heart under the horizontal position `clientX`.
  *
- * @param {HTMLElement} row     The ".hearts" container.
- * @param {number}      clientX Pointer position from the left of the window (px).
+ * @param {HTMLElement} row         The ".hearts" container.
+ * @param {number}      clientX     Pointer position from the left of the window (px).
+ * @param {string}      pointerType "mouse", "touch" or "pen" (from the pointer event).
  */
-function pickHeartAt(row, clientX) {
+function pickHeartAt(row, clientX, pointerType) {
     const labels = row.querySelectorAll('label');
 
     // Start with the first heart, then keep every heart whose left edge is
@@ -43,8 +44,12 @@ function pickHeartAt(row, clientX) {
         radio.checked = true;
         // Tell other scripts that the value changed, as a real click would.
         radio.dispatchEvent(new Event('change', { bubbles: true }));
-        // Keep keyboard users on the chosen heart (arrows continue from here).
-        radio.focus({ preventScroll: true });
+        // With a mouse, focus the chosen heart so the arrow keys continue
+        // from here. On touch there is no keyboard: focusing would only draw
+        // the focus ring around the heart.
+        if (pointerType === 'mouse') {
+            radio.focus({ preventScroll: true });
+        }
     }
 }
 
@@ -60,12 +65,12 @@ ratingRows.forEach(function (row) {
         // setPointerCapture() sends all next moves of this finger/mouse to
         // `row`, even if the pointer leaves it while sliding.
         row.setPointerCapture(event.pointerId);
-        pickHeartAt(row, event.clientX);
+        pickHeartAt(row, event.clientX, event.pointerType);
     });
 
     row.addEventListener('pointermove', function (event) {
         if (isSliding) {
-            pickHeartAt(row, event.clientX);
+            pickHeartAt(row, event.clientX, event.pointerType);
         }
     });
 

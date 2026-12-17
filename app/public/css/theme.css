@@ -287,7 +287,10 @@ body {
 	width: 100%;
 	max-width: var(--dv-mobile-navigation-width);
 	min-height: 100vh;
-	min-height: 100dvh;
+	/* svh = viewport height with the browser toolbar shown. It never changes
+	   while scrolling, unlike dvh, which follows the toolbar sliding in and
+	   out and so changes the page height in the middle of a scroll. */
+	min-height: 100svh;
 	margin-inline: auto;
 
 	font-family: var(--dv-font-family-ui);

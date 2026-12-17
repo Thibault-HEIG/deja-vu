@@ -112,8 +112,8 @@ $passwordsDiffer = in_array($t['err_password_match'], $errors, true);
             <?php // TODO: consent is not saved (no back-end). "required" only blocks the form in the browser. ?>
             <?php
             // The two links are inserted into the translated sentence (%1$s, %2$s) because their position changes between languages.
-            $termsLink = '<a href="terms.php">' . htmlspecialchars($t['terms_link']) . '</a>';
-            $privacyLink = '<a href="privacy.php">' . htmlspecialchars($t['privacy_link']) . '</a>';
+            $termsLink = '<a href="terms.php" target="_blank" rel="noopener">' . htmlspecialchars($t['terms_link']) . '</a>';
+            $privacyLink = '<a href="privacy.php" target="_blank" rel="noopener">' . htmlspecialchars($t['privacy_link']) . '</a>';
             ?>
             <label class="dv-checkbox">
                 <input type="checkbox" name="consent" required <?= isset($_POST['consent']) ? 'checked' : '' ?>>

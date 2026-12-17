@@ -87,6 +87,7 @@ Preserving clarity for HEIG-VD students is a **top priority**. Write explicit, s
 - **Keep scope tight:** Only modify files directly related to the task. Do not change `modele-de-donnees/schema.sql`, `.github/workflows/deploy.yml` or `compose.yaml`, and do not delete files, unless explicitly requested.
 - **Always ask before making a change to the back-end**. Developers must understand 100% of the back-end PHP code.
 - **Figma is the source of truth** for design. If you find contradictions or you are unsure of what to do, just ask. Or simply mention the choice you made if you're confident enough.
+- **Comments describe the code as it is, never its history.** Before writing a comment, ask: would it make sense to someone reading this file for the first time, who never saw the previous version or the bug? If not, delete it. The *what changed and why* belongs in the commit message, not the code.
 
 ## 6. Definition of Done
 

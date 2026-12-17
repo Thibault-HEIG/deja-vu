@@ -17,6 +17,9 @@
  * - 'legend'   (string) Visible group label. Default: $t['rating_legend'].
  * - 'required' (bool)   Adds `required` to the radios. Default: true.
  * - 'disabled' (bool)   Disables the whole group. Default: false.
+ *
+ * The legend has a "?" button (components/hint.php): the page must also
+ * render('hint-dialog') and load js/hint.js.
  */
 global $t;
 
@@ -27,7 +30,10 @@ $required = $required ?? true;
 $disabled = $disabled ?? false;
 ?>
 <fieldset class="dv-item-rating"<?= $disabled ? ' disabled' : '' ?>>
-    <legend><?= htmlspecialchars($legend) ?></legend>
+    <legend>
+        <?= htmlspecialchars($legend) ?>
+        <?php render('hint', ['title' => $legend, 'text' => $t['hint_rating']]); ?>
+    </legend>
     <div class="hearts">
         <?php for ($i = 1; $i <= 5; $i++) { ?>
             <?php $inputId = $name . '-' . $i; ?>

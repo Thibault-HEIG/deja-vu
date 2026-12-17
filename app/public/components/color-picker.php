@@ -22,6 +22,9 @@
  *
  * Example: render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]);
  *
+ * The title has a "?" button (components/hint.php): the page must also
+ * render('hint-dialog') and load js/hint.js.
+ *
  * CSS: .dv-color-picker in css/components.css.
  */
 global $t;
@@ -29,7 +32,12 @@ global $t;
 <div class="dv-color-picker" id="color-picker"
     data-saturation-min="<?= LIMITS['s'][0] ?>" data-saturation-max="<?= LIMITS['s'][1] ?>"
     data-brightness-min="<?= LIMITS['v'][0] ?>" data-brightness-max="<?= LIMITS['v'][1] ?>">
-    <p class="title" id="color-title"><?= htmlspecialchars($t['color']) ?></p>
+    <?php // The id sits on the <span>, not the <p>: the swatch's description stays
+          // "Couleur principale" and does not also read the "?" button. ?>
+    <p class="title">
+        <span id="color-title"><?= htmlspecialchars($t['color']) ?></span>
+        <?php render('hint', ['title' => $t['color'], 'text' => $t['hint_color']]); ?>
+    </p>
     <div class="box">
         <?php // TODO: Figma asks for a human-readable colour name ("Bleu clair") as the accessible
               // name of the button. There is no colour naming yet, so it reads "Changer la couleur". ?>

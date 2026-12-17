@@ -21,6 +21,8 @@ return [
     'status_success' => "C'est fait",
     'status_warning' => 'Attention',
     'status_information' => 'Information',
+    'hint_open' => "Aide\u{00A0}: %s",
+    'hint_close' => 'Compris',
 
     // Shared components: season-select, wardrobe filters, photo upload, empty wardrobe, category select, color picker
     'filter_categories' => 'Catégories',
@@ -40,6 +42,7 @@ return [
     'rating_value' => 'Note : %d sur 5',
     'rating_unrated' => 'Pas encore noté',
     'rating_legend' => 'Préférence',
+    'hint_rating' => 'Les pièces bien notées reviennent plus souvent dans les tenues que tu composes.',
     'rating_option' => '%d sur 5',
     'outfit_preview_label' => 'Ta tenue',
     'outfit_preview_empty' => 'Ta tenue apparaîtra ici.',
@@ -99,6 +102,8 @@ return [
     'season' => 'Saison',
     'season_preference' => 'Saison de préférence',
     'season_adapted' => 'Saison adaptée',
+    'hint_season_preference' => 'La tenue privilégiera les vêtements les plus adaptés à cette saison.',
+    'hint_season_adapted' => 'Choisis la température idéale pour porter ce vêtement.',
     'season_1' => 'Printemps',
     'season_2' => 'Été',
     'season_3' => 'Automne',
@@ -106,6 +111,7 @@ return [
 
     // addItem.php: color-picker, item-rating and submit action
     'color' => 'Couleur principale',
+    'hint_color' => "Si le vêtement a plusieurs couleurs, choisis celle qui domine. Notre algorithme s’en sert pour trouver les pièces qui vont bien avec.",
     'btn_add' => 'Ajouter la pièce',
 
     // generateOutfit.php: page heading and starting-piece button
@@ -118,6 +124,7 @@ return [
 
     // generateOutfit.php: harmony-range form group and submit action
     'harmony' => 'Harmonie',
+    'hint_harmony' => "Tu peux choisir si tu veux privilégier un accordage de couleur, ou une uniformité de saison. Sélectionne le centre pour un accordage équilibré. A noter que les algorithmes d'accordage sont développés par nos soins avec peu de moyens, il peut arriver que les propositions ne soient pas adaptées.",
     'harmony_color' => 'Couleur',
     'harmony_season' => 'Saison',
     'btn_compose_outfit' => 'Composer ma tenue',
