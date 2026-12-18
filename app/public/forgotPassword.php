@@ -24,6 +24,7 @@ $t = setAndGetTranslations();
 $errors = [];
 $requestSent = false;
 $email = $_POST['email'] ?? '';
+$user = new UserRepository()->getByEmail($email);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -32,8 +33,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // TODO: password reset back-end. If an account has this address:
         //   1. create a random token (bin2hex(random_bytes(32))), store its hash and an
         //      expiry date (e.g. 1 hour) for that user (needs a new table or columns);
-        //   2. send the e-mail of app/src/emails/passwordResetEmail.php with sendMail(),
-        //      linking to resetPassword.php?token=<token>.
+        //   2. send it: new EmailManager($user->getEmail())->send(new ResetPasswordEmail($user, $token));
+        //      ResetPasswordEmail builds the link to resetPassword.php itself.
         $requestSent = true;
     }
 }

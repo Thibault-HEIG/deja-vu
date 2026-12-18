@@ -313,11 +313,34 @@ return [
     'reset_expired_text' => 'Ce lien n’est plus valide. Demande un nouveau lien pour réinitialiser ton mot de passe.',
     'reset_request_new' => 'Demander un nouveau lien',
 
-    // Password reset e-mail (app/src/emails/passwordResetEmail.php)
+    // Emails: shared header and footer (app/src/emails/templates/partials)
+    'email_logo_alt' => 'Déjà-vu',
+    'email_footer_tagline' => 'La bonne tenue au bon moment.',
+    'email_footer_reason' => 'Tu reçois cet e-mail parce qu’un compte Déjà-vu utilise cette adresse.',
+
+    // Emails: welcome (app/src/emails/templates/welcome.php)
+    'welcome_email_subject' => 'Bienvenue sur Déjà-vu, %s',
+    'welcome_email_preheader' => 'Ton dressing est prêt. Trois étapes pour composer ta première tenue.',
+    'welcome_email_title' => 'Bienvenue, %s',
+    'welcome_email_intro' => 'Ton dressing Déjà-vu est prêt. Fini les matins devant une armoire pleine sans savoir quoi mettre : voici comment commencer.',
+    'welcome_email_steps' => [
+        ['title' => 'Photographie tes vêtements', 'text' => 'Prends chaque pièce en photo. L’arrière-plan est retiré automatiquement pour qu’elle ressorte bien.'],
+        ['title' => 'Décris chaque pièce', 'text' => 'Choisis sa catégorie, les saisons où tu la portes et ses couleurs principales.'],
+        ['title' => 'Compose ton outfit', 'text' => 'Choisis une pièce de départ si tu veux : Déjà-vu l’associe aux vêtements dont les couleurs et les saisons s’accordent le mieux.'],
+    ],
+    'welcome_email_button' => 'Ajouter ma première pièce',
+    'welcome_email_signoff' => 'À très vite dans ton dressing,',
+    'welcome_email_signature' => 'L’équipe Déjà-vu',
+
+    // Emails: password reset (app/src/emails/templates/resetPassword.php)
     'reset_email_subject' => 'Réinitialise ton mot de passe',
-    'reset_email_intro' => 'Tu as demandé à modifier le mot de passe de ton compte Déjà-vu.',
-    'reset_email_button' => 'Réinitialiser mon mot de passe',
-    'reset_email_ignore' => 'Si tu n’as pas demandé cette modification, tu peux ignorer ce message.',
+    'reset_email_preheader' => 'Utilise ce lien dans l’heure pour choisir un nouveau mot de passe.',
+    'reset_email_greeting' => 'Bonjour %s,',
+    'reset_email_intro' => 'Nous avons reçu une demande de réinitialisation du mot de passe de ton compte Déjà-vu. Clique sur le bouton ci-dessous pour en choisir un nouveau.',
+    'reset_email_button' => 'Choisir un nouveau mot de passe',
+    'reset_email_expiry' => 'Pour ta sécurité, ce lien expire dans 1 heure et ne fonctionne qu’une seule fois.',
+    'reset_email_fallback' => 'Le bouton ne fonctionne pas ? Copie ce lien dans ton navigateur :',
+    'reset_email_ignore' => 'Tu n’as rien demandé ? Tu peux ignorer cet e-mail : ton mot de passe reste inchangé.',
 
     // terms.php and privacy.php (Figma page-texte-long)
     'terms_title' => 'Conditions d’utilisation',
