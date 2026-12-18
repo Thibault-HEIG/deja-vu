@@ -43,7 +43,7 @@ $hasPhoto = !empty($tmpFile);
         aria-describedby="photo-hint photo-status"
         <?= ($required && !$hasPhoto) ? 'required' : '' ?>>
 
-    <!-- Filled by addItem.js once the API returns the processed PNG path -->
+    <!-- Path of the photo already stored. Emptied by addItem.js when a new photo is chosen. -->
     <input type="hidden" id="tmp_file" name="tmp_file" value="<?= htmlspecialchars($tmpFile) ?>">
 
     <label for="photo" class="dropzone">
