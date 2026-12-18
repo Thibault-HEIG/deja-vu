@@ -247,6 +247,53 @@
 }
 
 /* --------------------------------------------------------------------------
+   .dv-hint-button — small "?" next to a field label (components/hint.php).
+   No Figma master: built from .dv-icon-button, in the secondary text colour
+   so it stays quieter than the label. Sits inline in the label's text line.
+   -------------------------------------------------------------------------- */
+.dv-hint-button {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	vertical-align: middle;
+	/* Sized in em: the icon is as tall as the label's text (14px next to a
+	   label, 12px next to the harmony caption), smaller than any icon token.
+	   Buttons do not inherit font-size by default, hence `inherit`. */
+	font-size: inherit;
+	width: 1em;
+	height: 1em;
+	padding: 0;
+	border: 0;
+	border-radius: var(--dv-radius-pill);
+	background-color: transparent;
+	color: var(--dv-color-text-secondary);
+	cursor: pointer;
+
+	svg {
+		width: 1em;
+		height: 1em;
+	}
+
+	/* Invisible 44px touch target around the small button, so the "?" is easy
+	   to tap without making the label line taller. */
+	&::after {
+		content: "";
+		position: absolute;
+		inset: calc((1em - var(--dv-control-md-height)) / 2);
+	}
+
+	&:hover {
+		color: var(--dv-color-text-primary);
+	}
+
+	&:focus-visible {
+		outline: none;
+		box-shadow: var(--dv-shadow-focus);
+	}
+}
+
+/* --------------------------------------------------------------------------
    .dv-field — Figma "Field library" › text-field (14:496) + password-field
    (14:527). Markup:
      <div class="dv-field">
@@ -1027,13 +1074,13 @@
 		-webkit-tap-highlight-color: transparent;
 	}
 
-	svg {
+	label svg {
 		width: var(--dv-icon-lg-size);
 		height: var(--dv-icon-lg-size);
 		stroke-width: var(--dv-rating-stroke-default);
 	}
 
-	path {
+	label path {
 		vector-effect: non-scaling-stroke;
 	}
 
@@ -1615,7 +1662,10 @@
    progress fill. Expected markup:
 
    <div class="dv-harmony-range">
-       <label for="harmony" class="label"><?= $t['harmony'] ?></label>
+       <div class="heading">
+           <label for="harmony" class="label"><?= $t['harmony'] ?></label>
+           <?php render('hint', [...]); ?>
+       </div>
        <div class="endpoints" id="harmony-endpoints">
            <span><?= $t['color'] ?></span>
            <span><?= $t['season'] ?></span>
@@ -1628,6 +1678,15 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--dv-space-8);
+
+	/* Label + hint button (a <button> cannot sit inside the <label>) */
+	.heading {
+		display: flex;
+		align-items: center;
+		gap: var(--dv-space-4);
+		/* The "?" is sized in em: match it to the caption label beside it */
+		font-size: var(--dv-type-caption-size);
+	}
 
 	.label {
 		font-family: var(--dv-type-caption-family);
@@ -1671,6 +1730,8 @@
 		margin: 0;
 		background: transparent;
 		cursor: pointer;
+		/* A finger on the slider only moves the thumb, never the page */
+		touch-action: none;
 
 		&::-webkit-slider-runnable-track {
 			height: 8px;
@@ -2104,6 +2165,84 @@
 		pointer-events: none; /* taps go through to the <select> */
 	}
 
+	/* Open list (Figma state=open). `appearance: base-select` lets CSS style
+	   the list of a real <select>: no JS, same keyboard and screen reader
+	   behaviour. Browsers without it keep their own native picker, so the
+	   rules below only apply where it is supported. */
+	@supports (appearance: base-select) {
+		select,
+		select::picker(select) {
+			appearance: base-select;
+		}
+
+		select {
+			/* base-select draws its own arrow: we keep the .chevron icon */
+			&::picker-icon {
+				display: none;
+			}
+
+			/* The list card: 8px below the field, same width */
+			&::picker(select) {
+				margin-top: var(--dv-space-8);
+				padding: var(--dv-space-8);
+				border: 0;
+				border-radius: var(--dv-radius-control);
+				background-color: var(--dv-color-surface-card);
+			}
+
+			/* "Choose a category" is only a placeholder: Figma's list shows
+			   the five categories. */
+			option[value=""] {
+				display: none;
+			}
+
+			option {
+				display: flex;
+				align-items: center;
+				gap: var(--dv-space-8);
+				min-height: 44px;
+				padding: var(--dv-space-12);
+				border-radius: 8px;
+				cursor: pointer;
+
+				/* Hover: half-strength subtle fill, so it never looks like the
+				   chosen row (which uses the full surface-subtle colour). */
+				&:hover:not(:checked) {
+					background-color: color-mix(in srgb, var(--dv-color-surface-subtle) 50%, transparent);
+				}
+
+				/* Keyboard: same focus ring as the closed field */
+				&:focus-visible {
+					outline: none;
+					box-shadow: var(--dv-shadow-focus);
+				}
+
+				&:checked {
+					background-color: var(--dv-color-surface-subtle);
+				}
+
+				/* Check mark of the chosen option, pushed to the right edge.
+				   The browser only shows ::checkmark on the :checked option. */
+				&::checkmark {
+					order: 1;
+					margin-left: auto;
+					content: "";
+					width: var(--dv-icon-lg-size);
+					height: var(--dv-icon-lg-size);
+					background-color: currentColor;
+					mask: url("../img/icons/check.svg") center / contain no-repeat;
+				}
+			}
+		}
+
+		/* Chevron points up while the list is open (Figma state=open).
+		   Repeats translateY(-50%): the `rotate` property would apply before
+		   `transform` and flip the centring shift downwards. */
+		.control:has(select:open) .chevron {
+			transform: translateY(-50%) rotate(180deg);
+		}
+	}
+
 	.error {
 		font-family: var(--dv-type-caption-family);
 		font-size: var(--dv-type-caption-size);
@@ -2367,7 +2506,7 @@
 
 /* --------------------------------------------------------------------------
    Modal backdrop shared by every native <dialog> of the app: brand black at
-   48% (Figma "Voile modal"). The <dialog> itself has no padding, so a click
+   64%, darker than Figma "Voile modal" (48%) so the card stands out more. The <dialog> itself has no padding, so a click
    that lands on it (and not on its child) is a click on the backdrop.
    -------------------------------------------------------------------------- */
 .dv-confirm-dialog,
@@ -2385,7 +2524,7 @@
 	&::backdrop {
 		background-color: color-mix(
 			in srgb,
-			var(--dv-palette-black) 48%,
+			var(--dv-palette-black) 64%,
 			transparent
 		);
 	}
@@ -2581,7 +2720,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Long text page (Figma page-texte-long 110:3827) — components/long-text.php
+   Long text page (Figma long-text 110:3827) — components/long-text.php
    -------------------------------------------------------------------------- */
 .dv-long-text {
 	display: flex;
