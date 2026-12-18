@@ -96,7 +96,7 @@ $isAdmin = ($_SESSION['role'] ?? '') === 'admin';
             <p><?= !empty($user->getEmail()) ? htmlspecialchars($user->getEmail()) : '' ?></p>
         </div>
 
-        <?php (new Message('error', $errors))->display(); ?>
+        <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
         <?php (new Message('success', $successes))->display(); ?>
 
         <div class="account-settings">

@@ -134,8 +134,8 @@ return [
     'seed_picker_close' => 'Close',
     'seed_picker_empty' => 'Your wardrobe is still empty.',
 
-    // Error messages: form heading
-    'form_has_errors' => 'The form contains errors:',
+    // Error messages: title of the error box on form pages
+    'form_has_errors' => 'Check your details',
 
     // Error messages: addItem.php photo upload and background removal
     'remove_background_error' => 'Error while removing the background',
