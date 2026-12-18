@@ -1,18 +1,23 @@
-    // Limites : on ne pourra choisir que des couleurs entre ces valeurs
-const LIMITES = {
-    h: [0, 360],   // teinte en degrés
-    s: [0, 70],  // saturation en %
-    v: [20, 90]   // luminosité en %
-};
-
 // On récupère les éléments du HTML grâce à leur id
+const picker = document.getElementById('color-picker');
 const canvas = document.getElementById('carre');
 const ctx = canvas.getContext('2d');
 const zone = document.getElementById('zone');
 const rond = document.getElementById('rond');
+const swatchButton = document.getElementById('color-toggle'); // la boîte de couleur (aperçu)
 const hInput = document.getElementById('h');
 const sInput = document.getElementById('s');
 const vInput = document.getElementById('v');
+
+// Limites : on ne pourra choisir que des couleurs entre ces valeurs.
+// Elles viennent de PHP (constants.php), qui les écrit dans le HTML :
+// `dataset.saturationMin` lit l'attribut data-saturation-min (texte → Number).
+// La teinte reprend le min/max du curseur, eux aussi écrits par PHP.
+const LIMITES = {
+    h: [Number(hInput.min), Number(hInput.max)],                                  // teinte en degrés
+    s: [Number(picker.dataset.saturationMin), Number(picker.dataset.saturationMax)], // saturation en %
+    v: [Number(picker.dataset.brightnessMin), Number(picker.dataset.brightnessMax)]  // luminosité en %
+};
 
 // Utilise les valeurs du formulaire (édition) ou leurs valeurs par défaut (ajout)
 let h = Number.isFinite(Number(hInput.value)) ? Number(hInput.value) : LIMITES.h[0];
@@ -23,9 +28,6 @@ h = Math.min(LIMITES.h[1], Math.max(LIMITES.h[0], h));
 s = Math.min(LIMITES.s[1], Math.max(LIMITES.s[0], s));
 v = Math.min(LIMITES.v[1], Math.max(LIMITES.v[0], v));
 
-// Le curseur de teinte utilise les limites choisies
-hInput.min = LIMITES.h[0];
-hInput.max = LIMITES.h[1];
 hInput.value = h;
     
 // Convertit HSV (h : 0-360, s et v : 0-100) en [rouge, vert, bleu]
@@ -84,7 +86,7 @@ function afficher() {
     rond.style.top = (y * 100) + '%';
 
     // Couleur de l'aperçu
-    document.getElementById('apercu').style.background = css(hsvToRgb(h, s, v));
+    swatchButton.style.background = css(hsvToRgb(h, s, v));
 
     // Valeurs envoyées avec le formulaire
     document.getElementById('s').value = s;
@@ -130,25 +132,33 @@ dessinerCarre();
 afficher();
 
 // -- Closed / open states (Figma color-picker 14:1372) --
-// PHP renders the picker open so it works without JavaScript; we close it here.
-// The swatch button opens or closes the controls; "Choisir cette couleur" closes
-// them. The colour itself is already saved in the hidden inputs while you move.
-const swatchButton = document.getElementById('apercu');
+// The colour box opens the picker, "Choisir cette couleur" closes it.
+// The colour itself is already saved in the hidden inputs while you move, so
+// the confirm button only folds the picker back.
+// We don't use `hidden` here: it removes things instantly (display: none), so
+// nothing could animate. CSS grows/folds the picker from aria-expanded, and
+// `inert` makes the invisible layer unclickable and out of the tab order:
+// the swatch while open (the area covers it), the area and controls while closed.
+const confirmButton = document.getElementById('color-confirm');
 const colorControls = document.getElementById('color-controls');
-const colorConfirmButton = document.getElementById('color-confirm');
 
 function setColorPickerOpen(isOpen) {
-    colorControls.hidden = !isOpen;
+    zone.inert = !isOpen;
+    colorControls.inert = !isOpen;
+    swatchButton.inert = isOpen;
     swatchButton.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 }
 
+// Focus follows the user: to the hue slider on open, back to the colour box on
+// close (the focused button becomes inert, so the focus would otherwise be lost).
+// preventScroll: the slider is still folded when it gets the focus, the browser
+// would scroll to its not-yet-final position.
 swatchButton.addEventListener('click', function () {
-    setColorPickerOpen(colorControls.hidden);
+    setColorPickerOpen(true);
+    hInput.focus({ preventScroll: true });
 });
 
-colorConfirmButton.addEventListener('click', function () {
+confirmButton.addEventListener('click', function () {
     setColorPickerOpen(false);
-    swatchButton.focus(); // the confirm button disappears: keep the focus nearby
+    swatchButton.focus({ preventScroll: true });
 });
-
-setColorPickerOpen(false);

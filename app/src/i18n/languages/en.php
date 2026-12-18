@@ -21,12 +21,13 @@ return [
     'status_success' => 'Done',
     'status_warning' => 'Heads up',
     'status_information' => 'Good to know',
+    'hint_open' => 'Help: %s',
+    'hint_close' => 'Got it',
 
     // Shared components: season-select, wardrobe filters, photo upload, empty wardrobe, category select, color picker
     'filter_categories' => 'Categories',
     'photo_title' => 'Photo of the item',
     'photo_dropzone' => 'Camera or gallery',
-    'photo_choose' => 'Choose a photo',
     'photo_change' => 'Change the photo',
     'photo_hint' => 'Pick a sharp photo on a plain background.',
     'wardrobe_empty_title' => 'Add your first piece.',
@@ -41,6 +42,7 @@ return [
     'rating_value' => 'Rating: %d out of 5',
     'rating_unrated' => 'Not rated yet',
     'rating_legend' => 'Preference',
+    'hint_rating' => 'Well-rated pieces show up more often in the outfits you compose.',
     'rating_option' => '%d out of 5',
     'outfit_preview_label' => 'Your outfit',
     'outfit_preview_empty' => 'Your outfit will show up here.',
@@ -100,13 +102,16 @@ return [
     'season' => 'Season',
     'season_preference' => 'Preferred season',
     'season_adapted' => 'Suitable season',
+    'hint_season_preference' => 'The outfit will favor the clothes best suited to this season.',
+    'hint_season_adapted' => 'Pick the ideal temperature to wear this piece.',
     'season_1' => 'Spring',
     'season_2' => 'Summer',
     'season_3' => 'Autumn',
     'season_4' => 'Winter',
 
     // addItem.php: color-picker, item-rating and submit action
-    'color' => 'Color',
+    'color' => 'Main color',
+    'hint_color' => 'If the piece has several colors, pick the one that stands out most. Our algorithm uses it to find pieces that go well with it.',
     'btn_add' => 'Add the piece',
 
     // generateOutfit.php: page heading and starting-piece button
@@ -119,6 +124,7 @@ return [
 
     // generateOutfit.php: harmony-range form group and submit action
     'harmony' => 'Harmony',
+    'hint_harmony' => 'Favor matching colors or matching seasons. In the middle, both count equally. Our algorithm is homemade, so a suggestion may sometimes be off.',
     'harmony_color' => 'Color',
     'harmony_season' => 'Season',
     'btn_compose_outfit' => 'Compose my outfit',
@@ -287,7 +293,6 @@ return [
 
     // addItem.php / editItem.php: colour picker
     'color_change' => 'Change the colour',
-    'color_confirm' => 'Choose this colour',
 
     // Demo pages: banner and leading links
     'demo_banner' => '%s: these clothes are examples. Create your account to add your own.',
@@ -308,11 +313,34 @@ return [
     'reset_expired_text' => 'This link is no longer valid. Request a new link to reset your password.',
     'reset_request_new' => 'Request a new link',
 
-    // Password reset e-mail (app/src/emails/passwordResetEmail.php)
+    // Emails: shared header and footer (app/src/emails/templates/partials)
+    'email_logo_alt' => 'Déjà-vu',
+    'email_footer_tagline' => 'The right outfit at the right time.',
+    'email_footer_reason' => 'You are receiving this email because a Déjà-vu account uses this address.',
+
+    // Emails: welcome (app/src/emails/templates/welcome.php)
+    'welcome_email_subject' => 'Welcome to Déjà-vu, %s',
+    'welcome_email_preheader' => 'Your wardrobe is ready. Three steps to compose your first outfit.',
+    'welcome_email_title' => 'Welcome, %s',
+    'welcome_email_intro' => 'Your Déjà-vu wardrobe is ready. No more standing in front of a full closet with nothing to wear: here is how to get started.',
+    'welcome_email_steps' => [
+        ['title' => 'Photograph your clothes', 'text' => 'Take a picture of each piece. The background is removed automatically, so your item stands out.'],
+        ['title' => 'Describe each piece', 'text' => 'Choose its category, the seasons you wear it in and its main colors.'],
+        ['title' => 'Compose your outfit', 'text' => 'Pick a starting piece if you like: Déjà-vu pairs it with the clothes whose colors and seasons match best.'],
+    ],
+    'welcome_email_button' => 'Add my first piece',
+    'welcome_email_signoff' => 'See you soon in your wardrobe,',
+    'welcome_email_signature' => 'The Déjà-vu team',
+
+    // Emails: password reset (app/src/emails/templates/resetPassword.php)
     'reset_email_subject' => 'Reset your password',
-    'reset_email_intro' => 'You asked to change the password of your Déjà-vu account.',
-    'reset_email_button' => 'Reset my password',
-    'reset_email_ignore' => 'If you did not ask for this change, you can ignore this message.',
+    'reset_email_preheader' => 'Use this link within the next hour to choose a new password.',
+    'reset_email_greeting' => 'Hi %s,',
+    'reset_email_intro' => 'We received a request to reset the password of your Déjà-vu account. Click the button below to choose a new one.',
+    'reset_email_button' => 'Choose a new password',
+    'reset_email_expiry' => 'For your security, this link expires in 1 hour and works only once.',
+    'reset_email_fallback' => 'Button not working? Copy this link into your browser:',
+    'reset_email_ignore' => 'Didn’t ask for this? You can ignore this email: your password stays the same.',
 
     // terms.php and privacy.php (Figma page-texte-long)
     'terms_title' => 'Terms of use',

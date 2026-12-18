@@ -247,6 +247,53 @@
 }
 
 /* --------------------------------------------------------------------------
+   .dv-hint-button — small "?" next to a field label (components/hint.php).
+   No Figma master: built from .dv-icon-button, in the secondary text colour
+   so it stays quieter than the label. Sits inline in the label's text line.
+   -------------------------------------------------------------------------- */
+.dv-hint-button {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	vertical-align: middle;
+	/* Sized in em: the icon is as tall as the label's text (14px next to a
+	   label, 12px next to the harmony caption), smaller than any icon token.
+	   Buttons do not inherit font-size by default, hence `inherit`. */
+	font-size: inherit;
+	width: 1em;
+	height: 1em;
+	padding: 0;
+	border: 0;
+	border-radius: var(--dv-radius-pill);
+	background-color: transparent;
+	color: var(--dv-color-text-secondary);
+	cursor: pointer;
+
+	svg {
+		width: 1em;
+		height: 1em;
+	}
+
+	/* Invisible 44px touch target around the small button, so the "?" is easy
+	   to tap without making the label line taller. */
+	&::after {
+		content: "";
+		position: absolute;
+		inset: calc((1em - var(--dv-control-md-height)) / 2);
+	}
+
+	&:hover {
+		color: var(--dv-color-text-primary);
+	}
+
+	&:focus-visible {
+		outline: none;
+		box-shadow: var(--dv-shadow-focus);
+	}
+}
+
+/* --------------------------------------------------------------------------
    .dv-field — Figma "Field library" › text-field (14:496) + password-field
    (14:527). Markup:
      <div class="dv-field">
@@ -263,13 +310,14 @@
 	gap: var(--dv-space-8);
 	width: 100%;
 
+	/* Same "label" style (14/20 bold) as every other form label of the app */
 	label,
 	.dv-field-label {
-		font-family: var(--dv-type-form-label-family);
-		font-size: var(--dv-type-form-label-size);
-		line-height: var(--dv-type-form-label-line-height);
-		letter-spacing: var(--dv-type-form-label-tracking);
-		font-weight: var(--dv-type-form-label-weight);
+		font-family: var(--dv-type-label-family);
+		font-size: var(--dv-type-label-size);
+		line-height: var(--dv-type-label-line-height);
+		letter-spacing: var(--dv-type-label-tracking);
+		font-weight: var(--dv-type-label-weight);
 		color: var(--dv-color-text-primary);
 	}
 
@@ -988,11 +1036,11 @@
 
 	legend {
 		margin-bottom: var(--dv-space-12);
-		font-family: var(--dv-type-form-label-family);
-		font-size: var(--dv-type-form-label-size);
-		line-height: var(--dv-type-form-label-line-height);
-		letter-spacing: var(--dv-type-form-label-tracking);
-		font-weight: var(--dv-type-form-label-weight);
+		font-family: var(--dv-type-label-family);
+		font-size: var(--dv-type-label-size);
+		line-height: var(--dv-type-label-line-height);
+		letter-spacing: var(--dv-type-label-tracking);
+		font-weight: var(--dv-type-label-weight);
 		color: var(--dv-color-text-primary);
 	}
 
@@ -1026,13 +1074,13 @@
 		-webkit-tap-highlight-color: transparent;
 	}
 
-	svg {
+	label svg {
 		width: var(--dv-icon-lg-size);
 		height: var(--dv-icon-lg-size);
 		stroke-width: var(--dv-rating-stroke-default);
 	}
 
-	path {
+	label path {
 		vector-effect: non-scaling-stroke;
 	}
 
@@ -1614,7 +1662,10 @@
    progress fill. Expected markup:
 
    <div class="dv-harmony-range">
-       <label for="harmony" class="label"><?= $t['harmony'] ?></label>
+       <div class="heading">
+           <label for="harmony" class="label"><?= $t['harmony'] ?></label>
+           <?php render('hint', [...]); ?>
+       </div>
        <div class="endpoints" id="harmony-endpoints">
            <span><?= $t['color'] ?></span>
            <span><?= $t['season'] ?></span>
@@ -1627,6 +1678,15 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--dv-space-8);
+
+	/* Label + hint button (a <button> cannot sit inside the <label>) */
+	.heading {
+		display: flex;
+		align-items: center;
+		gap: var(--dv-space-4);
+		/* The "?" is sized in em: match it to the caption label beside it */
+		font-size: var(--dv-type-caption-size);
+	}
 
 	.label {
 		font-family: var(--dv-type-caption-family);
@@ -1670,6 +1730,8 @@
 		margin: 0;
 		background: transparent;
 		cursor: pointer;
+		/* A finger on the slider only moves the thumb, never the page */
+		touch-action: none;
 
 		&::-webkit-slider-runnable-track {
 			height: 8px;
@@ -1734,55 +1796,145 @@
 
 /* --------------------------------------------------------------------------
    Color picker (Figma 14:1372, closed/open) — components/color-picker.php
-   Card "Couleur" with a large swatch (a button that opens the controls), the
-   saturation/brightness area, the hue slider and "Choisir cette couleur".
+   Closed: a tall box filled with the colour. Open: the same box grows into
+   the saturation/brightness area, and the hue slider + confirm button unfold
+   below it.
    js/colorPicker.js sets the swatch colour, the cursor position and the
    --hue-gradient variable of #h (inline, because they are dynamic values),
-   and toggles `hidden` on .controls + aria-expanded on the swatch.
+   and toggles aria-expanded on .swatch + `inert` on .zone and .controls.
    -------------------------------------------------------------------------- */
 .dv-color-picker {
+	/* Fold/unfold timing. No motion token in Figma: kept local to the component. */
+	--fold-duration: 250ms;
+	/* Height of the closed colour box */
+	--closed-height: var(--dv-space-80);
+
 	display: flex;
 	flex-direction: column;
-	gap: var(--dv-space-16);
-	padding: var(--dv-space-24);
-	border-radius: var(--dv-radius-card);
-	background-color: var(--dv-color-surface-card);
+	gap: var(--dv-space-8);
 
+	/* Same text style as the other form labels on the page (.dv-category-select) */
 	.title {
-		font-family: var(--dv-type-form-label-family);
-		font-size: var(--dv-type-form-label-size);
-		line-height: var(--dv-type-form-label-line-height);
-		letter-spacing: var(--dv-type-form-label-tracking);
-		font-weight: var(--dv-type-form-label-weight);
+		font-family: var(--dv-type-label-family);
+		font-size: var(--dv-type-label-size);
+		line-height: var(--dv-type-label-line-height);
+		letter-spacing: var(--dv-type-label-tracking);
+		font-weight: var(--dv-type-label-weight);
 		color: var(--dv-color-text-primary);
 	}
 
-	/* Large selected colour (295×128px in Figma) — colour set by colorPicker.js */
-	.swatch {
-		width: 100%;
-		height: 128px;
-		border: var(--dv-border-width) solid var(--dv-color-border-input);
+	/* The swatch and the area are stacked in the same grid cell, so the box
+	   seems to turn into the picker. The row grows like the 0fr → 1fr trick
+	   below, but minmax() keeps it at least as tall as the closed box:
+	   - closed: minmax(80px, 0fr) → exactly 80px;
+	   - open:   minmax(80px, 1fr) → the area's own height (aspect ratio 2).
+	   overflow: hidden crops the area while the box is still short.
+	   The focus ring and hover border sit on the box (a box-shadow is not
+	   cut by its own overflow, but the button's would be). */
+	.box {
+		display: grid;
+		grid-template-rows: minmax(var(--closed-height), 0fr);
+		overflow: hidden;
 		border-radius: var(--dv-radius-control);
+		transition:
+			grid-template-rows var(--fold-duration) ease,
+			box-shadow var(--fold-duration) ease;
+
+		&:has(.swatch:hover) {
+			box-shadow: 0 0 0 var(--dv-border-width) var(--dv-color-border-input);
+		}
+
+		&:has(.swatch:focus-visible) {
+			box-shadow: var(--dv-shadow-focus);
+		}
+
+		> * {
+			grid-area: 1 / 1;
+			transition: opacity var(--fold-duration) ease;
+		}
+	}
+
+	/* Selected colour, full bleed — background set by colorPicker.js */
+	.swatch {
+		display: block;
+		width: 100%;
+		padding: 0;
+		border: 0;
 		background-color: var(--dv-color-surface-brand);
 		cursor: pointer;
 
 		&:focus-visible {
 			outline: none;
-			box-shadow: var(--dv-shadow-focus);
 		}
 	}
 
-	/* Open state. :not([hidden]) so `display: flex` never beats the hidden attribute. */
-	.controls:not([hidden]) {
-		display: flex;
-		flex-direction: column;
-		gap: var(--dv-space-16);
+	/* Fold/unfold of the slider + button. A height can't transition to `auto`,
+	   but a grid row can go from 0fr (nothing) to 1fr (the content's own
+	   height). The negative margin cancels the parent's gap while folded, so
+	   nothing is left below the box. */
+	.controls {
+		display: grid;
+		grid-template-rows: 0fr;
+		margin-top: calc(-1 * var(--dv-space-8));
+		opacity: 0;
+		transition:
+			grid-template-rows var(--fold-duration) ease,
+			margin-top var(--fold-duration) ease,
+			opacity var(--fold-duration) ease;
+
+		/* The only grid item: clips its content while the row is shorter.
+		   The focus-width margins leave room for the focus rings, which
+		   overflow: hidden would otherwise cut. */
+		> div {
+			display: flex;
+			flex-direction: column;
+			gap: var(--dv-space-12);
+			min-height: 0;
+			margin-inline: calc(-1 * var(--dv-focus-width));
+			overflow: hidden;
+
+			> * {
+				margin-inline: var(--dv-focus-width);
+			}
+
+			> :first-child {
+				margin-top: var(--dv-space-8);
+			}
+
+			> :last-child {
+				margin-bottom: var(--dv-focus-width);
+			}
+		}
 	}
 
-	/* Saturation (left → right) / brightness (top → bottom) area, square in Figma */
+	/* Open state */
+	&:has(.swatch[aria-expanded="true"]) {
+		.box {
+			grid-template-rows: minmax(var(--closed-height), 1fr);
+		}
+
+		.swatch {
+			opacity: 0;
+		}
+
+		.zone {
+			opacity: 1;
+		}
+
+		.controls {
+			grid-template-rows: 1fr;
+			margin-top: 0;
+			opacity: 1;
+		}
+	}
+
+	/* Saturation (left → right) / brightness (top → bottom) area.
+	   Invisible while closed (the swatch shows instead). */
 	.zone {
 		position: relative;
-		aspect-ratio: 1;
+		align-self: start; /* keeps its own height, the box crops it */
+		aspect-ratio: 2; /* matches the 320×160 canvas */
+		opacity: 0;
 		cursor: crosshair;
 		touch-action: none; /* lets the finger drag instead of scrolling the page */
 
@@ -1790,7 +1942,6 @@
 			display: block;
 			width: 100%;
 			height: 100%;
-			border-radius: 12px; /* Figma value, no radius token */
 		}
 	}
 
@@ -1811,9 +1962,8 @@
 		-webkit-appearance: none;
 		appearance: none;
 		display: block;
-		width: 100%;
 		height: var(--dv-control-md-height);
-		margin: 0;
+		margin-block: 0;
 		background: transparent;
 		cursor: pointer;
 
@@ -1865,8 +2015,8 @@
 		}
 	}
 
-	.dv-button {
-		width: 100%;
+	@media (prefers-reduced-motion: reduce) {
+		--fold-duration: 0ms;
 	}
 }
 
@@ -2015,6 +2165,84 @@
 		pointer-events: none; /* taps go through to the <select> */
 	}
 
+	/* Open list (Figma state=open). `appearance: base-select` lets CSS style
+	   the list of a real <select>: no JS, same keyboard and screen reader
+	   behaviour. Browsers without it keep their own native picker, so the
+	   rules below only apply where it is supported. */
+	@supports (appearance: base-select) {
+		select,
+		select::picker(select) {
+			appearance: base-select;
+		}
+
+		select {
+			/* base-select draws its own arrow: we keep the .chevron icon */
+			&::picker-icon {
+				display: none;
+			}
+
+			/* The list card: 8px below the field, same width */
+			&::picker(select) {
+				margin-top: var(--dv-space-8);
+				padding: var(--dv-space-8);
+				border: 0;
+				border-radius: var(--dv-radius-control);
+				background-color: var(--dv-color-surface-card);
+			}
+
+			/* "Choose a category" is only a placeholder: Figma's list shows
+			   the five categories. */
+			option[value=""] {
+				display: none;
+			}
+
+			option {
+				display: flex;
+				align-items: center;
+				gap: var(--dv-space-8);
+				min-height: 44px;
+				padding: var(--dv-space-12);
+				border-radius: 8px;
+				cursor: pointer;
+
+				/* Hover: half-strength subtle fill, so it never looks like the
+				   chosen row (which uses the full surface-subtle colour). */
+				&:hover:not(:checked) {
+					background-color: color-mix(in srgb, var(--dv-color-surface-subtle) 50%, transparent);
+				}
+
+				/* Keyboard: same focus ring as the closed field */
+				&:focus-visible {
+					outline: none;
+					box-shadow: var(--dv-shadow-focus);
+				}
+
+				&:checked {
+					background-color: var(--dv-color-surface-subtle);
+				}
+
+				/* Check mark of the chosen option, pushed to the right edge.
+				   The browser only shows ::checkmark on the :checked option. */
+				&::checkmark {
+					order: 1;
+					margin-left: auto;
+					content: "";
+					width: var(--dv-icon-lg-size);
+					height: var(--dv-icon-lg-size);
+					background-color: currentColor;
+					mask: url("../img/icons/check.svg") center / contain no-repeat;
+				}
+			}
+		}
+
+		/* Chevron points up while the list is open (Figma state=open).
+		   Repeats translateY(-50%): the `rotate` property would apply before
+		   `transform` and flip the centring shift downwards. */
+		.control:has(select:open) .chevron {
+			transform: translateY(-50%) rotate(180deg);
+		}
+	}
+
 	.error {
 		font-family: var(--dv-type-caption-family);
 		font-size: var(--dv-type-caption-size);
@@ -2031,6 +2259,7 @@
    background-removal status #photo-status[data-state] + aria-busy on the card.
    -------------------------------------------------------------------------- */
 .dv-photo-upload {
+	position: relative; /* anchors the invisible file input */
 	display: flex;
 	flex-direction: column;
 	gap: var(--dv-space-12);
@@ -2054,17 +2283,11 @@
 		color: var(--dv-color-text-primary);
 	}
 
-	.dropzone {
-		position: relative;
-		border-radius: var(--dv-radius-control);
-		background-color: var(--dv-color-surface-subtle);
-	}
-
 	/* The real file input: invisible, but focusable and still able to show
-	   the browser "required" message at the bottom of the dropzone. */
+	   the browser "required" message, centred under the dropzone. */
 	input[type="file"] {
 		position: absolute;
-		bottom: 0;
+		bottom: var(--dv-space-48);
 		left: 50%;
 		width: 1px;
 		height: 1px;
@@ -2072,7 +2295,7 @@
 	}
 
 	/* Empty state: camera icon + "Appareil photo ou galerie" */
-	.placeholder {
+	.dropzone {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -2080,6 +2303,8 @@
 		gap: var(--dv-space-8);
 		min-height: 180px; /* Figma: 330px card − title, button, hint and gaps */
 		padding: var(--dv-space-16);
+		border-radius: var(--dv-radius-control);
+		background-color: var(--dv-color-surface-subtle);
 		text-align: center;
 		color: var(--dv-color-text-primary);
 		cursor: pointer;
@@ -2107,36 +2332,28 @@
 		}
 	}
 
-	/* Filled state: the photo replaces the camera placeholder */
-	.dropzone:has(.preview:not([hidden])) {
-		background-color: transparent;
-
-		.placeholder {
-			display: none;
-		}
-	}
-
+	/* "Changer la photo": only once there is a photo */
 	.dv-button {
+		display: none;
 		width: 100%;
 		cursor: pointer;
 	}
 
-	.when-filled {
-		display: none;
-	}
-
+	/* Filled state: button, then the photo. The dropzone and the hint go away. */
 	&:has(.preview:not([hidden])) {
-		.when-empty {
+		.dropzone,
+		.hint {
 			display: none;
 		}
 
-		.when-filled {
-			display: inline;
+		.dv-button {
+			display: inline-flex;
 		}
 	}
 
-	/* Keyboard focus is on the hidden input: show the ring on the button */
-	&:has(input[type="file"]:focus-visible) .dv-button {
+	/* Keyboard focus is on the hidden input: show the ring on whichever
+	   label is visible (only one of them is displayed at a time) */
+	&:has(input[type="file"]:focus-visible) :is(.dropzone, .dv-button) {
 		box-shadow: var(--dv-shadow-focus);
 	}
 
@@ -2156,13 +2373,20 @@
 		color: var(--dv-color-text-primary);
 	}
 
-	/* TODO: Figma only designs empty/filled/error; idle/loading/done are styled from tokens. */
+	/* Advice, not status: muted like .dv-field-hint */
+	.hint {
+		color: var(--dv-color-text-secondary);
+	}
+
+	/* TODO: Figma only designs empty/filled/error; loading is styled from tokens.
+	   idle and done stay hidden: the photo itself shows that it worked
+	   (screen readers still hear "done" through role="status" when it changes). */
 	.status {
 		display: flex;
 		align-items: center;
 		gap: var(--dv-space-8);
 
-		&[data-state="idle"] {
+		&:is([data-state="idle"], [data-state="done"]) {
 			display: none;
 		}
 
@@ -2282,7 +2506,7 @@
 
 /* --------------------------------------------------------------------------
    Modal backdrop shared by every native <dialog> of the app: brand black at
-   48% (Figma "Voile modal"). The <dialog> itself has no padding, so a click
+   64%, darker than Figma "Voile modal" (48%) so the card stands out more. The <dialog> itself has no padding, so a click
    that lands on it (and not on its child) is a click on the backdrop.
    -------------------------------------------------------------------------- */
 .dv-confirm-dialog,
@@ -2300,7 +2524,7 @@
 	&::backdrop {
 		background-color: color-mix(
 			in srgb,
-			var(--dv-palette-black) 48%,
+			var(--dv-palette-black) 64%,
 			transparent
 		);
 	}
