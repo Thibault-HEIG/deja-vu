@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
-            <?php (new Message('error', $errors))->display(); ?>
+            <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
         <?php } ?>
 
         <form method="post" enctype="multipart/form-data" class="item-form">

@@ -60,7 +60,7 @@ Preserving clarity for HEIG-VD students is a **top priority**. Write explicit, s
 - **Classic, linear control flow:** Prefer readable `foreach` and standard `for ($i = 0; $i < count($arr); $i++)` loops over chained `array_map()` / `array_filter()` or arrow functions (`fn($x) => ...`). For `usort()`, write a standard anonymous `function ($a, $b) { ... }`.
 - **Explicit PDO queries:** Always use `$this->pdo->prepare(...)` with named placeholders (`:user_id`, `:category`), wrap database calls in `try / catch (PDOException $exception)`, and manually hydrate model entities (`new Item(...)`, `new Season(...)`, `new Color(...)`).
 - **Controller/view separation in public pages:** Put all `require_once`, repository calls, and `POST` handling above `?>`. Inside the HTML below, keep logic to simple `foreach` loops and `if` blocks, always escape output with `<?= htmlspecialchars(...) ?>`, and use `render('head', [...])` and `render('footer')` for shared partials.
-- **Keep constants centralized:** Put shared thresholds, HSV `LIMITS` (`h: [0, 360]`, `s: [0, 70]`, `v: [20, 90]`), allowed MIME types, and algorithm weights in `app/src/constants.php`.
+- **Keep constants centralized:** Put shared thresholds, HSV `LIMITS`, allowed MIME types, and algorithm weights in `app/src/constants.php`.
 
 ### B. JavaScript Conventions
 - **Plain, readable scripts:** Self-contained `.js` files per interactive page (`addItem.js`, `colorPicker.js`, `generateOutfit.js`) plus small progressive-enhancement UI scripts when shared across pages (e.g., slidable `itemRating.js`, password visibility toggle), loaded at the bottom of `<body>` with `<script src="js/..."></script>`. **No ES modules (`import`/`export`), no JS classes, no frameworks, no build step.**

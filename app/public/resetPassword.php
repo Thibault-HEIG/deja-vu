@@ -71,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tokenIsValid) {
                 </div>
             </div>
         <?php } else { ?>
-            <?php (new Message('error', $errors))->display(); ?>
+            <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
 
             <form class="dv-auth-box" method="post" action="resetPassword.php?token=<?= urlencode($token) ?>">
                 <div class="dv-auth-box-intro">

@@ -134,8 +134,8 @@ return [
     'seed_picker_close' => 'Schließen',
     'seed_picker_empty' => 'Dein Kleiderschrank ist noch leer.',
 
-    // Error messages: form heading
-    'form_has_errors' => 'Das Formular enthält Fehler:',
+    // Error messages: title of the error box on form pages
+    'form_has_errors' => 'Überprüfe deine Angaben',
 
     // Error messages: addItem.php photo upload and background removal
     'remove_background_error' => 'Fehler beim Entfernen des Hintergrunds',
