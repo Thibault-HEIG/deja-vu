@@ -78,7 +78,7 @@ clothes-match/
     │   │   └── admin.css               # Layout for admin.php
     │   ├── js/
     │   │   ├── buttonLoading.js        # Spinner (aria-busy) on the clicked submit button
-    │   │   ├── addItem.js              # Client-side resize + eager background-removal fetch + preview
+    │   │   ├── addItem.js              # Client-side resize + eager background-removal fetch + transparent border crop + preview
     │   │   ├── colorPicker.js          # Canvas-based HSV square + hue slider + hidden inputs sync + open/close
     │   │   ├── confirmDialog.js        # Opens confirm-dialog.php from buttons with data-dialog="<id>"
     │   │   ├── generateOutfit.js       # Starting-piece picker (<dialog>): mark a tile, then "Choisir"
