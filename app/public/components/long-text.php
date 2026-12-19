@@ -1,6 +1,6 @@
 <?php
 /**
- * long-text.php — long text page content (Figma "page-texte-long" 110:3827),
+ * long-text.php — long text page content (Figma "long-text" 110:3827),
  * used by terms.php and privacy.php.
  *
  * $data keys:

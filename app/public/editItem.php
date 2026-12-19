@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- Affichage dynamique des erreurs (aussi le message 403 si le vêtement n'est pas à l'utilisateur) -->
         <?php if (!empty($errors)) { ?>
-            <?php (new Message('error', $errors))->display(); ?>
+            <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
         <?php } ?>
 
         <form method="post" enctype="multipart/form-data" class="item-form" id="item-form">
@@ -148,11 +148,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'imageUrl' => $item->getImgUrl(),
     ]); ?>
 
+    <?php render('hint-dialog'); ?>
+
     <?php render('bottom-navigation', ['active' => 'wardrobe']); ?>
     <?php render('footer'); ?>
     <script src="js/colorPicker.js"></script>
     <script src="js/addItem.js"></script>
     <script src="js/itemRating.js"></script>
+    <script src="js/hint.js"></script>
     <script src="js/confirmDialog.js"></script>
 </body>
 

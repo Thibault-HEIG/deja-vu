@@ -78,7 +78,7 @@ clothes-match/
     │   │   └── admin.css               # Layout for admin.php
     │   ├── js/
     │   │   ├── buttonLoading.js        # Spinner (aria-busy) on the clicked submit button
-    │   │   ├── addItem.js              # Client-side resize + eager background-removal fetch + preview
+    │   │   ├── addItem.js              # Client-side resize + eager background-removal fetch + transparent border crop + preview
     │   │   ├── colorPicker.js          # Canvas-based HSV square + hue slider + hidden inputs sync + open/close
     │   │   ├── confirmDialog.js        # Opens confirm-dialog.php from buttons with data-dialog="<id>"
     │   │   ├── generateOutfit.js       # Starting-piece picker (<dialog>): mark a tile, then "Choisir"
@@ -98,9 +98,14 @@ clothes-match/
         ├── databaseSecurity.php        # Form input validation helpers (image, category, season, HSV, rate)
         ├── utilsFunctions.php          # Error handler, login verifier, auto class loader
         ├── emails/
-        │   └── passwordResetEmail.php  # HTML + text of the reset e-mail (inline styles: e-mail clients need them)
+        │   ├── Email.php               # Abstract e-mail: subject, HTML body, plain-text body
+        │   ├── EmailManager.php        # Sends Emails to one recipient over SMTP with PHPMailer (MAIL_* and FROM_EMAIL env vars)
+        │   ├── PHPMailer/              # Vendored PHPMailer library (no Composer)
+        │   ├── email-types/            # One class per e-mail (WelcomeEmail, ResetPasswordEmail): fills the template variables
+        │   └── templates/              # E-mail HTML (inline styles: e-mail clients need them); links built from APP_URL
+        │       └── partials/           # Shared header (logo, card) and footer (legal links, credit)
         ├── models/
-        │   ├── Color.php               # HSV color value object + isNeutral() softplus curve
+        │   ├── Color.php               # HSV color value object + toOklab() perceptual conversion
         │   ├── Season.php              # Season entity (id 1..4, name, avgTemperature, iconUrl)
         │   ├── Item.php                # Clothing item entity (id, category, color, season, user_rate, img_url)
         │   ├── Outfit.php              # Outfit entity (top, bottom, shoes, optional jacket/accessory + metadata)
@@ -114,8 +119,8 @@ clothes-match/
         │   └── UserRepository.php      # User lookup and secret_token retrieval
         ├── algorithm/
         │   ├── OutfitGenerator.php     # Core outfit selection engine
-        │   ├── ColorModel.php          # Pure-PHP RBF Kernel Ridge Regression evaluator
-        │   ├── model.json              # Exported scaler + dual_coef + X_fit support vectors
+        │   ├── ColorModel.php          # Pure-PHP linear model: weighted sum of 8 color-pair features
+        │   ├── model.json              # Exported scaler + 8 weights + intercept
         │   └── pipeline.ipynb          # Python training notebook for model.json
         └── i18n/
             ├── AGENTS.md               # Mandatory rules for translation files

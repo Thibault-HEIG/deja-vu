@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php render('top-menu', ['backHref' => 'welcome.php', 'logoHref' => 'welcome.php']); ?>
 
     <main class="dv-container auth-page">
-        <?php (new Message('error', $errors))->display(); ?>
+        <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
 
         <form class="dv-auth-box" method="post">
             <div class="dv-auth-box-intro">

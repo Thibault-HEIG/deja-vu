@@ -38,6 +38,10 @@ class SeasonRepository extends Repository implements IGet {
         return new Season((int)$row['id'], $row['name'], (int)$row['avg_temperature'], $row['icon_url']);
     }
 
+    public function getSeasonsIds(): array {
+        return ['spring' => 1, 'summer' => 2, 'autumn' => 3, 'winter' => 4]; // As stored in the database
+    }
+
     public function getMaxTemperatureDifference(): int {
         try {
             $stmt = $this->pdo->query("SELECT MAX(avg_temperature) AS max, MIN(avg_temperature) AS min FROM seasons;");

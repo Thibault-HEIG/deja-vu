@@ -10,8 +10,8 @@ require_once __DIR__ . '/../constants.php';
  * 2. For each remaining empty slot, score every candidate item against the
  *    items already chosen (the "context") using a weighted sum:
  *      totalScore = colorScore × colorWeight + seasonScore × seasonWeight + rateBonus
- * 3. Candidates are sorted by score, then one is picked using a temperature-
- *    weighted random selection (low temp → almost always the best, high → more random).
+ * 3. One candidate is picked using a temperature-weighted random selection
+ *    (low temp → almost always the best, high → more random).
  * 4. For optional categories (jacket, accessory), a fake "no item" candidate
  *    competes: if it wins, the slot stays empty.
  */
@@ -22,6 +22,7 @@ class OutfitGenerator {
     private ?Item $seedItem;
     private ?int $seasonWish; // temperature
     private ?int $seasonWishId; // id
+    private array $seasonsIds;
     private float $modelTemperature;
     private int $userId;
     private ColorModel $colorModel;
@@ -59,6 +60,7 @@ class OutfitGenerator {
         $this->seedItem = $seedItem;
         $this->seasonWishId = $seasonWishId;
         $this->seasonWish = isset($this->seasonWishId) ? $seasonRepo->getById($seasonWishId)->getAvgTemperature() : null;
+        $this->seasonsIds = $seasonRepo->getSeasonsIds();
         $this->modelTemperature = $modelTemperature;
         $this->maxTemperatureDifference = $seasonRepo->getMaxTemperatureDifference();
         $this->colorModel = new ColorModel(__DIR__ . '/model.json');
@@ -85,6 +87,15 @@ class OutfitGenerator {
                 continue; // already filled by seed
             }
 
+            // Summer: most outfits skip the jacket
+            $wantsSummer = $this->seasonWishId === $this->seasonsIds['summer'];
+            if ($category === 'jacket' && $wantsSummer) {
+                $randomNumber = mt_rand() / mt_getrandmax(); // between 0 and 1
+                if ($randomNumber > SUMMER_JACKET_PROBABILITY) {
+                    continue; // Skip chosing an item for 'jacket' slot
+                }
+            }
+
             // Context = every item already chosen in the outfit so far
             $context = [];
             foreach ($slots as $slotItem) {
@@ -96,6 +107,15 @@ class OutfitGenerator {
             // Fetch all items of this category owned by the user
             $itemRepo = new ItemRepository();
             $categoryItems = $itemRepo->getAllByUserIdAndCategory($this->userId, $category);
+
+            // No bottom or jacket of the opposite season
+            if (in_array($category, ['bottom', 'jacket'])) {
+                $allowedItems = $this->removeOppositeSeason($categoryItems);
+                // An outfit needs a bottom: if all of them are banned, keep them anyway
+                if ($category !== 'bottom' || !empty($allowedItems)) {
+                    $categoryItems = $allowedItems;
+                }
+            }
 
             // Score each candidate
             $candidates = [];
@@ -116,7 +136,9 @@ class OutfitGenerator {
             }
 
             // For optional categories, add a "no item" candidate with mediocre scores.
-            if (in_array($category, ['accessory', 'jacket'])) {
+            // In winter the jacket is not optional, unless there is none to pick.
+            $isJacketRequired = $category === 'jacket' && $this->seasonWishId === $this->seasonsIds['winter'] && !empty($candidates);
+            if (in_array($category, ['accessory', 'jacket']) && !$isJacketRequired) {
                 $candidates[] = [
                     'item'   => null,
                     'color'  => NULL_CANDIDATE,
@@ -131,12 +153,6 @@ class OutfitGenerator {
                     + $candidates[$i]['season'] * $this->seasonHarmonyWeight
                     + $candidates[$i]['rate']   * RATE_IMPORTANCE;
             }
-
-            // Sort descending by total score (best first).
-            // usort needs a comparison function.
-            usort($candidates, function ($a, $b) {
-                return $b['total'] - $a['total'];
-            });
 
             // Pick one item using temperature-weighted random selection
             $slots[$category] = $this->pickByTemperature($candidates);
@@ -160,7 +176,28 @@ class OutfitGenerator {
     }
 
     /**
-     * Pick a candidate from the sorted list.
+     * Removes winter items if the user wishes for summer, and summer items for winter.
+     * Any other wish (or none) keeps every item.
+     */
+    private function removeOppositeSeason(array $items): array {
+        $oppositeSeasonId = null;
+        if ($this->seasonWishId === $this->seasonsIds['summer']) {
+            $oppositeSeasonId = $this->seasonsIds['winter'];
+        } elseif ($this->seasonWishId === $this->seasonsIds['winter']) {
+            $oppositeSeasonId = $this->seasonsIds['summer'];
+        }
+
+        $allowedItems = [];
+        foreach ($items as $item) {
+            if ($item->getSeason()->getId() !== $oppositeSeasonId) {
+                $allowedItems[] = $item;
+            }
+        }
+        return $allowedItems;
+    }
+
+    /**
+     * Pick a candidate: the higher its score, the higher its chance.
      *
      * Each candidate's score is raised to a power that depends on temperature:
      *   power = temperature / (1 - temperature)
@@ -176,7 +213,13 @@ class OutfitGenerator {
 
         // temp ≈ 0 → always the best (and avoids division by zero)
         if ($this->modelTemperature <= 0.01) {
-            return $candidates[0]['item'];
+            $best = $candidates[0];
+            foreach ($candidates as $candidate) {
+                if ($candidate['total'] > $best['total']) {
+                    $best = $candidate;
+                }
+            }
+            return $best['item'];
         }
 
         // Higher power = bigger gap between good and bad scores
