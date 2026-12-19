@@ -7,7 +7,8 @@
     (1, 'Printemps', 20, '/icons/seasons/spring.svg'),                                                                      
     (2, 'Été', 30, '/icons/seasons/summer.svg'),                                                                      
     (3, 'Automne', 15, '/icons/seasons/autumn.svg'),                                                                      
-    (4, 'Hiver',  5, '/icons/seasons/winter.svg');                                                                                                                               
+    (4, 'Hiver',  5, '/icons/seasons/winter.svg');
+    -- 'name' column is actually never accessed because of translations. It's for human only.                                                                                                                              
                                                                                                                  
     -- --------------------------------------------------------                                                  
     -- 2. Utilisateurs                                                                                           
@@ -18,8 +19,7 @@
     (1, 'M & Mme Demo', '', '', '', 'demo'),
     (2, 'Alice', 'alice.martin@example.com', '$2y$12$e8Yk1m4gA27YnIuN2xZ/g.wZkQ52kC76F8M.G/Jk2X7x9wL40mYqK', 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p4', 'user'),                                                                               
     (3, 'Bob',   'bob.dupont@example.com',   '$2y$12$e8Yk1m4gA27YnIuN2xZ/g.wZkQ52kC76F8M.G/Jk2X7x9wL40mYqK', 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p5', 'user'),                                                                               
-    (4, 'Chloé',  'chloe.viret@example.com',  '$2y$12$e8Yk1m4gA27YnIuN2xZ/g.wZkQ52kC76F8M.G/Jk2X7x9wL40mYqK', 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6', 'user'),
-    (5, 'Loana',  'loana.babey@heig-vd.ch',  '$2y$12$e8Yk1m4gA27YnIuN2xZ/g.wZkQ52kC76F8M.G/Jk2X7x9wL40mYqK', 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p7', 'user');
+    (4, 'Chloé',  'chloe.viret@example.com',  '$2y$12$e8Yk1m4gA27YnIuN2xZ/g.wZkQ52kC76F8M.G/Jk2X7x9wL40mYqK', 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6', 'user');
   
     -- --------------------------------------------------------
     -- 3. Vêtements (clothes)
