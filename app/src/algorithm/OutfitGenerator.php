@@ -10,8 +10,8 @@ require_once __DIR__ . '/../constants.php';
  * 2. For each remaining empty slot, score every candidate item against the
  *    items already chosen (the "context") using a weighted sum:
  *      totalScore = colorScore × colorWeight + seasonScore × seasonWeight + rateBonus
- * 3. Candidates are sorted by score, then one is picked using a temperature-
- *    weighted random selection (low temp → almost always the best, high → more random).
+ * 3. One candidate is picked using a temperature-weighted random selection
+ *    (low temp → almost always the best, high → more random).
  * 4. For optional categories (jacket, accessory), a fake "no item" candidate
  *    competes: if it wins, the slot stays empty.
  */
@@ -154,13 +154,6 @@ class OutfitGenerator {
                     + $candidates[$i]['rate']   * RATE_IMPORTANCE;
             }
 
-            // Sort descending by total score (best first).
-            // usort needs an integer: <=> returns -1, 0 or 1, whereas subtracting two
-            // scores would give a decimal that PHP truncates to 0 ("equal").
-            usort($candidates, function ($a, $b) {
-                return $b['total'] <=> $a['total'];
-            });
-
             // Pick one item using temperature-weighted random selection
             $slots[$category] = $this->pickByTemperature($candidates);
         }
@@ -204,7 +197,7 @@ class OutfitGenerator {
     }
 
     /**
-     * Pick a candidate from the sorted list.
+     * Pick a candidate: the higher its score, the higher its chance.
      *
      * Each candidate's score is raised to a power that depends on temperature:
      *   power = temperature / (1 - temperature)
@@ -220,7 +213,13 @@ class OutfitGenerator {
 
         // temp ≈ 0 → always the best (and avoids division by zero)
         if ($this->modelTemperature <= 0.01) {
-            return $candidates[0]['item'];
+            $best = $candidates[0];
+            foreach ($candidates as $candidate) {
+                if ($candidate['total'] > $best['total']) {
+                    $best = $candidate;
+                }
+            }
+            return $best['item'];
         }
 
         // Higher power = bigger gap between good and bad scores
