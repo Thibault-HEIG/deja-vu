@@ -20,7 +20,7 @@
 - **Database:** **MariaDB 12** (`clothes_match` schema) accessed via a singleton `PDO` connection (`app/src/Database.php`) with prepared statements.
 - **Front-end:** Server-rendered **HTML5**, vanilla **CSS3** (native CSS nesting + `--dv-*` custom properties in `app/public/css/theme.css`, Google Fonts CDN for `Cormorant Garamond` and `DM Sans`), and vanilla **JavaScript** — **no npm, no bundler, no frontend frameworks**. Mobile-only (`390px` design reference; desktop responsiveness skipped).
 - **External API:** **ClearBackdrop** (`https://clearbackdrop.com/api/v1/remove-background`), called via a server-side PHP cURL proxy (`app/public/api/removeBackground.php`) to isolate clothing photos onto transparent PNGs.
-- **Color Harmony Engine:** An **RBF Kernel Ridge Regression** model trained offline in Python (`app/src/algorithm/pipeline.ipynb` from `app/data/ratings.csv`), exported as weights/support vectors to `app/src/algorithm/model.json`, and evaluated at runtime in pure PHP (`app/src/algorithm/ColorModel.php`) over 15 symmetric HSV features and a softplus neutral-color boundary (`Color::isNeutral()`).
+- **Color Harmony Engine:** A **linear (ridge regression) model** trained offline in Python (`app/src/algorithm/pipeline.ipynb` from `app/data/ratings.csv`), exported as 8 weights and a scaler to `app/src/algorithm/model.json`, and evaluated at runtime in pure PHP (`app/src/algorithm/ColorModel.php`) over 8 symmetric features computed in OKLab, a perceptual color space (`Color::toOklab()`). The OKLab constants and feature formulas exist in both the notebook and PHP and must stay identical.
 
 ### Local Docker Stack (`compose.yaml`)
 Start all local services with `docker compose up`:

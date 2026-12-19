@@ -133,9 +133,10 @@ class OutfitGenerator {
             }
 
             // Sort descending by total score (best first).
-            // usort needs a comparison function.
+            // usort needs an integer: <=> returns -1, 0 or 1, whereas subtracting two
+            // scores would give a decimal that PHP truncates to 0 ("equal").
             usort($candidates, function ($a, $b) {
-                return $b['total'] - $a['total'];
+                return $b['total'] <=> $a['total'];
             });
 
             // Pick one item using temperature-weighted random selection
