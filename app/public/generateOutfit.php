@@ -45,19 +45,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $errors = getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
 
     if (empty($errors)) {
-        $outfitGenerator = new OutfitGenerator(
-            $user->getId(),
-            $colorHarmony,
-            $seasonHarmony,
-            $seedItem,
-            $seasonId
-        );
         try {
+            $outfitGenerator = new OutfitGenerator(
+                $user->getId(),
+                $colorHarmony,
+                $seasonHarmony,
+                $seedItem,
+                $seasonId
+            );
             $outfit = $outfitGenerator->generateOutfit();
             $outfitRepo->insert($outfit);
             header('Location: index.php');
             exit;
-        } catch (RuntimeException $e) {
+        } catch (Exception $e) {
             $errors[] = $e->getMessage();
         }
     }
@@ -108,7 +108,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
 
                 <div class="dv-harmony-range">
-                    <?php // A <button> cannot go inside a <label>: both sit in .heading instead. ?>
+                    <?php // A <button> cannot go inside a <label>: both sit in .heading instead. 
+                    ?>
                     <div class="heading">
                         <label for="harmony" class="label"><?= htmlspecialchars($t['harmony']) ?></label>
                         <?php render('hint', ['title' => $t['harmony'], 'text' => $t['hint_harmony']]); ?>
