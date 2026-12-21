@@ -20,7 +20,7 @@
 - **Database:** **MariaDB 12** (`clothes_match` schema) accessed via a singleton `PDO` connection (`app/src/Database.php`) with prepared statements.
 - **Front-end:** Server-rendered **HTML5**, vanilla **CSS3** (native CSS nesting + `--dv-*` custom properties in `app/public/css/theme.css`, Google Fonts CDN for `Cormorant Garamond` and `DM Sans`), and vanilla **JavaScript** — **no npm, no bundler, no frontend frameworks**. Mobile-only (`390px` design reference; desktop responsiveness skipped).
 - **External API:** **ClearBackdrop** (`https://clearbackdrop.com/api/v1/remove-background`), called via a server-side PHP cURL proxy (`app/public/api/removeBackground.php`) to isolate clothing photos onto transparent PNGs.
-- **Color Harmony Engine:** An **RBF Kernel Ridge Regression** model trained offline in Python (`app/src/algorithm/pipeline.ipynb` from `app/data/ratings.csv`), exported as weights/support vectors to `app/src/algorithm/model.json`, and evaluated at runtime in pure PHP (`app/src/algorithm/ColorModel.php`) over 15 symmetric HSV features and a softplus neutral-color boundary (`Color::isNeutral()`).
+- **Color Harmony Engine:** A **linear (ridge regression) model** trained offline in Python (`app/src/algorithm/pipeline.ipynb` from `app/data/ratings.csv`), exported as 8 weights and a scaler to `app/src/algorithm/model.json`, and evaluated at runtime in pure PHP (`app/src/algorithm/ColorModel.php`) over 8 symmetric features computed in OKLab, a perceptual color space (`Color::toOklab()`). The OKLab constants and feature formulas exist in both the notebook and PHP and must stay identical.
 
 ### Local Docker Stack (`compose.yaml`)
 Start all local services with `docker compose up`:
@@ -40,6 +40,13 @@ Never hardcode secrets or commit `.env` / `.env.prod`. Apache receives `.env` vi
 - `DB_USER`
 - `DB_PASSWORD`
 - `BG_REMOVER_API` (ClearBackdrop API key used by `app/public/api/removeBackground.php`)
+- `APP_ENV` (`dev` locally; picks the fallback of `APP_URL` in `app/src/emails/Email.php`)
+- `APP_URL` (public URL of `app/public/`, **with trailing slash**: `http://localhost:8080/app/public/` locally, `https://deja-vu.nouveau-souffle.ch/` in production). Every link and the logo in emails start with it; never build those links from `$_SERVER['HTTP_HOST']`, which the browser controls.
+- `MAIL_HOST`, `MAIL_PORT` (`mailpit` / `1025` locally; Infomaniak SMTP over SSL, port `465`, in production)
+- `MAIL_AUTHENTICATION` (`false` for Mailpit; `true` also turns on SSL encryption in `EmailManager`)
+- `MAIL_USERNAME`, `MAIL_PASSWORD` (SMTP account, only read when `MAIL_AUTHENTICATION` is `true`)
+- `FROM_EMAIL` (sender address; falls back to `no-reply@mailpit.localhost`)
+- `FROM_NAME` (defined in `.env.prod` but not read yet: `EmailManager` always uses `Déjà-vu`)
 
 ### Deployment
 - GitHub Actions (`.github/workflows/deploy.yml`) deploys automatically via FTPS (`SamKirkland/FTP-Deploy-Action@v4.3.5`) to Infomaniak (`sites/deja-vu.nouveau-souffle.ch/`) on push to `main`, excluding repo metadata, docs, and local dev folders.

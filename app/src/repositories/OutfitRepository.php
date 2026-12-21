@@ -11,7 +11,7 @@ class OutfitRepository extends Repository implements IGet {
 
     public function getTotalCount(): int {
         try {
-            $row = $this->pdo->query('SELECT COUNT(*) AS total FROM results')->fetch();
+            $row = $this->pdo->query('SELECT COUNT(*) AS total FROM outfits')->fetch();
             return (int) $row['total'] ?? 0;
         } catch (PDOException $exception) {
             throw $exception;
@@ -21,7 +21,7 @@ class OutfitRepository extends Repository implements IGet {
     public function insert(Outfit $outfit): int {
         try {
             $stmt = $this->pdo->prepare(
-                'INSERT INTO results (id_top, id_bottom, id_shoes, id_jacket, id_accessory, season_harmony, seed_item_id, season_wish_id) ' .
+                'INSERT INTO outfits (id_top, id_bottom, id_shoes, id_jacket, id_accessory, season_harmony, seed_item_id, season_wish_id) ' .
                 'VALUES (:id_top, :id_bottom, :id_shoes, :id_jacket, :id_accessory, :season_harmony, :seed_item_id, :season_wish_id)'
             );
             $stmt->execute([
@@ -43,7 +43,7 @@ class OutfitRepository extends Repository implements IGet {
     #[Override]
     public function getById(int $id): ?Outfit {
         try {
-            $stmt = $this->pdo->prepare('SELECT * FROM results WHERE id = :id');
+            $stmt = $this->pdo->prepare('SELECT * FROM outfits WHERE id = :id');
             $stmt->execute([':id' => $id]);
             $row = $stmt->fetch();
         } catch (PDOException $exception) {
@@ -60,11 +60,11 @@ class OutfitRepository extends Repository implements IGet {
     public function getLatestByUserId(int $userId): ?Outfit {
         try {
             $stmt = $this->pdo->prepare('
-                SELECT results.*
-                FROM results
-                JOIN clothes ON results.id_top = clothes.id
-                WHERE clothes.user_id = :user_id
-                ORDER BY results.timestamp DESC, results.id DESC
+                SELECT outfits.*
+                FROM outfits
+                JOIN items ON outfits.id_top = items.id
+                WHERE items.user_id = :user_id
+                ORDER BY outfits.timestamp DESC, outfits.id DESC
                 LIMIT 1
             ');
             $stmt->execute([':user_id' => $userId]);
@@ -84,9 +84,9 @@ class OutfitRepository extends Repository implements IGet {
         try {
             $stmt = $this->pdo->prepare('
                 SELECT COUNT(*) AS count
-                FROM results
-                JOIN clothes ON results.id_top = clothes.id
-                WHERE clothes.user_id = :user_id
+                FROM outfits
+                JOIN items ON outfits.id_top = items.id
+                WHERE items.user_id = :user_id
             ');
             $stmt->execute([':user_id' => $userId]);
             $row = $stmt->fetch();
@@ -98,7 +98,7 @@ class OutfitRepository extends Repository implements IGet {
     }
 
     /**
-     * Creates an Outfit entity from a results table row.
+     * Creates an Outfit entity from an outfits table row.
      */
     private function createFromItemIds(array $row): ?Outfit {
         $top = $this->itemRepo->getById((int)$row['id_top']);

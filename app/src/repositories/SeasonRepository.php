@@ -17,7 +17,7 @@ class SeasonRepository extends Repository implements IGet {
                 (int)$row['id'],
                 $row['name'],
                 (int)$row['avg_temperature'],
-                $row['icon_url']
+                $row['icon_name']
             );
         }
         return $seasons;
@@ -35,7 +35,7 @@ class SeasonRepository extends Repository implements IGet {
         if (!$row) {
             return null;
         }
-        return new Season((int)$row['id'], $row['name'], (int)$row['avg_temperature'], $row['icon_url']);
+        return new Season((int)$row['id'], $row['name'], (int)$row['avg_temperature'], $row['icon_name']);
     }
 
     public function getMaxTemperatureDifference(): int {

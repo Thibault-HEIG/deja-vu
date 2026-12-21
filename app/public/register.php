@@ -38,11 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['username'] = $user->getName();
             $_SESSION['role'] = $user->getRole();
 
-            // Email - TODO : edit email and translations
-            $subject = "Welcome" . $user->getName();
-            $htmlBody = "<h1>Coucou !</h1><p>Bienvenue sur l'app.</p>";
-            $textBody = "Coucou ! Bienvenue sur l'app.";
-            sendMail($user->getEmail(), $subject, $htmlBody, $textBody);
+            // Send welcome email
+            new EmailManager($user->getEmail())->send(new WelcomeEmail($user));
 
             // Rediriger vers la page d'accueil
             header('Location: index.php');

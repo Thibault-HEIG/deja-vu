@@ -42,10 +42,7 @@ if (!$isOwner) {
 $rawImg = $_FILES['photo'] ?? [];
 $tmpFile = $_POST['tmp_file'] ?? $item->getImgUrl();
 $category   = $_POST['category'] ?? $item->getCategory();
-// "all" = "Toutes saisons": saved as spring (1), kept as "all" to re-check the button after an error.
-$seasonChoice = $_POST['season_id'] ?? $item->getSeason()->getId();
-$seasonChoice = $seasonChoice === 'all' ? 'all' : (int) $seasonChoice;
-$season_id  = $seasonChoice === 'all' ? 1 : $seasonChoice;
+$season_id  = isset($_POST['season_id']) ? (int) $_POST['season_id'] : $item->getSeason()->getId();
 $hue        = isset($_POST['hue']) ? (int) $_POST['hue'] : (int) $item->getColor()->getHue();
 $saturation = isset($_POST['saturation']) ? (int) $_POST['saturation'] : (int) $item->getColor()->getSaturation();
 $brightness = isset($_POST['brightness']) ? (int) $_POST['brightness'] : (int) $item->getColor()->getBrightness();
@@ -120,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             </div>
 
-            <?php render('season-select', ['seasons' => $seasons, 'selectedId' => $seasonChoice, 'required' => true, 'allSeasons' => true]); ?>
+            <?php render('season-select', ['seasons' => $seasons, 'selectedId' => $season_id, 'required' => true, 'allSeasons' => true]); ?>
 
             <?php render('item-rating', ['value' => $rate]); ?>
 

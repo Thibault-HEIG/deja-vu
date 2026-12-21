@@ -17,11 +17,7 @@ $errors   = [];
 
 $category = $_POST['category'] ?? '';
 
-// "all" = the "Toutes saisons" button: saved as spring (1), but kept as "all" so the
-// button stays pressed if the form comes back with an error.
-$seasonChoice = $_POST['season_id'] ?? 1; // Spring (default)
-$seasonChoice = $seasonChoice === 'all' ? 'all' : (int) $seasonChoice;
-$season_id = $seasonChoice === 'all' ? 1 : $seasonChoice;
+$season_id = isset($_POST['season_id']) ? (int) $_POST['season_id'] : ALL_SEASON_IDS['spring']; // default value
 
 $hue = isset($_POST['hue']) ? (int) $_POST['hue'] : 0;
 $saturation = isset($_POST['saturation']) ? (int) $_POST['saturation'] : 0;
@@ -93,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <?php
-            render('season-select', ['seasons' => $seasons, 'selectedId' => $seasonChoice, 'required' => true, 'allSeasons' => true]);
+            render('season-select', ['seasons' => $seasons, 'selectedId' => $season_id, 'required' => true, 'allSeasons' => true]);
             ?>
 
             <?php render('item-rating', ['value' => $rate]); ?>

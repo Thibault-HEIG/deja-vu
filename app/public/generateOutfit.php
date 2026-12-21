@@ -45,19 +45,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $errors = getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
 
     if (empty($errors)) {
-        $outfitGenerator = new OutfitGenerator(
-            $user->getId(),
-            $colorHarmony,
-            $seasonHarmony,
-            $seedItem,
-            $seasonId
-        );
         try {
+            $outfitGenerator = new OutfitGenerator(
+                $user->getId(),
+                $colorHarmony,
+                $seasonHarmony,
+                $seedItem,
+                $seasonId
+            );
             $outfit = $outfitGenerator->generateOutfit();
             $outfitRepo->insert($outfit);
             header('Location: index.php');
             exit;
-        } catch (RuntimeException $e) {
+        } catch (Exception $e) {
             $errors[] = $e->getMessage();
         }
     }

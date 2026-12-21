@@ -75,7 +75,7 @@ function getCategoryInputErrors(string $category): array {
 
 function getSeasonInputErrors(int $season_id): array {
     global $t;
-    if ($season_id < 1 || $season_id > 4) {
+    if (!in_array($season_id, ALL_SEASON_IDS)) {
         return [$t['err_season']];
     } else {
         return [];
