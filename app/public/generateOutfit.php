@@ -108,7 +108,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
 
                 <div class="dv-harmony-range">
-                    <label for="harmony" class="label"><?= htmlspecialchars($t['harmony']) ?></label>
+                    <?php // A <button> cannot go inside a <label>: both sit in .heading instead. ?>
+                    <div class="heading">
+                        <label for="harmony" class="label"><?= htmlspecialchars($t['harmony']) ?></label>
+                        <?php render('hint', ['title' => $t['harmony'], 'text' => $t['hint_harmony']]); ?>
+                    </div>
                     <div class="endpoints" id="harmony-endpoints">
                         <span><?= htmlspecialchars($t['harmony_color']) ?></span>
                         <span><?= htmlspecialchars($t['harmony_season']) ?></span>
@@ -162,9 +166,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </div>
     </dialog>
 
+    <?php render('hint-dialog'); ?>
+
     <?php render('bottom-navigation', ['active' => 'outfits', 'isDemo' => $isDemo]); ?>
     <?php render('footer'); ?>
     <script src="js/generateOutfit.js"></script>
+    <script src="js/hint.js"></script>
 </body>
 
 </html>

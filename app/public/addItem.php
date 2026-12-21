@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
-            <?php (new Message('error', $errors))->display(); ?>
+            <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
         <?php } ?>
 
         <form method="post" enctype="multipart/form-data" class="item-form">
@@ -105,11 +105,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
     </main>
 
+    <?php render('hint-dialog'); ?>
+
     <?php render('bottom-navigation', ['active' => 'wardrobe']); ?>
     <?php render('footer'); ?>
     <script src="js/colorPicker.js"></script>
     <script src="js/addItem.js"></script>
     <script src="js/itemRating.js"></script>
+    <script src="js/hint.js"></script>
 </body>
 
 </html>

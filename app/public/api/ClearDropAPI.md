@@ -4,7 +4,7 @@ Voir [cleardrop.com](https://clearbackdrop.com/api) pour la documentation.
 
 ---
 
-## 1. Le flux en 4 étapes
+## 1. Le flux en 5 étapes
 
 1. **Sélection & compression client ([`addItem.js`](public/js/addItem.js)) :**  
    L'image est redimensionnée sur un Canvas (max 1200px, JPEG) pour rester sous la limite de 2 Mo de PHP, puis envoyée en tâche de fond au proxy.
@@ -12,11 +12,14 @@ Voir [cleardrop.com](https://clearbackdrop.com/api) pour la documentation.
 2. **Détourage serveur ([`removeBackground.php`](public/api/removeBackground.php)) :**  
    Le proxy transmet l'image à ClearBackdrop API avec le token `BG_REMOVER_API`. Le PNG détouré est sauvegardé dans `app/public/img/tmp/tmp_<id>.png` et son chemin est renvoyé au navigateur.
 
-3. **Soumission ([`addItem.php`](public/addItem.php)) :**  
+3. **Recadrage client ([`addItem.js`](public/js/addItem.js)) :**  
+   `cropTransparentBorders()` enlève les bords transparents du PNG (max 800px, pour rester sous 2 Mo) et place le résultat dans le champ `photo` du formulaire.
+
+4. **Soumission ([`addItem.php`](public/addItem.php)) :**  
    Le formulaire valide les champs ([`databaseSecurity.php`](src/databaseSecurity.php)) et insère la ligne en base ([`insert()`](src/repositories/ItemRepository.php)) pour générer l'identifiant `$itemId`.
 
-4. **Déplacement final ([`moveToActualImgPath()`](src/repositories/ItemRepository.php)) :**  
-   Le PNG détouré (ou l'image brute si l'API a échoué) est déplacé vers `app/public/img/uploads/user_<id>/item_<itemId>.png` et la DB est mise à jour. Le fichier temporaire est ensuite supprimé.
+5. **Déplacement final ([`moveToActualImgPath()`](src/repositories/ItemRepository.php)) :**  
+   Le PNG recadré (ou l'image brute si l'API a échoué) est déplacé vers `app/public/img/uploads/user_<id>/item_<itemId>.png` et la DB est mise à jour. Le PNG non recadré reste dans `app/public/img/tmp/`.
 
 ---
 
