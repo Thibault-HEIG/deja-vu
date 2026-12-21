@@ -19,6 +19,10 @@ const ALLOWED_IMAGE_TYPES = [
     'image/webp' => 'webp',
 ];
 
+
+const ALL_SEASON_IDS = ['winter' => 1, 'spring' => 2, 'summer' => 3, 'autumn' => 4, 'all' => 5]; // As stored in the database
+const SEASON_TEMPERATURE_MARGIN = 5; // Plage affichée d'une saison : température moyenne ± 5°C
+
 const ALGORITHM_TEMPERATURE = 0.3; // Part de de hasard dans la génération d'outfits (0 = très conservateur, 1 = très aléatoire)
 const RATE_IMPORTANCE = 0.2; // Poids de la note utilisateur [0,1]
 const NULL_CANDIDATE = 0.4; // score de couleur et de saison pour le candidat "aucun vêtement"

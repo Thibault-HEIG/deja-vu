@@ -17,14 +17,14 @@ clothes-match/
 │   ├── cahier-des-charges.md           # Old project specifications & feature priorities (MVP 1/2/3)
 │   └── figma-design-system-bugs.md     # Verified audit of Figma Design System defects & gaps
 ├── modele-de-donnees/
-│   ├── schema.sql                      # DDL for seasons, users, clothes, results
+│   ├── schema.sql                      # DDL for seasons, users, items, outfits
 │   ├── MCD.drawio.png                  # Conceptual data model
 │   └── MLD.drawio.png                  # Logical data model
 ├── .github/workflows/deploy.yml        # Automated FTPS deployment on push to main
 └── app/
     ├── README.md                       # Architecture overview & production URL
     ├── data/
-    │   ├── synthetic-data.sql          # Seed script (4 seasons, sample users, 17 items, 4 outfits)
+    │   ├── synthetic-data.sql          # Seed script (5 seasons, sample users, 17 items, 4 outfits)
     │   └── ratings.csv                 # Color-pair harmony ratings used to train model.json
     ├── public/                         # Web root — directly accessible over HTTP
     │   ├── welcome.php                 # 01 · Landing page (demo, register, login)
@@ -54,7 +54,7 @@ clothes-match/
     │   │   ├── item-rating.php         # 5 heart radios (form input, slidable via itemRating.js)
     │   │   ├── outfit-preview.php      # Outfit grid (top, jacket, bottom, accessory, shoes)
     │   │   ├── weather-summary.php     # Static weather sample (TODO: no weather back-end)
-    │   │   ├── season-select.php       # 4 season cards (single-choice radios)
+    │   │   ├── season-select.php       # 4 season cards + optional "Toutes saisons" button (single-choice radios)
     │   │   ├── wardrobe-filters.php    # Category chips with item counts
     │   │   ├── wardrobe-empty.php      # Empty-state card with call to action
     │   │   ├── color-picker.php        # Colour swatch that opens the HSV area + hue slider (addItem / editItem)
@@ -106,14 +106,14 @@ clothes-match/
         │       └── partials/           # Shared header (logo, card) and footer (legal links, credit)
         ├── models/
         │   ├── Color.php               # HSV color value object + toOklab() perceptual conversion
-        │   ├── Season.php              # Season entity (id 1..4, name, avgTemperature, iconUrl)
+        │   ├── Season.php              # Season entity (id 1..5, name, avgTemperature, iconName)
         │   ├── Item.php                # Clothing item entity (id, category, color, season, user_rate, img_url)
         │   ├── Outfit.php              # Outfit entity (top, bottom, shoes, optional jacket/accessory + metadata)
         │   └── User.php                # User entity (id, name, email, password, secretToken, role)
         ├── repositories/
         │   ├── Repository.php          # Abstract base repository holding protected PDO $pdo
         │   ├── IGet.php / IDelete.php  # Minimal CRUD interfaces
-        │   ├── ItemRepository.php      # Item queries, insert, and moveToActualImgPath()
+        │   ├── ItemRepository.php      # Item queries, insert, soft delete, and moveToActualImgPath()
         │   ├── OutfitRepository.php    # Outfit insert, getById, and getLatestOutfitByUserId()
         │   ├── SeasonRepository.php    # Season queries and getMaxTemperatureDifference()
         │   └── UserRepository.php      # User lookup and secret_token retrieval
@@ -132,7 +132,7 @@ clothes-match/
 ```
 
 ### Database Schema (`modele-de-donnees/schema.sql`)
-- `seasons`: `id` (`1`–`4`), `name`, `avg_temperature`, `icon_url`
+- `seasons`: `id` (`1` winter, `2` spring, `3` summer, `4` autumn, `5` all seasons; also the display order), `name`, `avg_temperature`, `icon_name` (file name in `img/icons/` without `.svg`, e.g. `weather-snowy`)
 - `users`: `id`, `name`, `email` (unique), `password`, `secret_token` (32-char unique token used as the user's upload folder name), `role`
-- `clothes`: `id`, `img_url`, `category` (`top`, `bottom`, `shoes`, `jacket`, `accessory`), `season_id`, `hue` (`0`–`360`), `saturation`, `brightness`, `user_rate` (`1`–`5`), `user_id`
-- `results`: `id`, `id_top`, `id_bottom`, `id_shoes`, `id_jacket` (nullable), `id_accessory` (nullable), `timestamp`, `season_harmony` (`0`–`1`, where `color_harmony = 1 - season_harmony`), `seed_item_id` (nullable), `season_wish_id` (nullable)
+- `items`: `id`, `img_url`, `category` (`top`, `bottom`, `shoes`, `jacket`, `accessory`), `season_id`, `hue` (`0`–`360`), `saturation`, `brightness`, `user_rate` (`1`–`5`), `user_id`, `is_deleted` (soft delete: hidden everywhere except in past outfits)
+- `outfits`: `id`, `id_top`, `id_bottom`, `id_shoes`, `id_jacket` (nullable), `id_accessory` (nullable), `timestamp`, `season_harmony` (`0`–`1`, where `color_harmony = 1 - season_harmony`), `seed_item_id` (nullable), `season_wish_id` (nullable)

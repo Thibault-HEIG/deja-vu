@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS seasons (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(20) NOT NULL,
     avg_temperature INT NOT NULL,
-    icon_url VARCHAR(50)
+    icon_name VARCHAR(50) -- file name in img/icons/, without ".svg"
 );
 
 CREATE TABLE IF NOT EXISTS users (
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 
 
-CREATE TABLE IF NOT EXISTS clothes (
+CREATE TABLE IF NOT EXISTS items (
     id INT AUTO_INCREMENT PRIMARY KEY,
     img_url VARCHAR(500) NOT NULL,
     category VARCHAR(20) NOT NULL,
@@ -28,11 +28,12 @@ CREATE TABLE IF NOT EXISTS clothes (
     brightness INT NOT NULL, -- [0,100]
     user_rate INT NOT NULL,
     user_id INT NOT NULL,
+    is_deleted BOOLEAN NOT NULL DEFAULT false,
     FOREIGN KEY (user_id) REFERENCES users (id),
     FOREIGN KEY (season_id) REFERENCES seasons (id)
 );
 
-CREATE TABLE IF NOT EXISTS results (
+CREATE TABLE IF NOT EXISTS outfits (
     id INT AUTO_INCREMENT PRIMARY KEY,
     id_top INT NOT NULL,
     id_bottom INT NOT NULL,
@@ -44,11 +45,11 @@ CREATE TABLE IF NOT EXISTS results (
     -- color_harmony = (1 - season_harmony)
     seed_item_id INT,
     season_wish_id INT,
-    FOREIGN KEY (id_top) REFERENCES clothes (id),
-    FOREIGN KEY (id_bottom) REFERENCES clothes (id),
-    FOREIGN KEY (id_shoes) REFERENCES clothes (id),
-    FOREIGN KEY (id_jacket) REFERENCES clothes (id),
-    FOREIGN KEY (id_accessory) REFERENCES clothes (id),
-    FOREIGN KEY (seed_item_id) REFERENCES clothes (id),
+    FOREIGN KEY (id_top) REFERENCES items (id),
+    FOREIGN KEY (id_bottom) REFERENCES items (id),
+    FOREIGN KEY (id_shoes) REFERENCES items (id),
+    FOREIGN KEY (id_jacket) REFERENCES items (id),
+    FOREIGN KEY (id_accessory) REFERENCES items (id),
+    FOREIGN KEY (seed_item_id) REFERENCES items (id),
     FOREIGN KEY (season_wish_id) REFERENCES seasons (id)
 );

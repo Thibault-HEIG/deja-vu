@@ -30,6 +30,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     } else {
         $seedItemId = $latestOutfit->getSeedItemId();
         $seedItem = isset($seedItemId) ? $itemRepo->getById($seedItemId) : null;
+        if (isset($seedItemId) && !isset($seedItem)) { // Edge case : the last seed item has been deleted recently
+            $seedItemId = null;
+        }
         $seasonId = $latestOutfit->getSeasonWishId();
         $seasonHarmony = $latestOutfit->getSeasonHarmony();
         $colorHarmony = $latestOutfit->getColorHarmony();
@@ -66,7 +69,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <?php render('top-menu'); ?>
 
     <main class="dv-container" id="index">
-        <?php if ($isDemo) { render('demo-banner'); } ?>
+        <?php if ($isDemo) {
+            render('demo-banner');
+        } ?>
 
         <?php if (isset($latestOutfit)) { ?>
             <!-- 08 · Votre tenue -->

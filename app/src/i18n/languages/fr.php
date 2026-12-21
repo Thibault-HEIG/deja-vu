@@ -104,10 +104,10 @@ return [
     'season_adapted' => 'Saison adaptée',
     'hint_season_preference' => 'La tenue privilégiera les vêtements les plus adaptés à cette saison.',
     'hint_season_adapted' => 'Choisis la température idéale pour porter ce vêtement.',
-    'season_1' => 'Printemps',
-    'season_2' => 'Été',
-    'season_3' => 'Automne',
-    'season_4' => 'Hiver',
+    'season_1' => 'Hiver',
+    'season_2' => 'Printemps',
+    'season_3' => 'Été',
+    'season_4' => 'Automne',
 
     // addItem.php: color-picker, item-rating and submit action
     'color' => 'Couleur principale',

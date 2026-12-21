@@ -22,7 +22,6 @@ class OutfitGenerator {
     private ?Item $seedItem;
     private ?int $seasonWish; // temperature
     private ?int $seasonWishId; // id
-    private array $seasonsIds;
     private float $modelTemperature;
     private int $userId;
     private ColorModel $colorModel;
@@ -49,7 +48,7 @@ class OutfitGenerator {
         if (abs(1 - ($colorHarmonyWeight + $seasonHarmonyWeight)) > 0.001) {
             throw new InvalidArgumentException("The sum of color and season harmony importance must be 1.");
         }
-        if ($seasonWishId !== null && ($seasonWishId < 0 || $seasonWishId > 4)) {
+        if ($seasonWishId !== null && !in_array($seasonWishId, ALL_SEASON_IDS)) {
             throw new InvalidArgumentException("Season is not valid.");
         }
 
@@ -60,7 +59,6 @@ class OutfitGenerator {
         $this->seedItem = $seedItem;
         $this->seasonWishId = $seasonWishId;
         $this->seasonWish = isset($this->seasonWishId) ? $seasonRepo->getById($seasonWishId)->getAvgTemperature() : null;
-        $this->seasonsIds = $seasonRepo->getSeasonsIds();
         $this->modelTemperature = $modelTemperature;
         $this->maxTemperatureDifference = $seasonRepo->getMaxTemperatureDifference();
         $this->colorModel = new ColorModel(__DIR__ . '/model.json');
@@ -88,7 +86,7 @@ class OutfitGenerator {
             }
 
             // Summer: most outfits skip the jacket
-            $wantsSummer = $this->seasonWishId === $this->seasonsIds['summer'];
+            $wantsSummer = $this->seasonWishId === ALL_SEASON_IDS['summer'];
             if ($category === 'jacket' && $wantsSummer) {
                 $randomNumber = mt_rand() / mt_getrandmax(); // between 0 and 1
                 if ($randomNumber > SUMMER_JACKET_PROBABILITY) {
@@ -137,7 +135,7 @@ class OutfitGenerator {
 
             // For optional categories, add a "no item" candidate with mediocre scores.
             // In winter the jacket is not optional, unless there is none to pick.
-            $isJacketRequired = $category === 'jacket' && $this->seasonWishId === $this->seasonsIds['winter'] && !empty($candidates);
+            $isJacketRequired = $category === 'jacket' && $this->seasonWishId === ALL_SEASON_IDS['winter'] && !empty($candidates);
             if (in_array($category, ['accessory', 'jacket']) && !$isJacketRequired) {
                 $candidates[] = [
                     'item'   => null,
@@ -181,10 +179,10 @@ class OutfitGenerator {
      */
     private function removeOppositeSeason(array $items): array {
         $oppositeSeasonId = null;
-        if ($this->seasonWishId === $this->seasonsIds['summer']) {
-            $oppositeSeasonId = $this->seasonsIds['winter'];
-        } elseif ($this->seasonWishId === $this->seasonsIds['winter']) {
-            $oppositeSeasonId = $this->seasonsIds['summer'];
+        if ($this->seasonWishId === ALL_SEASON_IDS['summer']) {
+            $oppositeSeasonId = ALL_SEASON_IDS['winter'];
+        } elseif ($this->seasonWishId === ALL_SEASON_IDS['winter']) {
+            $oppositeSeasonId = ALL_SEASON_IDS['summer'];
         }
 
         $allowedItems = [];

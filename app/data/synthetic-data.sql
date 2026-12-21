@@ -3,11 +3,12 @@
     -- --------------------------------------------------------                                                  
     -- 1. Saisons                                                                                                
     -- --------------------------------------------------------                                                  
-    INSERT INTO seasons (id, name, avg_temperature, icon_url) VALUES                                             
-    (1, 'Printemps', 20, '/icons/seasons/spring.svg'),                                                                      
-    (2, 'Été', 30, '/icons/seasons/summer.svg'),                                                                      
-    (3, 'Automne', 15, '/icons/seasons/autumn.svg'),                                                                      
-    (4, 'Hiver',  5, '/icons/seasons/winter.svg');
+    INSERT INTO seasons (id, name, avg_temperature, icon_name) VALUES
+    (1, 'Hiver',  5, 'weather-snowy'),                                             
+    (2, 'Printemps', 20, 'weather-cloudy'),                                                                     
+    (3, 'Été', 30, 'weather-sunny'),                                                                      
+    (4, 'Automne', 15, 'weather-rainy'),                                                                      
+    (5, 'Toutes saisons', 20, '');
     -- 'name' column is actually never accessed because of translations. It's for human only.                                                                                                                              
                                                                                                                  
     -- --------------------------------------------------------                                                  
@@ -22,11 +23,11 @@
     (4, 'Chloé',  'chloe.viret@example.com',  '$2y$12$e8Yk1m4gA27YnIuN2xZ/g.wZkQ52kC76F8M.G/Jk2X7x9wL40mYqK', 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6', 'user');
   
     -- --------------------------------------------------------
-    -- 3. Vêtements (clothes)
+    -- 3. Vêtements (items)
     -- Catégories : 'top', 'bottom', 'shoes', 'jacket', 'accessory'
     -- Teinte (hue) : [0-360], Saturation / Luminosité (brightness) : [0-1]
     -- --------------------------------------------------------
-    INSERT INTO clothes (id, img_url, category, season_id, hue, saturation, brightness, user_rate, user_id)      
+    INSERT INTO items (id, img_url, category, season_id, hue, saturation, brightness, user_rate, user_id)      
   VALUES
     -- Hauts (tops)
     (1,  'img/uploads/a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p4/item_1.png',   'top',       2,   0, 00, 95, 5, 1),
@@ -58,7 +59,7 @@
     -- --------------------------------------------------------
     -- 4. Tenues générées (results)
     -- --------------------------------------------------------
-    INSERT INTO results (id, id_top, id_bottom, id_shoes, id_jacket, id_accessory, timestamp, season_harmony, seed_item_id, season_wish_id) VALUES             
+    INSERT INTO outfits (id, id_top, id_bottom, id_shoes, id_jacket, id_accessory, timestamp, season_harmony, seed_item_id, season_wish_id) VALUES             
     (1, 1, 5,  9, 12,   15, '2026-04-12 10:15:00', 0.25, 1,    1),
     (2, 3, 5, 10, 13,   16, '2026-01-20 08:45:00', 0.85, NULL, 4),
     (3, 2, 6,  9, NULL, 15, '2026-05-02 18:20:00', 0.40, 2,    1),
