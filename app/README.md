@@ -98,7 +98,12 @@ clothes-match/
         ├── databaseSecurity.php        # Form input validation helpers (image, category, season, HSV, rate)
         ├── utilsFunctions.php          # Error handler, login verifier, auto class loader
         ├── emails/
-        │   └── passwordResetEmail.php  # HTML + text of the reset e-mail (inline styles: e-mail clients need them)
+        │   ├── Email.php               # Abstract e-mail: subject, HTML body, plain-text body
+        │   ├── EmailManager.php        # Sends Emails to one recipient over SMTP with PHPMailer (MAIL_* and FROM_EMAIL env vars)
+        │   ├── PHPMailer/              # Vendored PHPMailer library (no Composer)
+        │   ├── email-types/            # One class per e-mail (WelcomeEmail, ResetPasswordEmail): fills the template variables
+        │   └── templates/              # E-mail HTML (inline styles: e-mail clients need them); links built from APP_URL
+        │       └── partials/           # Shared header (logo, card) and footer (legal links, credit)
         ├── models/
         │   ├── Color.php               # HSV color value object + isNeutral() softplus curve
         │   ├── Season.php              # Season entity (id 1..4, name, avgTemperature, iconUrl)

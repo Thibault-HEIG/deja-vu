@@ -17,20 +17,23 @@
 		gap: var(--dv-space-32);
 	}
 
+	/* Section titles ("Profil", "Sécurité", "Langue") one step above the field
+	   labels: body-large size (18/28) in bold, above the 14/20 field labels.
+	   Same style as the admin card titles (admin.css). */
+	.account-section h2,
+	.dv-language-select-label {
+		font-family: var(--dv-type-body-large-family);
+		font-size: var(--dv-type-body-large-size);
+		line-height: var(--dv-type-body-large-line-height);
+		letter-spacing: var(--dv-type-body-large-tracking);
+		font-weight: var(--dv-type-form-label-weight);
+	}
+
 	/* Profile and security forms: title, fields, then the save button on the right */
 	.account-section {
 		display: flex;
 		flex-direction: column;
 		gap: var(--dv-space-16);
-
-		/* Section title uses the Figma "form-label" text style */
-		h2 {
-			font-family: var(--dv-type-form-label-family);
-			font-size: var(--dv-type-form-label-size);
-			line-height: var(--dv-type-form-label-line-height);
-			letter-spacing: var(--dv-type-form-label-tracking);
-			font-weight: var(--dv-type-form-label-weight);
-		}
 	}
 
 	.account-section-actions {

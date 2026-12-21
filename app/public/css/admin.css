@@ -33,11 +33,12 @@
 		border-radius: var(--dv-radius-card);
 		background-color: var(--dv-color-surface-card);
 
+		/* Card title: same style as the account section titles (18/28 bold) */
 		h2 {
-			font-family: var(--dv-type-form-label-family);
-			font-size: var(--dv-type-form-label-size);
-			line-height: var(--dv-type-form-label-line-height);
-			letter-spacing: var(--dv-type-form-label-tracking);
+			font-family: var(--dv-type-body-large-family);
+			font-size: var(--dv-type-body-large-size);
+			line-height: var(--dv-type-body-large-line-height);
+			letter-spacing: var(--dv-type-body-large-tracking);
 			font-weight: var(--dv-type-form-label-weight);
 		}
 	}

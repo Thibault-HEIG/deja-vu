@@ -40,6 +40,13 @@ Never hardcode secrets or commit `.env` / `.env.prod`. Apache receives `.env` vi
 - `DB_USER`
 - `DB_PASSWORD`
 - `BG_REMOVER_API` (ClearBackdrop API key used by `app/public/api/removeBackground.php`)
+- `APP_ENV` (`dev` locally; picks the fallback of `APP_URL` in `app/src/emails/Email.php`)
+- `APP_URL` (public URL of `app/public/`, **with trailing slash**: `http://localhost:8080/app/public/` locally, `https://deja-vu.nouveau-souffle.ch/` in production). Every link and the logo in emails start with it; never build those links from `$_SERVER['HTTP_HOST']`, which the browser controls.
+- `MAIL_HOST`, `MAIL_PORT` (`mailpit` / `1025` locally; Infomaniak SMTP over SSL, port `465`, in production)
+- `MAIL_AUTHENTICATION` (`false` for Mailpit; `true` also turns on SSL encryption in `EmailManager`)
+- `MAIL_USERNAME`, `MAIL_PASSWORD` (SMTP account, only read when `MAIL_AUTHENTICATION` is `true`)
+- `FROM_EMAIL` (sender address; falls back to `no-reply@mailpit.localhost`)
+- `FROM_NAME` (defined in `.env.prod` but not read yet: `EmailManager` always uses `Déjà-vu`)
 
 ### Deployment
 - GitHub Actions (`.github/workflows/deploy.yml`) deploys automatically via FTPS (`SamKirkland/FTP-Deploy-Action@v4.3.5`) to Infomaniak (`sites/deja-vu.nouveau-souffle.ch/`) on push to `main`, excluding repo metadata, docs, and local dev folders.
@@ -87,6 +94,7 @@ Preserving clarity for HEIG-VD students is a **top priority**. Write explicit, s
 - **Keep scope tight:** Only modify files directly related to the task. Do not change `modele-de-donnees/schema.sql`, `.github/workflows/deploy.yml` or `compose.yaml`, and do not delete files, unless explicitly requested.
 - **Always ask before making a change to the back-end**. Developers must understand 100% of the back-end PHP code.
 - **Figma is the source of truth** for design. If you find contradictions or you are unsure of what to do, just ask. Or simply mention the choice you made if you're confident enough.
+- **Comments describe the code as it is, never its history.** Before writing a comment, ask: would it make sense to someone reading this file for the first time, who never saw the previous version or the bug? If not, delete it. The *what changed and why* belongs in the commit message, not the code.
 
 ## 6. Definition of Done
 
