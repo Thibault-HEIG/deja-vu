@@ -108,8 +108,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
 
                 <div class="dv-harmony-range">
-                    <?php // A <button> cannot go inside a <label>: both sit in .heading instead. 
-                    ?>
+                    <?php // A <button> cannot go inside a <label>: both sit in .heading instead. ?>
                     <div class="heading">
                         <label for="harmony" class="label"><?= htmlspecialchars($t['harmony']) ?></label>
                         <?php render('hint', ['title' => $t['harmony'], 'text' => $t['hint_harmony']]); ?>
