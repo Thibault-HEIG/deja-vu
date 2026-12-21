@@ -10,7 +10,7 @@ class ItemRepository extends Repository implements IDelete, IGet {
     #[Override]
     public function getTotalCount(): int {
         try {
-            $row = $this->pdo->query('SELECT COUNT(*) AS total FROM clothes')->fetch();
+            $row = $this->pdo->query('SELECT COUNT(*) AS total FROM items WHERE is_deleted = false')->fetch();
             return (int) $row['total'] ?? 0;
         } catch (PDOException $exception) {
             throw $exception;
@@ -20,7 +20,7 @@ class ItemRepository extends Repository implements IDelete, IGet {
     public function getCountByCategory(): array {
         try {
             $stmt = $this->pdo->query(
-                'SELECT category, COUNT(*) AS count FROM clothes GROUP BY category'
+                'SELECT category, COUNT(*) AS count FROM items WHERE is_deleted = false GROUP BY category'
             );
             $rows = $stmt->fetchAll();
         } catch (PDOException $exception) {
@@ -37,11 +37,12 @@ class ItemRepository extends Repository implements IDelete, IGet {
 
     #[Override]
     public function getById(int $id): ?Item {
+        $sql = "SELECT items.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_name
+                FROM items LEFT JOIN seasons ON items.season_id = seasons.id
+                WHERE items.id = :id AND items.is_deleted = false";
+
         try {
-            $stmt = $this->pdo->prepare("SELECT clothes.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_url
-    FROM clothes
-    JOIN seasons ON clothes.season_id = seasons.id
-    WHERE clothes.id = :id");
+            $stmt = $this->pdo->prepare($sql);
             $stmt->execute(['id' => $id]);
             $row = $stmt->fetch();
         } catch (PDOException $exception) {
@@ -53,7 +54,7 @@ class ItemRepository extends Repository implements IDelete, IGet {
         }
         return new Item(
             $row['category'],
-            new Season((int)$row['season_id'], $row['season_name'], (int)$row['avg_temperature'], $row['icon_url']),
+            new Season((int)$row['season_id'], $row['season_name'], (int)$row['avg_temperature'], $row['icon_name']),
             new Color($row['hue'], $row['saturation'], $row['brightness']),
             (int)$row['user_rate'],
             $row['img_url'],
@@ -64,7 +65,7 @@ class ItemRepository extends Repository implements IDelete, IGet {
     /* Vérifie qu'un vêtement appartient bien à un utilisateur. */
     public function isOwnedBy(int $itemId, int $userId): bool {
         try {
-            $stmt = $this->pdo->prepare("SELECT COUNT(*) AS count FROM clothes WHERE id = :id AND user_id = :user_id");
+            $stmt = $this->pdo->prepare("SELECT COUNT(*) AS count FROM items WHERE id = :id AND user_id = :user_id AND is_deleted = false");
             $stmt->execute(['id' => $itemId, 'user_id' => $userId]);
             $row = $stmt->fetch();
         } catch (PDOException $exception) {
@@ -81,8 +82,8 @@ class ItemRepository extends Repository implements IDelete, IGet {
     public function hasRequiredOutfitCategories(int $userId): bool {
         $requiredCategories = ['top', 'bottom', 'shoes'];
         try {
-            $stmt = $this->pdo->prepare("SELECT COUNT(DISTINCT category) AS count FROM clothes
-    WHERE user_id = :user_id AND category IN ('top', 'bottom', 'shoes')");
+            $stmt = $this->pdo->prepare("SELECT COUNT(DISTINCT category) AS count FROM items
+    WHERE user_id = :user_id AND category IN ('top', 'bottom', 'shoes') AND is_deleted = false");
             $stmt->execute(['user_id' => $userId]);
             $row = $stmt->fetch();
         } catch (PDOException $exception) {
@@ -94,7 +95,7 @@ class ItemRepository extends Repository implements IDelete, IGet {
 
     public function getCountByUserId(int $userId): int {
         try {
-            $stmt = $this->pdo->prepare("SELECT COUNT(*) as count FROM clothes WHERE user_id = :user_id");
+            $stmt = $this->pdo->prepare("SELECT COUNT(*) as count FROM items WHERE user_id = :user_id AND is_deleted = false");
             $stmt->execute(['user_id' => $userId]);
             $row = $stmt->fetch();
         } catch (PDOException $exception) {
@@ -109,16 +110,16 @@ class ItemRepository extends Repository implements IDelete, IGet {
 
         try {
             if ($category !== '') {
-                $stmt = $this->pdo->prepare("SELECT clothes.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_url
-    FROM clothes
-    JOIN seasons ON clothes.season_id = seasons.id
-    WHERE clothes.category = :category AND clothes.user_id = :user_id");
+                $stmt = $this->pdo->prepare("SELECT items.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_name
+    FROM items
+    JOIN seasons ON items.season_id = seasons.id
+    WHERE items.category = :category AND items.user_id = :user_id AND items.is_deleted = false");
                 $stmt->execute(['category' => $category, 'user_id' => $userId]);
             } else {
-                $stmt = $this->pdo->prepare("SELECT clothes.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_url
-    FROM clothes
-    JOIN seasons ON clothes.season_id = seasons.id
-    WHERE clothes.user_id = :user_id");
+                $stmt = $this->pdo->prepare("SELECT items.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_name
+    FROM items
+    JOIN seasons ON items.season_id = seasons.id
+    WHERE items.user_id = :user_id AND items.is_deleted = false");
                 $stmt->execute(['user_id' => $userId]);
             }
             $rows = $stmt->fetchAll();
@@ -130,7 +131,7 @@ class ItemRepository extends Repository implements IDelete, IGet {
         foreach ($rows as $row) {
             $items[] = new Item(
                 $row['category'],
-                new Season((int)$row['season_id'], $row['season_name'], (int)$row['avg_temperature'], $row['icon_url']),
+                new Season((int)$row['season_id'], $row['season_name'], (int)$row['avg_temperature'], $row['icon_name']),
                 new Color($row['hue'], $row['saturation'], $row['brightness']),
                 (int)$row['user_rate'],
                 $row['img_url'],
@@ -145,7 +146,7 @@ class ItemRepository extends Repository implements IDelete, IGet {
 
         try {
             $stmt = $this->pdo->prepare(
-                'INSERT INTO clothes (img_url, category, season_id, hue, saturation, brightness, user_rate, user_id)
+                'INSERT INTO items (img_url, category, season_id, hue, saturation, brightness, user_rate, user_id)
          VALUES (:img_url, :category, :season_id, :hue, :saturation, :brightness, :user_rate, :user_id)'
             );
             $stmt->execute([
@@ -182,7 +183,7 @@ class ItemRepository extends Repository implements IDelete, IGet {
             }
 
             $stmt = $this->pdo->prepare(
-                'UPDATE clothes
+                'UPDATE items
                  SET category = :category, season_id = :season_id, hue = :hue,
                      saturation = :saturation, brightness = :brightness, user_rate = :user_rate
                  WHERE id = :id'
@@ -201,11 +202,13 @@ class ItemRepository extends Repository implements IDelete, IGet {
         }
     }
 
-    /* Supprime un vêtement en base avec de nouvelles données.*/
+    /**
+     * Soft delete: the row and its image stay, because past outfits still reference them.
+     */
     #[Override]
     public function deleteById(int $itemId): bool {
         try {
-            $stmt = $this->pdo->prepare('DELETE FROM clothes WHERE id = :id');
+            $stmt = $this->pdo->prepare('UPDATE items SET is_deleted = true WHERE id = :id');
             return $stmt->execute([':id' => $itemId]);
         } catch (PDOException $exception) {
             throw $exception;
@@ -260,7 +263,7 @@ class ItemRepository extends Repository implements IDelete, IGet {
         }
 
         try {
-            $stmt = $this->pdo->prepare('UPDATE clothes SET img_url = :img_url WHERE id = :id');
+            $stmt = $this->pdo->prepare('UPDATE items SET img_url = :img_url WHERE id = :id');
             return $stmt->execute([
                 ':img_url' => $dbPath,
                 ':id'      => $itemId,

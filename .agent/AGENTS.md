@@ -20,7 +20,7 @@
 - **Database:** **MariaDB 12** (`clothes_match` schema) accessed via a singleton `PDO` connection (`app/src/Database.php`) with prepared statements.
 - **Front-end:** Server-rendered **HTML5**, vanilla **CSS3** (native CSS nesting + `--dv-*` custom properties in `app/public/css/theme.css`, Google Fonts CDN for `Cormorant Garamond` and `DM Sans`), and vanilla **JavaScript** — **no npm, no bundler, no frontend frameworks**. Mobile-only (`390px` design reference; desktop responsiveness skipped).
 - **External API:** **ClearBackdrop** (`https://clearbackdrop.com/api/v1/remove-background`), called via a server-side PHP cURL proxy (`app/public/api/removeBackground.php`) to isolate clothing photos onto transparent PNGs.
-- **Color Harmony Engine:** An **RBF Kernel Ridge Regression** model trained offline in Python (`app/src/algorithm/pipeline.ipynb` from `app/data/ratings.csv`), exported as weights/support vectors to `app/src/algorithm/model.json`, and evaluated at runtime in pure PHP (`app/src/algorithm/ColorModel.php`) over 15 symmetric HSV features and a softplus neutral-color boundary (`Color::isNeutral()`).
+- **Color Harmony Engine:** A **linear (ridge regression) model** trained offline in Python (`app/src/algorithm/pipeline.ipynb` from `app/data/ratings.csv`), exported as 8 weights and a scaler to `app/src/algorithm/model.json`, and evaluated at runtime in pure PHP (`app/src/algorithm/ColorModel.php`) over 8 symmetric features computed in OKLab, a perceptual color space (`Color::toOklab()`). The OKLab constants and feature formulas exist in both the notebook and PHP and must stay identical.
 
 ### Local Docker Stack (`compose.yaml`)
 Start all local services with `docker compose up`:
@@ -67,7 +67,7 @@ Preserving clarity for HEIG-VD students is a **top priority**. Write explicit, s
 - **Classic, linear control flow:** Prefer readable `foreach` and standard `for ($i = 0; $i < count($arr); $i++)` loops over chained `array_map()` / `array_filter()` or arrow functions (`fn($x) => ...`). For `usort()`, write a standard anonymous `function ($a, $b) { ... }`.
 - **Explicit PDO queries:** Always use `$this->pdo->prepare(...)` with named placeholders (`:user_id`, `:category`), wrap database calls in `try / catch (PDOException $exception)`, and manually hydrate model entities (`new Item(...)`, `new Season(...)`, `new Color(...)`).
 - **Controller/view separation in public pages:** Put all `require_once`, repository calls, and `POST` handling above `?>`. Inside the HTML below, keep logic to simple `foreach` loops and `if` blocks, always escape output with `<?= htmlspecialchars(...) ?>`, and use `render('head', [...])` and `render('footer')` for shared partials.
-- **Keep constants centralized:** Put shared thresholds, HSV `LIMITS` (`h: [0, 360]`, `s: [0, 70]`, `v: [20, 90]`), allowed MIME types, and algorithm weights in `app/src/constants.php`.
+- **Keep constants centralized:** Put shared thresholds, HSV `LIMITS`, allowed MIME types, and algorithm weights in `app/src/constants.php`.
 
 ### B. JavaScript Conventions
 - **Plain, readable scripts:** Self-contained `.js` files per interactive page (`addItem.js`, `colorPicker.js`, `generateOutfit.js`) plus small progressive-enhancement UI scripts when shared across pages (e.g., slidable `itemRating.js`, password visibility toggle), loaded at the bottom of `<body>` with `<script src="js/..."></script>`. **No ES modules (`import`/`export`), no JS classes, no frameworks, no build step.**
@@ -93,6 +93,7 @@ Preserving clarity for HEIG-VD students is a **top priority**. Write explicit, s
 
 - **Keep scope tight:** Only modify files directly related to the task. Do not change `modele-de-donnees/schema.sql`, `.github/workflows/deploy.yml` or `compose.yaml`, and do not delete files, unless explicitly requested.
 - **Always ask before making a change to the back-end**. Developers must understand 100% of the back-end PHP code.
+- **Before writing in Figma** (new component, new screen, any edit), read `.agent/figma.md`: which page each thing goes on, naming, and no hardcoded values.
 - **Figma is the source of truth** for design. If you find contradictions or you are unsure of what to do, just ask. Or simply mention the choice you made if you're confident enough.
 - **Comments describe the code as it is, never its history.** Before writing a comment, ask: would it make sense to someone reading this file for the first time, who never saw the previous version or the bug? If not, delete it. The *what changed and why* belongs in the commit message, not the code.
 

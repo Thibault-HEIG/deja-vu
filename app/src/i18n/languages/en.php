@@ -104,10 +104,10 @@ return [
     'season_adapted' => 'Suitable season',
     'hint_season_preference' => 'The outfit will favor the clothes best suited to this season.',
     'hint_season_adapted' => 'Pick the ideal temperature to wear this piece.',
-    'season_1' => 'Spring',
-    'season_2' => 'Summer',
-    'season_3' => 'Autumn',
-    'season_4' => 'Winter',
+    'season_1' => 'Winter',
+    'season_2' => 'Spring',
+    'season_3' => 'Summer',
+    'season_4' => 'Autumn',
 
     // addItem.php: color-picker, item-rating and submit action
     'color' => 'Main color',
@@ -134,8 +134,8 @@ return [
     'seed_picker_close' => 'Close',
     'seed_picker_empty' => 'Your wardrobe is still empty.',
 
-    // Error messages: form heading
-    'form_has_errors' => 'The form contains errors:',
+    // Error messages: title of the error box on form pages
+    'form_has_errors' => 'Check your details',
 
     // Error messages: addItem.php photo upload and background removal
     'remove_background_error' => 'Error while removing the background',
