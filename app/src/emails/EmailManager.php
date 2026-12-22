@@ -20,31 +20,28 @@ class EmailManager {
     private string $fromName;
 
     public function __construct(string $to, string $fromEmail = '', string $fromName = 'Déjà-vu') {
-        $this->mailer = new PHPMailer(true);
+        $this->mailer = new PHPMailer(true); // true: PHPMailer throws exceptions when it fails
         $this->to = $to;
         $this->fromEmail = ($fromEmail ?: getenv('FROM_EMAIL')) ?: 'no-reply@mailpit.localhost';
         $this->fromName = $fromName;
     }
 
-    public function send(Email $email): bool {
+    /**
+     * Throws an exception when the email cannot be sent.
+     */
+    public function send(Email $email): void {
         $this->configureMailer();
 
-        try {
-            // Expéditeur et destinataire
-            $this->mailer->setFrom($this->fromEmail, $this->fromName);
-            $this->mailer->addAddress($this->to);
+        // Expéditeur et destinataire
+        $this->mailer->setFrom($this->fromEmail, $this->fromName);
+        $this->mailer->addAddress($this->to);
 
-            // Contenu
-            $this->mailer->Subject = $email->getSubject();
-            $this->mailer->Body = $email->getHtmlBody();
-            $this->mailer->AltBody = $email->getTextBody();
+        // Contenu
+        $this->mailer->Subject = $email->getSubject();
+        $this->mailer->Body = $email->getHtmlBody();
+        $this->mailer->AltBody = $email->getTextBody();
 
-            return $this->mailer->send();
-
-        } catch (Exception $_e) {
-            error_log($this->mailer->ErrorInfo);
-            return false;
-        }
+        $this->mailer->send();
     }
 
     private function configureMailer(): void {

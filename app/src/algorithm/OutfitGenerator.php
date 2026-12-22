@@ -157,7 +157,7 @@ class OutfitGenerator {
         }
 
         if ($slots['top'] === null || $slots['bottom'] === null || $slots['shoes'] === null) {
-            throw new RuntimeException('err_missing_pieces_in_outfit'); // translation key, shown by the page
+            throw new Exception('No top, bottom or shoes in the wardrobe.');
         }
 
         return new Outfit(

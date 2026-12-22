@@ -10,45 +10,33 @@ class OutfitRepository extends Repository implements IGet {
     }
 
     public function getTotalCount(): int {
-        try {
-            $row = $this->pdo->query('SELECT COUNT(*) AS total FROM outfits')->fetch();
-            return (int) $row['total'] ?? 0;
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $row = $this->pdo->query('SELECT COUNT(*) AS total FROM outfits')->fetch();
+        return (int) $row['total'] ?? 0;
     }
 
     public function insert(Outfit $outfit): int {
-        try {
-            $stmt = $this->pdo->prepare(
-                'INSERT INTO outfits (id_top, id_bottom, id_shoes, id_jacket, id_accessory, season_harmony, seed_item_id, season_wish_id) ' .
-                'VALUES (:id_top, :id_bottom, :id_shoes, :id_jacket, :id_accessory, :season_harmony, :seed_item_id, :season_wish_id)'
-            );
-            $stmt->execute([
-                ':id_top'         => $outfit->getTop()->getId(),
-                ':id_bottom'      => $outfit->getBottom()->getId(),
-                ':id_shoes'       => $outfit->getShoes()->getId(),
-                ':id_jacket'      => $outfit->getJacket()?->getId(),
-                ':id_accessory'   => $outfit->getAccessory()?->getId(),
-                ':season_harmony' => $outfit->getSeasonHarmony(),
-                ':seed_item_id'   => $outfit->getSeedItemId(),
-                ':season_wish_id' => $outfit->getSeasonWishId(),
-            ]);
-            return (int) $this->pdo->lastInsertId();
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO outfits (id_top, id_bottom, id_shoes, id_jacket, id_accessory, season_harmony, seed_item_id, season_wish_id) ' .
+            'VALUES (:id_top, :id_bottom, :id_shoes, :id_jacket, :id_accessory, :season_harmony, :seed_item_id, :season_wish_id)'
+        );
+        $stmt->execute([
+            ':id_top'         => $outfit->getTop()->getId(),
+            ':id_bottom'      => $outfit->getBottom()->getId(),
+            ':id_shoes'       => $outfit->getShoes()->getId(),
+            ':id_jacket'      => $outfit->getJacket()?->getId(),
+            ':id_accessory'   => $outfit->getAccessory()?->getId(),
+            ':season_harmony' => $outfit->getSeasonHarmony(),
+            ':seed_item_id'   => $outfit->getSeedItemId(),
+            ':season_wish_id' => $outfit->getSeasonWishId(),
+        ]);
+        return (int) $this->pdo->lastInsertId();
     }
 
     #[Override]
     public function getById(int $id): ?Outfit {
-        try {
-            $stmt = $this->pdo->prepare('SELECT * FROM outfits WHERE id = :id');
-            $stmt->execute([':id' => $id]);
-            $row = $stmt->fetch();
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $stmt = $this->pdo->prepare('SELECT * FROM outfits WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
 
         if (!$row) {
             return null;
@@ -58,20 +46,16 @@ class OutfitRepository extends Repository implements IGet {
     }
 
     public function getLatestByUserId(int $userId): ?Outfit {
-        try {
-            $stmt = $this->pdo->prepare('
-                SELECT outfits.*
-                FROM outfits
-                JOIN items ON outfits.id_top = items.id
-                WHERE items.user_id = :user_id
-                ORDER BY outfits.timestamp DESC, outfits.id DESC
-                LIMIT 1
-            ');
-            $stmt->execute([':user_id' => $userId]);
-            $row = $stmt->fetch();
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $stmt = $this->pdo->prepare('
+            SELECT outfits.*
+            FROM outfits
+            JOIN items ON outfits.id_top = items.id
+            WHERE items.user_id = :user_id
+            ORDER BY outfits.timestamp DESC, outfits.id DESC
+            LIMIT 1
+        ');
+        $stmt->execute([':user_id' => $userId]);
+        $row = $stmt->fetch();
 
         if (!$row) {
             return null;
@@ -81,18 +65,14 @@ class OutfitRepository extends Repository implements IGet {
     }
 
     public function getCountByUserId(int $userId): int {
-        try {
-            $stmt = $this->pdo->prepare('
-                SELECT COUNT(*) AS count
-                FROM outfits
-                JOIN items ON outfits.id_top = items.id
-                WHERE items.user_id = :user_id
-            ');
-            $stmt->execute([':user_id' => $userId]);
-            $row = $stmt->fetch();
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $stmt = $this->pdo->prepare('
+            SELECT COUNT(*) AS count
+            FROM outfits
+            JOIN items ON outfits.id_top = items.id
+            WHERE items.user_id = :user_id
+        ');
+        $stmt->execute([':user_id' => $userId]);
+        $row = $stmt->fetch();
 
         return (int) ($row['count'] ?? 0);
     }

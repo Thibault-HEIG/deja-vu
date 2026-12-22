@@ -42,6 +42,7 @@ clothes-match/
     │   ├── account.php                 # 09 · Profile, password, language, stats, logout
     │   ├── admin.php                   # 10 · Admin overview (counts + category distribution)
     │   ├── 404.php / 403.php           # 11 / 12 · Error pages
+    │   ├── 500.php                     # Technical failure, displayed by src/errorHandler.php
     │   ├── api/
     │   │   ├── removeBackground.php    # cURL proxy to ClearBackdrop API
     │   │   └── ClearDropAPI.md         # Background-removal documentation
@@ -72,7 +73,7 @@ clothes-match/
     │   │   ├── theme.css               # Figma-synced --dv-* tokens (:root), shared body & footer rules
     │   │   ├── components.css          # Shared .dv-* component styles (imported right after theme.css)
     │   │   ├── auth.css                # Layout for welcome, login, register, forgotPassword and resetPassword
-    │   │   ├── error.css               # Layout for 403.php and 404.php
+    │   │   ├── error.css               # Layout for 403.php, 404.php and 500.php
     │   │   ├── index.css               # Layout for index.php
     │   │   ├── generateOutfit.css      # Layout for generateOutfit.php
     │   │   ├── wardrobe.css            # Layout for wardrobe.php
@@ -92,7 +93,7 @@ clothes-match/
     │   └── img/
     │       ├── logo_light.svg / logo_dark.svg
     │       ├── icons/                  # Figma-exported SVG icons (currentColor, inlined with renderIcon())
-    │       ├── illustrations/          # 403 / 404 illustrations
+    │       ├── illustrations/          # Illustrations of the error pages
     │       ├── examples/               # Example garment photos for welcome.php
     │       ├── tmp/                    # Temporary background-removed PNGs before form submit
     │       └── uploads/                # Final item photos: <user_secret_token>/item_<id>.<ext>
@@ -101,6 +102,7 @@ clothes-match/
         ├── constants.php               # Language list, HSV LIMITS, ALLOWED_IMAGE_TYPES, algorithm constants
         ├── renderer.php                # render($component, $data) + renderIcon($name, $attrs) inline-SVG helper
         ├── autoLoader.php              # Loads the classes of src/ automatically
+        ├── errorHandler.php            # Logs every exception nobody caught, then shows 500.php
         ├── Auth.php                    # Static: login, logout, verifyUser, verifyAdmin, isDemo
         ├── InputValidator.php          # Static: form validation, returns translation keys (never translated text)
         ├── emails/

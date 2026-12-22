@@ -21,7 +21,6 @@ return [
     'status_success' => 'Erledigt',
     'status_warning' => 'Achtung',
     'status_information' => 'Hinweis',
-    'err_unknown' => 'Etwas ist schiefgelaufen. Versuche es später noch einmal.',
     'hint_open' => 'Hilfe: %s',
     'hint_close' => 'Verstanden',
 
@@ -135,35 +134,6 @@ return [
     'seed_picker_close' => 'Schließen',
     'seed_picker_empty' => 'Dein Kleiderschrank ist noch leer.',
 
-    // Error messages: title of the error box on form pages
-    'form_has_errors' => 'Überprüfe deine Angaben',
-
-    // Error messages: addItem.php photo upload and background removal
-    'remove_background_error' => 'Fehler beim Entfernen des Hintergrunds',
-    'no_image_received' => 'Kein Bild empfangen oder Upload-Fehler.',
-    'remove_bg_api_error' => 'Fehler beim Entfernen des Hintergrunds über den externen Dienst.',
-    'error_image_move' => 'Fehler beim Verschieben des Bildes in den endgültigen Ordner.',
-    'err_img_not_found' => 'Das Bild wurde nicht gefunden. Bitte versuche es erneut.',
-    'err_img_format' => 'Fotoformat nicht unterstützt oder Fehler beim Hochladen.',
-
-    // Error messages: addItem.php category, season, color, and rating
-    'err_category' => 'Die ausgewählte Kategorie ist ungültig.',
-    'err_season' => 'Die ausgewählte Jahreszeit ist ungültig.',
-    'err_hue' => 'Der Farbtonwert ist ungültig.',
-    'err_saturation' => 'Der Sättigungswert ist ungültig.',
-    'err_brightness' => 'Der Helligkeitswert ist ungültig.',
-    'err_rate' => 'Die ausgewählte Bewertung liegt nicht zwischen 1 und 5.',
-
-    // Error messages: generateOutfit.php validation and generation
-    'err_item_not_found' => 'Das Kleidungsstück wurde in deinem Kleiderschrank nicht gefunden.',
-    'err_season_invalid' => 'Die Jahreszeit ist ungültig.',
-    'err_color_harmony' => 'Die Farbharmonie ist ungültig.',
-    'err_season_harmony' => 'Die Jahreszeitenharmonie ist ungültig.',
-    'err_missing_pieces_in_outfit' => 'Outfit kann nicht zusammengestellt werden: Du brauchst mindestens ein Oberteil, ein Unterteil und Schuhe.',
-
-    // Error messages: index.php reroll
-    'err_no_params_defined' => 'Es sind keine Einstellungen festgelegt, um ein Outfit zusammenzustellen.',
-    
     // welcome.php: page introduction, example wardrobe and actions
     'welcome_page_title' => 'Willkommen bei Déjà-vu',
     'welcome_title_line_1' => 'Weniger Zögern.',
@@ -205,7 +175,7 @@ return [
     'forbidden_title' => 'Dieser Schrank bleibt zu.',
     'forbidden_text' => 'Dieses Konto hat keinen Zugriff auf diese Seite. Versuch es mit einem anderen Konto.',
 
-    // 403.php and 404.php: error page actions
+    // 403.php, 404.php and 500.php: error page actions
     'error_back_home' => 'Zurück zur Startseite',
     'forbidden_switch_account' => 'Konto wechseln',
 
@@ -215,16 +185,11 @@ return [
     'not_found_title' => 'Hier ist nichts…',
     'not_found_text' => 'Diese Seite wurde nicht gefunden. Vielleicht wurde sie verschoben oder gelöscht.',
 
-    // Error messages: login.php
-    'err_login_empty' => 'Alle Felder sind erforderlich.',
-    'err_login_invalid' => 'E-Mail oder Passwort falsch.',
-
-    // Error messages: register.php (err_password_length is also used by account.php)
-    'err_register_empty' => 'Alle Felder sind erforderlich.',
-    'err_email_invalid' => 'Die E-Mail-Adresse ist ungültig.',
-    'err_password_match' => 'Die Passwörter stimmen nicht überein.',
-    'err_password_length' => 'Das Passwort muss mindestens 8 Zeichen lang sein.',
-    'err_email_taken' => 'Diese E-Mail-Adresse wird bereits verwendet.',
+    // 500.php: technical failure message
+    'server_error_page_title' => 'Technischer Fehler',
+    'server_error_eyebrow' => '500 · Technischer Fehler',
+    'server_error_title' => 'Ein Faden hat sich gelöst…',
+    'server_error_text' => 'Das Problem liegt bei uns. Versuche es in ein paar Minuten noch einmal.',
 
     // Logout (the logout button is on account.php)
     'logout_title' => 'Erfolgreich abgemeldet',
@@ -253,8 +218,6 @@ return [
     'account_view_wardrobe' => 'Meine Garderobe ansehen',
     'account_delete' => 'Mein Konto löschen',
     'account_admin_link' => 'Administration',
-    'account_name_required' => 'Der Vorname darf nicht leer sein.',
-    'account_password_current' => 'Das aktuelle Passwort ist falsch.',
     'account_profile_updated' => 'Profil aktualisiert.',
     'account_password_updated' => 'Passwort geändert.',
 
@@ -273,24 +236,15 @@ return [
     'edit_item' => 'Kleidungsstück bearbeiten',
     'edit_item_description' => 'Déjà-vu - Kleidungsstück bearbeiten',
     'btn_save' => 'Speichern',
-    'err_item_update' => 'Fehler beim Speichern des Kleidungsstücks.',
-    'err_item_forbidden' => 'Du darfst dieses Kleidungsstück nicht bearbeiten.',
     'btn_delete' => 'Löschen',
-    'err_item_delete' => 'Fehler beim Löschen des Kleidungsstücks.',
-    
 
     // Confirmation dialogs (account.php, editItem.php)
     'logout_dialog_title' => 'Abmelden?',
     'logout_dialog_text' => 'Du kannst dich jederzeit wieder anmelden.',
     'delete_account_title' => 'Konto löschen?',
     'delete_account_text' => 'Deine Kleidungsstücke und Outfits werden endgültig gelöscht.',
-    'delete_account_wrong_password' => 'Falsches Passwort.',
-    'err_account_delete' => 'Dein Konto konnte nicht gelöscht werden. Versuche es später erneut.',
     'delete_item_title' => 'Dieses Kleidungsstück löschen?',
     'delete_item_text' => 'Diese Aktion ist endgültig.',
-
-    // register.php: field errors
-    'err_email_check' => 'Überprüfe deine E-Mail-Adresse.',
 
     // addItem.php / editItem.php: colour picker
     'color_change' => 'Farbe ändern',
@@ -358,4 +312,54 @@ return [
         ['title' => 'Verarbeitung der Fotos', 'text' => 'Nur die Fotos, deren Hintergrund entfernt werden soll, gehen an den externen Dienst ClearBackdrop, der sie nur dafür erhält.'],
         ['title' => 'Weitergabe der Daten', 'text' => 'Abgesehen von dieser Fotoverarbeitung geben wir deine Daten nicht an Dritte weiter. Wir verkaufen keine Daten.'],
     ],
+
+    // Error messages: every page (title of the error box, unexpected failure)
+    'form_has_errors' => 'Überprüfe deine Angaben',
+    'err_unknown' => 'Etwas ist schiefgelaufen. Versuche es später noch einmal.',
+
+    // Error messages: addItem.php and editItem.php photo
+    'err_remove_background' => 'Fehler beim Entfernen des Hintergrunds',
+    'err_no_image_received' => 'Kein Bild empfangen oder Upload-Fehler.',
+    'err_remove_bg_api' => 'Fehler beim Entfernen des Hintergrunds über den externen Dienst.',
+    'err_img_format' => 'Fotoformat nicht unterstützt oder Fehler beim Hochladen.',
+    'err_item_no_photo' => 'Dein Kleidungsstück ist gespeichert, aber ohne Foto. Lade das Foto noch einmal hoch.',
+
+    // Error messages: addItem.php and editItem.php category, season, color, and rating
+    'err_category' => 'Die ausgewählte Kategorie ist ungültig.',
+    'err_season' => 'Die ausgewählte Jahreszeit ist ungültig.',
+    'err_hue' => 'Der Farbtonwert ist ungültig.',
+    'err_saturation' => 'Der Sättigungswert ist ungültig.',
+    'err_brightness' => 'Der Helligkeitswert ist ungültig.',
+    'err_rate' => 'Die ausgewählte Bewertung liegt nicht zwischen 1 und 5.',
+
+    // Error messages: addItem.php and editItem.php save and delete
+    'err_item_save' => 'Fehler beim Speichern des Kleidungsstücks.',
+    'err_item_forbidden' => 'Du darfst dieses Kleidungsstück nicht bearbeiten.',
+    'err_item_delete' => 'Fehler beim Löschen des Kleidungsstücks.',
+
+    // Error messages: generateOutfit.php and index.php reroll
+    'err_item_not_found' => 'Das Kleidungsstück wurde in deinem Kleiderschrank nicht gefunden.',
+    'err_season_invalid' => 'Die Jahreszeit ist ungültig.',
+    'err_color_harmony' => 'Die Farbharmonie ist ungültig.',
+    'err_season_harmony' => 'Die Jahreszeitenharmonie ist ungültig.',
+    'err_missing_pieces_in_outfit' => 'Outfit kann nicht zusammengestellt werden: Du brauchst mindestens ein Oberteil, ein Unterteil und Schuhe.',
+    'err_no_params_defined' => 'Es sind keine Einstellungen festgelegt, um ein Outfit zusammenzustellen.',
+
+    // Error messages: login.php
+    'err_login_empty' => 'Alle Felder sind erforderlich.',
+    'err_login_invalid' => 'E-Mail oder Passwort falsch.',
+
+    // Error messages: register.php, forgotPassword.php and resetPassword.php
+    'err_register_empty' => 'Alle Felder sind erforderlich.',
+    'err_email_invalid' => 'Die E-Mail-Adresse ist ungültig.',
+    'err_email_check' => 'Überprüfe deine E-Mail-Adresse.',
+    'err_password_match' => 'Die Passwörter stimmen nicht überein.',
+    'err_password_length' => 'Das Passwort muss mindestens 8 Zeichen lang sein.',
+    'err_email_taken' => 'Diese E-Mail-Adresse wird bereits verwendet.',
+
+    // Error messages: account.php
+    'err_name_required' => 'Der Vorname darf nicht leer sein.',
+    'err_password_current' => 'Das aktuelle Passwort ist falsch.',
+    'err_password_wrong' => 'Falsches Passwort.',
+    'err_account_delete' => 'Dein Konto konnte nicht gelöscht werden. Versuche es später erneut.',
 ];

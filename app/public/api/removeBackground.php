@@ -20,7 +20,7 @@ $tmpDir = __DIR__ . '/../img/tmp';
 // 1. Basic validation: verify an image was uploaded without errors
 if (empty($_FILES['photo']['tmp_name']) || $_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
     http_response_code(400);
-    echo json_encode(['error' => 'no_image_received']);
+    echo json_encode(['error' => 'err_no_image_received']);
     exit;
 }
 
@@ -50,7 +50,7 @@ $httpStatus = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
 if ($response === false || $httpStatus !== 200) {
     http_response_code(502);
-    echo json_encode(['error' => 'remove_bg_api_error']);
+    echo json_encode(['error' => 'err_remove_bg_api']);
     exit;
 }
 

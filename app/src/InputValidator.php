@@ -8,30 +8,29 @@ require_once __DIR__ . '/constants.php';
  */
 class InputValidator {
 
-    public static function getInputErrors(array $upload, string $tmpFile, string $category, int $season_id, Color $color, int $rate): array {
+    public static function getInputErrors(array $uploadedPhoto, bool $photoIsRequired, string $category, int $season_id, int $hue, int $saturation, int $brightness, int $rate): array {
         $errors = array_merge(
-            self::getImgInputErrors($upload, $tmpFile),
+            self::getImgInputErrors($uploadedPhoto, $photoIsRequired),
             self::getCategoryInputErrors($category),
             self::getSeasonInputErrors($season_id),
-            self::getColorInputErrors($color),
+            self::getColorInputErrors($hue, $saturation, $brightness),
             self::getRateInputErrors($rate)
         );
         return $errors;
     }
 
-    private static function getImgInputErrors(array $upload, string $tmpFile = ''): array {
-        // 1. Photo already stored for this item (editItem.php without a new photo)
-        if ($tmpFile !== '') {
-            $isStored = str_starts_with($tmpFile, 'img/uploads/') && file_exists(__DIR__ . '/../public/' . $tmpFile);
-            return $isStored ? [] : ['err_img_not_found'];
+    private static function getImgInputErrors(array $uploadedPhoto, bool $photoIsRequired): array {
+        // 1. No photo sent: fine if the item already has one
+        if ($uploadedPhoto['error'] === UPLOAD_ERR_NO_FILE) {
+            return $photoIsRequired ? ['err_img_format'] : [];
         }
 
-        // 2. New photo sent through the form
-        if (empty($upload['tmp_name']) || $upload['error'] !== UPLOAD_ERR_OK) { // Problem
+        // 2. Photo sent, but the upload failed (e.g. file too large)
+        if ($uploadedPhoto['error'] !== UPLOAD_ERR_OK) {
             return ['err_img_format'];
         }
 
-        $mime = mime_content_type($upload['tmp_name']);
+        $mime = mime_content_type($uploadedPhoto['tmp_name']);
         if (!array_key_exists($mime, ALLOWED_IMAGE_TYPES)) { // Type not allowed
             return ['err_img_format'];
         }
@@ -39,11 +38,7 @@ class InputValidator {
         return [];
     }
 
-    private static function getColorInputErrors(Color $color): array {
-        $hue = $color->getHue();
-        $saturation = $color->getSaturation();
-        $brightness = $color->getBrightness();
-
+    private static function getColorInputErrors(int $hue, int $saturation, int $brightness): array {
         // Par défaut, il n'y a pas d'erreurs
         $errors = [];
         if ($hue < LIMITS['h'][0] || $hue > LIMITS['h'][1]) {

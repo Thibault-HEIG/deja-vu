@@ -19,13 +19,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['update_profile'])) {
         $name = trim($_POST['name'] ?? '');
         if ($name === '') {
-            $errors[] = 'account_name_required';
+            $errors[] = 'err_name_required';
         } else {
             $updatedUser = new User($name, $user->getEmail(), $user->getPassword(), $user->getId(), $user->getSecretToken(), $user->getRole());
-            if ($userRepo->update($updatedUser)) {
+            try {
+                $userRepo->update($updatedUser);
                 $_SESSION['username'] = $name;
                 $user = $updatedUser;
                 $successes[] = 'account_profile_updated';
+            } catch (Exception $exception) {
+                error_log($exception);
+                $errors[] = 'err_unknown';
             }
         }
     }
@@ -35,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $newPassword = $_POST['new_password'] ?? '';
 
         if (!password_verify($currentPassword, $user->getPassword())) {
-            $errors[] = 'account_password_current';
+            $errors[] = 'err_password_current';
         } elseif (strlen($newPassword) < 8) {
             $errors[] = 'err_password_length';
         } else {
@@ -47,9 +51,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $user->getSecretToken(),
                 $user->getRole()
             );
-            if ($userRepo->update($updatedUser)) {
+            try {
+                $userRepo->update($updatedUser);
                 $user = $updatedUser;
                 $successes[] = 'account_password_updated';
+            } catch (Exception $exception) {
+                error_log($exception);
+                $errors[] = 'err_unknown';
             }
         }
     }
@@ -62,14 +70,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['delete_account'])) {
         if (!password_verify($_POST['password'] ?? '', $user->getPassword())) {
             // Shown under the field; the dialog reopens by itself (data-open-on-load)
-            $deleteAccountError = 'delete_account_wrong_password';
-        } elseif ($userRepo->deleteById($userId)) {
-            // TODO: UserRepository::deleteById() is not implemented yet (returns false).
+            $deleteAccountError = 'err_password_wrong';
+        } else {
+            // TODO: UserRepository::deleteById() is not implemented yet (always throws).
             // It must also delete the user's outfits, items and photo folder first,
             // because the foreign keys of schema.sql have no ON DELETE CASCADE.
-            Auth::logout('welcome.php');
-        } else {
-            $errors[] = 'err_account_delete';
+            try {
+                $userRepo->deleteById($userId);
+                Auth::logout('welcome.php');
+            } catch (Exception $exception) {
+                error_log($exception);
+                $errors[] = 'err_account_delete';
+            }
         }
     }
 }

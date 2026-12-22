@@ -28,8 +28,7 @@ $role = $type === 'error' ? 'alert' : 'status';
         <ul>
             <?php foreach ($messages as $messageKey) { ?>
                 <?php
-                // Not a key: probably the text of a technical exception (SQL...).
-                // It goes to the server log, visitors only see a general message.
+                // Key missing from the language file: visitors see a general message.
                 if (!isset($t[$messageKey])) {
                     error_log('Untranslated message: ' . $messageKey);
                     $messageKey = 'err_unknown';

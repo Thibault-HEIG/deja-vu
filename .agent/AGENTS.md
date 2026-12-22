@@ -65,10 +65,22 @@ Preserving clarity for HEIG-VD students is a **top priority**. Write explicit, s
 - **No namespaces or Composer:** At the top of the file, `require_once __DIR__ . '/...'` only what is not a class (`autoLoader.php`, `renderer.php`, `constants.php`). `app/src/autoLoader.php` then finds every class of `app/src/` by its file name, so one class per file, with the same name.
 - **Explicit class properties, constructors, and getters:** Declare typed `private` properties on separate lines, assign them manually in `__construct()`, and write explicit getter methods. **Do not** use PHP 8 constructor property promotion. Mark interface implementations with `#[Override]`.
 - **Classic, linear control flow:** Prefer readable `foreach` and standard `for ($i = 0; $i < count($arr); $i++)` loops over chained `array_map()` / `array_filter()` or arrow functions (`fn($x) => ...`). For `usort()`, write a standard anonymous `function ($a, $b) { ... }`.
-- **Explicit PDO queries:** Always use `$this->pdo->prepare(...)` with named placeholders (`:user_id`, `:category`), wrap database calls in `try / catch (PDOException $exception)`, and manually hydrate model entities (`new Item(...)`, `new Season(...)`, `new Color(...)`).
+- **Explicit PDO queries:** Always use `$this->pdo->prepare(...)` with named placeholders (`:user_id`, `:category`), and manually hydrate model entities (`new Item(...)`, `new Season(...)`, `new Color(...)`).
 - **Controller/view separation in public pages:** Put all `require_once`, repository calls, and `POST` handling above `?>`. Inside the HTML below, keep logic to simple `foreach` loops and `if` blocks, always escape output with `<?= htmlspecialchars(...) ?>`, and use `render('head', [...])` and `render('footer')` for shared partials.
 - **Shared static classes, never re-implemented in a page:** `Auth` (`verifyUser()`, `verifyAdmin()`, `login()`, `logout()`, `isDemo()`), `InputValidator` (form checks) and `Translator::setAndGetTranslations()` (fills `$t`). A page is closed to the shared demo account unless it calls `Auth::verifyUser(allowDemo: true)`.
-- **Errors are translation keys, never text:** validators and `catch` blocks add keys such as `'err_rate'` to `$errors`, and `(new Message('error', $errors, 'form_has_errors'))->display()` translates and shows them.
+- **Errors shown to users are translation keys, never text:** validators and `catch` blocks add keys such as `'err_rate'` to `$errors`, and `(new Message('error', $errors, 'form_has_errors'))->display()` translates and shows them.
+- **Error handling:** pick the tool by situation:
+
+  | Situation | Tool |
+  | :--- | :--- |
+  | Invalid user input | `InputValidator` returns a list of keys, checked **before** creating any `Color`, `Season` or `Item` (their constructors throw) |
+  | Nothing found | Return `null` or `[]` (`getByEmail()` without a match is a normal answer) |
+  | An operation failed | `throw` an exception with a short English message for the log. Never return `false` or `''` |
+  | A form writes something (insert, update, delete, photo, email) | `try / catch (Exception $exception)` **in the page**: `error_log($exception)`, then add a key to `$errors` if the user needs to know |
+  | Nobody caught it (e.g. the database is down on page load) | `app/src/errorHandler.php` logs it and shows `500.php` |
+
+  - Classes of `app/src/` throw and never catch: only the page knows how to react.
+  - Never show `$exception->getMessage()` to users: the `catch` chooses the key. If the user can't act on the problem, use `'err_unknown'`.
 - **Keep constants centralized:** Put shared thresholds, HSV `LIMITS`, allowed MIME types, and algorithm weights in `app/src/constants.php`.
 
 ### B. JavaScript Conventions

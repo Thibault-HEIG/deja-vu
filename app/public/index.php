@@ -36,20 +36,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors = InputValidator::getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
 
         if (empty($errors)) {
-            $outfitGenerator = new OutfitGenerator(
-                $user->getId(),
-                $colorHarmony,
-                $seasonHarmony,
-                $seedItem,
-                $seasonId
-            );
             try {
+                $outfitGenerator = new OutfitGenerator(
+                    $user->getId(),
+                    $colorHarmony,
+                    $seasonHarmony,
+                    $seedItem,
+                    $seasonId
+                );
                 $outfit = $outfitGenerator->generateOutfit();
                 $outfitRepo->insert($outfit);
                 header('Location: index.php');
                 exit;
-            } catch (RuntimeException $e) {
-                $errors[] = $e->getMessage();
+            } catch (Exception $exception) {
+                error_log($exception);
+                $errors[] = 'err_unknown';
             }
         }
     }

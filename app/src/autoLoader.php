@@ -1,4 +1,6 @@
 <?php
+// Every page loads this file, so every page gets the safety net of errorHandler.php.
+require_once __DIR__ . '/errorHandler.php';
 
 /**
  * Charge les classes automatiquement depuis le dossier src.

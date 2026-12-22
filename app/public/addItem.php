@@ -23,29 +23,40 @@ $brightness = isset($_POST['brightness']) ? (int) $_POST['brightness'] : 0;
 
 $rate = isset($_POST['rate']) ? (int) $_POST['rate'] : 3; // default value
 
-$rawImg = $_FILES['photo'] ?? [];
-$tmpFile = $_POST['tmp_file'] ?? '';
+// Photo without its background: js/addItem.js replaced the original (or kept it if that failed)
+$uploadedPhoto = $_FILES['photo'] ?? ['error' => UPLOAD_ERR_NO_FILE];
 
 // ---------------------------------------------------------------------------
 // POST handler — resolve image path, validate, persist
 // ---------------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $color = new Color($hue, $saturation, $brightness);
-
-    $errors = InputValidator::getInputErrors($rawImg, $tmpFile, $category, $season_id, $color, $rate);
+    $errors = InputValidator::getInputErrors($uploadedPhoto, true, $category, $season_id, $hue, $saturation, $brightness, $rate);
 
     if (empty($errors)) {
-        // The file name contains the id of the item: insert it first, then store its photo
         $season = new Season($season_id);
-        $itemId = $itemRepo->insert(new Item($category, $season, $color, $rate, ''), $user->getId());
+        $color = new Color($hue, $saturation, $brightness);
+
+        // The file name contains the id of the item: insert it first, then store its photo
         try {
-            $imgUrl = $imageStorage->save($rawImg, $user->getSecretToken(), $itemId);
+            $itemId = $itemRepo->insert(new Item($category, $season, $color, $rate, ''), $user->getId());
+        } catch (Exception $exception) {
+            error_log($exception);
+            $errors[] = 'err_item_save';
+        }
+    }
+
+    // Move the photo to the actual path
+    if (empty($errors) && isset($itemId)) {
+        try {
+            $imgUrl = $imageStorage->save($uploadedPhoto, $user->getSecretToken(), $itemId);
             $itemRepo->update(new Item($category, $season, $color, $rate, $imgUrl, $itemId));
             header('Location: wardrobe.php');
             exit;
-        } catch (Exception $_e) {
-            $errors[] = 'error_image_move';
+        } catch (Exception $exception) {
+            error_log($exception);
+            header('Location: editItem.php?id=' . $itemId); // Go directly re-upload the photo
+            exit;
         }
     }
 }
@@ -72,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <form method="post" enctype="multipart/form-data" class="item-form">
 
-            <?php render('photo-upload', ['tmpFile' => $tmpFile]); ?>
+            <?php render('photo-upload'); ?>
 
             <?php render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]); ?>
 

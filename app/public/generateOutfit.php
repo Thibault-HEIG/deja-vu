@@ -36,7 +36,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $seedItem = (isset($seedItemId) && $itemRepo->isOwnedBy($seedItemId, $user->getId())) ? $itemRepo->getById($seedItemId) : null;
-    $seasonWish = isset($seasonId) ? $seasonRepo->getById($seasonId)->getAvgTemperature() : null;
 
     $errors = InputValidator::getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
 
@@ -53,8 +52,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $outfitRepo->insert($outfit);
             header('Location: index.php');
             exit;
-        } catch (Exception $e) {
-            $errors[] = $e->getMessage();
+        } catch (Exception $exception) {
+            error_log($exception);
+            $errors[] = 'err_unknown';
         }
     }
 }

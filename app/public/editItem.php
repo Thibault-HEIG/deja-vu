@@ -38,8 +38,9 @@ if (!$isOwner) {
 // ---------------------------------------------------------------------------
 // 3. Valeurs du formulaire : celles envoyées, sinon celles du vêtement
 // ---------------------------------------------------------------------------
-$rawImg = $_FILES['photo'] ?? [];
-$tmpFile = $_POST['tmp_file'] ?? $item->getImgUrl();
+// Photo without its background: js/addItem.js replaced the original (or kept it if that failed)
+$uploadedPhoto = $_FILES['photo'] ?? ['error' => UPLOAD_ERR_NO_FILE];
+$photoIsRequired = $item->getImgUrl() === '';
 $category   = $_POST['category'] ?? $item->getCategory();
 $season_id  = isset($_POST['season_id']) ? (int) $_POST['season_id'] : $item->getSeason()->getId();
 $hue        = isset($_POST['hue']) ? (int) $_POST['hue'] : (int) $item->getColor()->getHue();
@@ -52,33 +53,41 @@ $rate       = isset($_POST['rate']) ? (int) $_POST['rate'] : $item->getRate();
 // ---------------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['delete_item'])) {
-        if ($itemRepo->deleteById($itemId)) {
+        try {
+            $itemRepo->deleteById($itemId);
             header('Location: wardrobe.php');
             exit;
-        } else {
+        } catch (Exception $exception) {
+            error_log($exception);
             $errors[] = 'err_item_delete';
         }
     }
 
     if (isset($_POST['update_item'])) {
-        $color = new Color($hue, $saturation, $brightness);
-        $errors = InputValidator::getInputErrors($rawImg, $tmpFile, $category, $season_id, $color, $rate);
+        $errors = InputValidator::getInputErrors($uploadedPhoto, $photoIsRequired, $category, $season_id, $hue, $saturation, $brightness, $rate);
 
         if (empty($errors)) {
-            // js/addItem.js empties tmp_file when a new photo is chosen
+            $season = new Season($season_id);
+            $color = new Color($hue, $saturation, $brightness);
             $imgUrl = $item->getImgUrl();
-            if ($tmpFile !== $imgUrl) {
-                $imgUrl = $imageStorage->save($rawImg, $user->getSecretToken(), $itemId);
-            }
-            $updatedItem = new Item($category, new Season($season_id), $color, $rate, $imgUrl, $itemId);
 
-            if ($imgUrl !== '' && $itemRepo->update($updatedItem)) {
+            try {
+                // Without a new photo, the item keeps its current one
+                if ($uploadedPhoto['error'] !== UPLOAD_ERR_NO_FILE) {
+                    $imgUrl = $imageStorage->save($uploadedPhoto, $user->getSecretToken(), $itemId);
+                }
+                $itemRepo->update(new Item($category, $season, $color, $rate, $imgUrl, $itemId));
                 header('Location: wardrobe.php');
                 exit;
+            } catch (Exception $exception) {
+                error_log($exception);
+                $errors[] = 'err_item_save';
             }
-            $errors[] = 'err_item_update';
         }
     }
+} elseif ($photoIsRequired) {
+    // addItem.php saved the item but could not store its photo
+    $errors[] = 'err_item_no_photo';
 }
 ?>
 
@@ -103,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <form method="post" enctype="multipart/form-data" class="item-form" id="item-form">
 
-            <?php render('photo-upload', ['tmpFile' => $tmpFile, 'required' => false]); ?>
+            <?php render('photo-upload', ['photoUrl' => $item->getImgUrl()]); ?>
 
             <?php render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]); ?>
 

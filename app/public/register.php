@@ -26,16 +26,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
             // Insérer le nouvel utilisateur
-            $userId = $userRepo->insert(new User($name, $email, $hashedPassword));
-            $user = $userRepo->getById($userId);
+            try {
+                $userId = $userRepo->insert(new User($name, $email, $hashedPassword));
+                $user = $userRepo->getById($userId);
+            } catch (Exception $exception) {
+                error_log($exception);
+                $errors[] = 'err_unknown';
+            }
+        }
 
-            $name = '';
-            $email = '';
-
+        if (empty($errors)) {
             Auth::login($user);
 
-            // Send welcome email
-            new EmailManager($user->getEmail())->send(new WelcomeEmail($user));
+            // The account exists even if its welcome email fails: log it and continue
+            try {
+                new EmailManager($user->getEmail())->send(new WelcomeEmail($user));
+            } catch (Exception $exception) {
+                error_log($exception);
+            }
 
             // Rediriger vers la page d'accueil
             header('Location: index.php');
