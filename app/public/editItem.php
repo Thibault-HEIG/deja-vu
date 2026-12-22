@@ -1,15 +1,14 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/constants.php';
-require_once __DIR__ . '/../src/databaseSecurity.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
-$currentUserId = verifyLogin();
-$t = setAndGetTranslations();
+$user = Auth::verifyUser();
+$t = Translator::setAndGetTranslations();
 
 $seasonRepo = new SeasonRepository();
 $itemRepo  = new ItemRepository();
+$imageStorage = new ImageStorage();
 
 $seasons = $seasonRepo->getAll();
 $errors  = [];
@@ -29,7 +28,7 @@ if ($item === null) {
 // ---------------------------------------------------------------------------
 // 2. Autorisation : le vêtement doit appartenir à l'utilisateur connecté
 // ---------------------------------------------------------------------------
-$isOwner = $itemRepo->isOwnedBy($itemId, $currentUserId);
+$isOwner = $itemRepo->isOwnedBy($itemId, $user->getId());
 
 if (!$isOwner) {
     header('Location: wardrobe.php');
@@ -39,8 +38,9 @@ if (!$isOwner) {
 // ---------------------------------------------------------------------------
 // 3. Valeurs du formulaire : celles envoyées, sinon celles du vêtement
 // ---------------------------------------------------------------------------
-$rawImg = $_FILES['photo'] ?? [];
-$tmpFile = $_POST['tmp_file'] ?? $item->getImgUrl();
+// Photo without its background: js/addItem.js replaced the original (or kept it if that failed)
+$uploadedPhoto = $_FILES['photo'] ?? ['error' => UPLOAD_ERR_NO_FILE];
+$photoIsRequired = $item->getImgUrl() === '';
 $category   = $_POST['category'] ?? $item->getCategory();
 $season_id  = isset($_POST['season_id']) ? (int) $_POST['season_id'] : $item->getSeason()->getId();
 $hue        = isset($_POST['hue']) ? (int) $_POST['hue'] : (int) $item->getColor()->getHue();
@@ -53,29 +53,31 @@ $rate       = isset($_POST['rate']) ? (int) $_POST['rate'] : $item->getRate();
 // ---------------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['delete_item'])) {
-        if ($itemRepo->deleteById($itemId)) {
-            header('Location: wardrobe.php');
-            exit;
-        } else {
-            $errors[] = $t['err_item_delete'];
-        }
+        $itemRepo->deleteById($itemId);
+        header('Location: wardrobe.php');
+        exit;
     }
 
     if (isset($_POST['update_item'])) {
-        $color = new Color($hue, $saturation, $brightness);
-        $errors = getInputErrors($rawImg, $tmpFile, $category, $season_id, $color, $rate);
+        $errors = InputValidator::getInputErrors($uploadedPhoto, $photoIsRequired, $category, $season_id, $hue, $saturation, $brightness, $rate);
 
         if (empty($errors)) {
-            // The sent image goes in the Item: update() moves it if it differs from the stored one
-            $updatedItem = new Item($category, new Season($season_id), $color, $rate, $tmpFile, $itemId);
+            $season = new Season($season_id);
+            $color = new Color($hue, $saturation, $brightness);
+            $imgUrl = $item->getImgUrl();
 
-            if ($itemRepo->update($updatedItem, $rawImg)) {
-                header('Location: wardrobe.php');
-                exit;
+            // Without a new photo, the item keeps its current one
+            if ($uploadedPhoto['error'] !== UPLOAD_ERR_NO_FILE) {
+                $imgUrl = $imageStorage->save($uploadedPhoto, $user->getSecretToken(), $itemId);
             }
-            $errors[] = $t['err_item_update'];
+            $itemRepo->update(new Item($category, $season, $color, $rate, $imgUrl, $itemId));
+            header('Location: wardrobe.php');
+            exit;
         }
     }
+} elseif ($photoIsRequired) {
+    // addItem.php saved the item but could not store its photo
+    $errors[] = 'err_item_no_photo';
 }
 ?>
 
@@ -93,14 +95,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <h1><?= htmlspecialchars($t['edit_item']) ?></h1>
         </div>
 
-        <!-- Affichage dynamique des erreurs (aussi le message 403 si le vêtement n'est pas à l'utilisateur) -->
+        <!-- Affichage dynamique des erreurs -->
         <?php if (!empty($errors)) { ?>
-            <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
+            <?php (new Message('error', $errors, 'form_has_errors'))->display(); ?>
         <?php } ?>
 
         <form method="post" enctype="multipart/form-data" class="item-form" id="item-form">
 
-            <?php render('photo-upload', ['tmpFile' => $tmpFile, 'required' => false]); ?>
+            <?php render('photo-upload', ['photoUrl' => $item->getImgUrl()]); ?>
 
             <?php render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]); ?>
 

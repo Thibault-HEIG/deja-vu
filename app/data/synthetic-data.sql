@@ -25,7 +25,7 @@
     -- --------------------------------------------------------
     -- 3. Vêtements (items)
     -- Catégories : 'top', 'bottom', 'shoes', 'jacket', 'accessory'
-    -- Teinte (hue) : [0-360], Saturation / Luminosité (brightness) : [0-1]
+    -- Teinte (hue) : [0-360], Saturation / Luminosité (brightness) : [0-100]
     -- --------------------------------------------------------
     INSERT INTO items (id, img_url, category, season_id, hue, saturation, brightness, user_rate, user_id)      
   VALUES

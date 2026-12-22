@@ -53,7 +53,7 @@ return [
     'weather_rainy' => 'Pluvieux',
     'weather_snowy' => 'Neige',
 
-    // index.php: page heading (with an outfit) and greeting (without an outfit); all_seasons also on generateOutfit.php
+    // index.php: page heading (with an outfit) and greeting (without an outfit); all_seasons is used by season-select
     'nav_wardrobe' => 'Garde-robe',
     'index_title' => 'Ta tenue',
     'hello' => 'Bonjour',
@@ -69,7 +69,7 @@ return [
     'first_outfit_text' => 'Compose ta première tenue avec tes vêtements.',
     'first_outfit_button' => 'Composer une tenue',
 
-    // wardrobe.php and generateOutfit.php popup: wardrobe heading
+    // wardrobe.php: wardrobe heading
     'my_wardrobe' => 'Ma garde-robe',
     'wardrobe_count_one' => '%d pièce',
     'wardrobe_count_many' => '%d pièces',
@@ -83,7 +83,7 @@ return [
     'filter_shoes' => 'Chaussures',
     'add_item' => 'Ajouter un vêtement',
 
-    // addItem.php photo-upload group and generateOutfit.php seed-item preview
+    // addItem.php and editItem.php: photo-upload group
     'add_item_description' => 'Déjà-vu - Ajouter un vêtement',
     'preview' => 'Aperçu',
     'removing_background' => 'Suppression du fond en cours...',
@@ -129,40 +129,11 @@ return [
     'harmony_season' => 'Saison',
     'btn_compose_outfit' => 'Composer ma tenue',
 
-    // generateOutfit.php: starting-piece picker (bottom sheet)
+    // generateOutfit.php: starting-piece picker (dialog)
     'seed_picker_title' => 'Choisir une pièce de départ',
     'seed_picker_close' => 'Fermer',
     'seed_picker_empty' => 'Ta garde-robe est encore vide.',
 
-    // Error messages: title of the error box on form pages
-    'form_has_errors' => 'Vérifie tes informations',
-
-    // Error messages: addItem.php photo upload and background removal
-    'remove_background_error' => 'Erreur lors de la suppression du fond',
-    'no_image_received' => 'Aucune image reçue ou erreur de téléchargement.',
-    'remove_bg_api_error' => 'Échec du détourage par le service externe.',
-    'error_image_move' => "Erreur lors du déplacement de l'image vers le dossier final.",
-    'err_img_not_found' => "L'image n'a pas été trouvée. Veuillez réessayer.",
-    'err_img_format' => 'Format de photo non accepté ou erreur lors du téléchargement.',
-
-    // Error messages: addItem.php category, season, color, and rating
-    'err_category' => "La catégorie sélectionnée n'est pas valide.",
-    'err_season' => "La saison sélectionnée n'est pas valide.",
-    'err_hue' => "La valeur de teinte n'est pas valide.",
-    'err_saturation' => "La valeur de saturation n'est pas valide.",
-    'err_brightness' => "La valeur de luminosité n'est pas valide.",
-    'err_rate' => "La note sélectionnée n'est pas entre 1 et 5.",
-
-    // Error messages: generateOutfit.php validation and generation
-    'err_item_not_found' => "Cette pièce n'a pas été trouvée dans ta garde-robe.",
-    'err_season_invalid' => "La saison n'est pas valide.",
-    'err_color_harmony' => "L'harmonie de couleur n'est pas valide.",
-    'err_season_harmony' => "L'harmonie de saison n'est pas valide.",
-    'err_missing_pieces_in_outfit' => 'Impossible de composer une tenue : il faut au moins un haut, un bas et des chaussures.',
-
-    // Error messages: index.php reroll
-    'err_no_params_defined' => "Aucun paramètre n'est défini pour composer une tenue.",
-    
     // welcome.php: page introduction, example wardrobe and actions
     'welcome_page_title' => 'Bienvenue sur Déjà-vu',
     'welcome_title_line_1' => 'Moins d’hésitation.',
@@ -204,7 +175,7 @@ return [
     'forbidden_title' => 'Cette armoire est interdite.',
     'forbidden_text' => 'Ce compte n’a pas accès à cette page. Essaie avec un autre compte.',
 
-    // 403.php and 404.php: error page actions
+    // 403.php, 404.php and 500.php: error page actions
     'error_back_home' => 'Retour à l’accueil',
     'forbidden_switch_account' => 'Changer de compte',
 
@@ -214,18 +185,13 @@ return [
     'not_found_title' => 'Il n’y a rien ici…',
     'not_found_text' => 'Cette page est introuvable. Elle a peut-être été déplacée ou supprimée.',
 
-    // Error messages: login.php
-    'err_login_empty' => 'Tous les champs sont obligatoires.',
-    'err_login_invalid' => 'E-mail ou mot de passe incorrect.',
+    // 500.php: technical failure message
+    'server_error_page_title' => 'Erreur technique',
+    'server_error_eyebrow' => '500 · Erreur technique',
+    'server_error_title' => 'Un fil s’est défait…',
+    'server_error_text' => 'Le problème vient de chez nous. Réessaie dans quelques minutes.',
 
-    // Error messages: register.php (err_password_length is also used by account.php)
-    'err_register_empty' => 'Tous les champs sont obligatoires.',
-    'err_email_invalid' => "L'adresse e-mail n'est pas valide.",
-    'err_password_match' => 'Les mots de passe ne correspondent pas.',
-    'err_password_length' => 'Le mot de passe doit contenir au moins 8 caractères.',
-    'err_email_taken' => 'Cette adresse e-mail est déjà utilisée.',
-
-    // logout.php
+    // Logout (the logout button is on account.php)
     'logout_title' => 'Déconnexion réussie',
     'logout_message' => 'Vous avez été déconnecté·e avec succès.',
     'back_home' => "Retour à l'accueil",
@@ -252,8 +218,6 @@ return [
     'account_view_wardrobe' => 'Voir ma garde-robe',
     'account_delete' => 'Supprimer mon compte',
     'account_admin_link' => 'Administration',
-    'account_name_required' => 'Le prénom ne peut pas être vide.',
-    'account_password_current' => 'Le mot de passe actuel est incorrect.',
     'account_profile_updated' => 'Profil mis à jour.',
     'account_password_updated' => 'Mot de passe modifié.',
 
@@ -272,29 +236,20 @@ return [
     'edit_item' => 'Modifier le vêtement',
     'edit_item_description' => 'Déjà-vu - Modifier un vêtement',
     'btn_save' => 'Enregistrer',
-    'err_item_update' => "Erreur lors de l'enregistrement du vêtement.",
-    'err_item_forbidden' => "Tu n'as pas le droit de modifier ce vêtement.",
     'btn_delete' => 'Supprimer',
-    'err_item_delete' => "Erreur lors de la suppression du vêtement.",
-    
 
     // Confirmation dialogs (account.php, editItem.php)
     'logout_dialog_title' => "Se déconnecter\u{00A0}?",
     'logout_dialog_text' => 'Tu pourras te reconnecter à tout moment.',
     'delete_account_title' => "Supprimer ton compte\u{00A0}?",
     'delete_account_text' => 'Tes vêtements et tes tenues seront supprimés définitivement.',
-    'delete_account_wrong_password' => 'Mot de passe incorrect.',
-    'err_account_delete' => 'Ton compte n’a pas pu être supprimé. Réessaie plus tard.',
     'delete_item_title' => "Supprimer ce vêtement\u{00A0}?",
     'delete_item_text' => 'Cette action est définitive.',
-
-    // register.php: field errors
-    'err_email_check' => 'Vérifie ton adresse e-mail.',
 
     // addItem.php / editItem.php: colour picker
     'color_change' => 'Changer la couleur',
 
-    // Demo pages: banner and leading links
+    // Demo account: banner
     'demo_banner' => '%s : ces vêtements sont des exemples. Crée ton compte pour avoir tes propres habits.',
     'demo_banner_label' => 'Mode démo',
     'demo_try' => 'Tester',
@@ -342,7 +297,7 @@ return [
     'reset_email_fallback' => 'Le bouton ne fonctionne pas ? Copie ce lien dans ton navigateur :',
     'reset_email_ignore' => 'Tu n’as rien demandé ? Tu peux ignorer cet e-mail : ton mot de passe reste inchangé.',
 
-    // terms.php and privacy.php (Figma page-texte-long)
+    // terms.php and privacy.php (Figma long-text)
     'terms_title' => 'Conditions d’utilisation',
     'terms_intro' => 'Déjà-vu est un projet scolaire réalisé à la HEIG-VD. L’application te permet d’organiser tes vêtements et de composer des tenues.',
     'terms_sections' => [
@@ -357,4 +312,54 @@ return [
         ['title' => 'Traitement des photos', 'text' => 'Seules les photos envoyées pour retirer leur arrière-plan sont transmises au service externe ClearBackdrop, qui les reçoit uniquement à cette fin.'],
         ['title' => 'Partage des données', 'text' => 'En dehors de ce traitement des photos, nous ne partageons pas tes données avec des tiers. Nous ne vendons aucune donnée.'],
     ],
+
+    // Error messages: every page (title of the error box, unexpected failure)
+    'form_has_errors' => 'Vérifie tes informations',
+    'err_unknown' => 'Une erreur est survenue. Réessaie plus tard.',
+
+    // Error messages: addItem.php and editItem.php photo
+    'err_remove_background' => 'Erreur lors de la suppression du fond',
+    'err_no_image_received' => 'Aucune image reçue ou erreur de téléchargement.',
+    'err_remove_bg_api' => 'Échec du détourage par le service externe.',
+    'err_img_format' => 'Format de photo non accepté ou erreur lors du téléchargement.',
+    'err_item_no_photo' => 'Ton vêtement est enregistré, mais sans photo. Ajoute-la à nouveau.',
+
+    // Error messages: addItem.php and editItem.php category, season, color, and rating
+    'err_category' => "La catégorie sélectionnée n'est pas valide.",
+    'err_season' => "La saison sélectionnée n'est pas valide.",
+    'err_hue' => "La valeur de teinte n'est pas valide.",
+    'err_saturation' => "La valeur de saturation n'est pas valide.",
+    'err_brightness' => "La valeur de luminosité n'est pas valide.",
+    'err_rate' => "La note sélectionnée n'est pas entre 1 et 5.",
+
+    // Error messages: addItem.php and editItem.php save and delete
+    'err_item_save' => "Erreur lors de l'enregistrement du vêtement.",
+    'err_item_forbidden' => "Tu n'as pas le droit de modifier ce vêtement.",
+    'err_item_delete' => "Erreur lors de la suppression du vêtement.",
+
+    // Error messages: generateOutfit.php and index.php reroll
+    'err_item_not_found' => "Cette pièce n'a pas été trouvée dans ta garde-robe.",
+    'err_season_invalid' => "La saison n'est pas valide.",
+    'err_color_harmony' => "L'harmonie de couleur n'est pas valide.",
+    'err_season_harmony' => "L'harmonie de saison n'est pas valide.",
+    'err_missing_pieces_in_outfit' => 'Impossible de composer une tenue : il faut au moins un haut, un bas et des chaussures.',
+    'err_no_params_defined' => "Aucun paramètre n'est défini pour composer une tenue.",
+
+    // Error messages: login.php
+    'err_login_empty' => 'Tous les champs sont obligatoires.',
+    'err_login_invalid' => 'E-mail ou mot de passe incorrect.',
+
+    // Error messages: register.php, forgotPassword.php and resetPassword.php
+    'err_register_empty' => 'Tous les champs sont obligatoires.',
+    'err_email_invalid' => "L'adresse e-mail n'est pas valide.",
+    'err_email_check' => 'Vérifie ton adresse e-mail.',
+    'err_password_match' => 'Les mots de passe ne correspondent pas.',
+    'err_password_length' => 'Le mot de passe doit contenir au moins 8 caractères.',
+    'err_email_taken' => 'Cette adresse e-mail est déjà utilisée.',
+
+    // Error messages: account.php
+    'err_name_required' => 'Le prénom ne peut pas être vide.',
+    'err_password_current' => 'Le mot de passe actuel est incorrect.',
+    'err_password_wrong' => 'Mot de passe incorrect.',
+    'err_account_delete' => 'Ton compte n’a pas pu être supprimé. Réessaie plus tard.',
 ];

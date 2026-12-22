@@ -53,7 +53,7 @@ return [
     'weather_rainy' => 'Rainy',
     'weather_snowy' => 'Snow',
 
-    // index.php: page heading (with an outfit) and greeting (without an outfit); all_seasons also on generateOutfit.php
+    // index.php: page heading (with an outfit) and greeting (without an outfit); all_seasons is used by season-select
     'nav_wardrobe' => 'Wardrobe',
     'index_title' => 'Your outfit',
     'hello' => 'Hello',
@@ -69,7 +69,7 @@ return [
     'first_outfit_text' => 'Compose your first outfit with your clothes.',
     'first_outfit_button' => 'Compose an outfit',
 
-    // wardrobe.php and generateOutfit.php popup: wardrobe heading
+    // wardrobe.php: wardrobe heading
     'my_wardrobe' => 'My wardrobe',
     'wardrobe_count_one' => '%d piece',
     'wardrobe_count_many' => '%d pieces',
@@ -83,7 +83,7 @@ return [
     'filter_shoes' => 'Shoes',
     'add_item' => 'Add an item',
 
-    // addItem.php photo-upload group and generateOutfit.php seed-item preview
+    // addItem.php and editItem.php: photo-upload group
     'add_item_description' => 'Déjà-vu - Add an item',
     'preview' => 'Preview',
     'removing_background' => 'Removing background...',
@@ -129,40 +129,11 @@ return [
     'harmony_season' => 'Season',
     'btn_compose_outfit' => 'Compose my outfit',
 
-    // generateOutfit.php: starting-piece picker (bottom sheet)
+    // generateOutfit.php: starting-piece picker (dialog)
     'seed_picker_title' => 'Choose a starting piece',
     'seed_picker_close' => 'Close',
     'seed_picker_empty' => 'Your wardrobe is still empty.',
 
-    // Error messages: title of the error box on form pages
-    'form_has_errors' => 'Check your details',
-
-    // Error messages: addItem.php photo upload and background removal
-    'remove_background_error' => 'Error while removing the background',
-    'no_image_received' => 'No image received or upload error.',
-    'remove_bg_api_error' => 'Failed to remove background via external service.',
-    'error_image_move' => 'Error while moving the image to its final folder.',
-    'err_img_not_found' => 'The image was not found. Please try again.',
-    'err_img_format' => 'Photo format not accepted or upload error.',
-
-    // Error messages: addItem.php category, season, color, and rating
-    'err_category' => 'The selected category is not valid.',
-    'err_season' => 'The selected season is not valid.',
-    'err_hue' => 'The hue value is not valid.',
-    'err_saturation' => 'The saturation value is not valid.',
-    'err_brightness' => 'The brightness value is not valid.',
-    'err_rate' => 'The selected rating is not between 1 and 5.',
-
-    // Error messages: generateOutfit.php validation and generation
-    'err_item_not_found' => 'This item was not found in your wardrobe.',
-    'err_season_invalid' => 'The season is not valid.',
-    'err_color_harmony' => 'The color harmony is not valid.',
-    'err_season_harmony' => 'The season harmony is not valid.',
-    'err_missing_pieces_in_outfit' => 'Unable to compose an outfit: you need at least a top, a bottom and shoes.',
-
-    // Error messages: index.php reroll
-    'err_no_params_defined' => 'No settings are defined to compose an outfit.',
-    
     // welcome.php: page introduction, example wardrobe and actions
     'welcome_page_title' => 'Welcome to Déjà-vu',
     'welcome_title_line_1' => 'Less hesitation.',
@@ -204,7 +175,7 @@ return [
     'forbidden_title' => 'This wardrobe is locked.',
     'forbidden_text' => 'This account cannot open this page. Try another account.',
 
-    // 403.php and 404.php: error page actions
+    // 403.php, 404.php and 500.php: error page actions
     'error_back_home' => 'Back to home',
     'forbidden_switch_account' => 'Switch account',
 
@@ -214,18 +185,13 @@ return [
     'not_found_title' => 'Nothing to see here…',
     'not_found_text' => 'This page cannot be found. It may have been moved or deleted.',
 
-    // Error messages: login.php
-    'err_login_empty' => 'All fields are required.',
-    'err_login_invalid' => 'Incorrect email or password.',
+    // 500.php: technical failure message
+    'server_error_page_title' => 'Technical error',
+    'server_error_eyebrow' => '500 · Technical error',
+    'server_error_title' => 'A thread came loose…',
+    'server_error_text' => 'The problem is on our side. Try again in a few minutes.',
 
-    // Error messages: register.php (err_password_length is also used by account.php)
-    'err_register_empty' => 'All fields are required.',
-    'err_email_invalid' => 'The email address is not valid.',
-    'err_password_match' => 'The passwords do not match.',
-    'err_password_length' => 'The password must be at least 8 characters long.',
-    'err_email_taken' => 'This email address is already in use.',
-
-    // logout.php
+    // Logout (the logout button is on account.php)
     'logout_title' => 'Logged out',
     'logout_message' => 'You have been logged out successfully.',
     'back_home' => 'Back to home',
@@ -252,8 +218,6 @@ return [
     'account_view_wardrobe' => 'View my wardrobe',
     'account_delete' => 'Delete my account',
     'account_admin_link' => 'Administration',
-    'account_name_required' => 'First name cannot be empty.',
-    'account_password_current' => 'The current password is incorrect.',
     'account_profile_updated' => 'Profile updated.',
     'account_password_updated' => 'Password changed.',
 
@@ -272,29 +236,20 @@ return [
     'edit_item' => 'Edit item',
     'edit_item_description' => 'Déjà-vu - Edit an item',
     'btn_save' => 'Save',
-    'err_item_update' => 'Error while saving the item.',
-    'err_item_forbidden' => 'You are not allowed to edit this item.',
     'btn_delete' => 'Delete',
-    'err_item_delete' => 'Error while deleting the item.',
-    
 
     // Confirmation dialogs (account.php, editItem.php)
     'logout_dialog_title' => 'Log out?',
     'logout_dialog_text' => 'You can log back in at any time.',
     'delete_account_title' => 'Delete your account?',
     'delete_account_text' => 'Your clothes and outfits will be permanently deleted.',
-    'delete_account_wrong_password' => 'Incorrect password.',
-    'err_account_delete' => 'Your account could not be deleted. Try again later.',
     'delete_item_title' => 'Delete this item?',
     'delete_item_text' => 'This cannot be undone.',
-
-    // register.php: field errors
-    'err_email_check' => 'Check your email address.',
 
     // addItem.php / editItem.php: colour picker
     'color_change' => 'Change the colour',
 
-    // Demo pages: banner and leading links
+    // Demo account: banner
     'demo_banner' => '%s: these clothes are examples. Create your account to add your own.',
     'demo_banner_label' => 'Demo mode',
     'demo_try' => 'Try it',
@@ -342,7 +297,7 @@ return [
     'reset_email_fallback' => 'Button not working? Copy this link into your browser:',
     'reset_email_ignore' => 'Didn’t ask for this? You can ignore this email: your password stays the same.',
 
-    // terms.php and privacy.php (Figma page-texte-long)
+    // terms.php and privacy.php (Figma long-text)
     'terms_title' => 'Terms of use',
     'terms_intro' => 'Déjà-vu is a school project made at HEIG-VD. The app lets you organise your clothes and compose outfits.',
     'terms_sections' => [
@@ -357,4 +312,54 @@ return [
         ['title' => 'Photo processing', 'text' => 'Only the photos sent to remove their background are passed to the external service ClearBackdrop, which receives them for that purpose only.'],
         ['title' => 'Data sharing', 'text' => 'Apart from this photo processing, we do not share your data with third parties. We do not sell any data.'],
     ],
+
+    // Error messages: every page (title of the error box, unexpected failure)
+    'form_has_errors' => 'Check your details',
+    'err_unknown' => 'Something went wrong. Try again later.',
+
+    // Error messages: addItem.php and editItem.php photo
+    'err_remove_background' => 'Error while removing the background',
+    'err_no_image_received' => 'No image received or upload error.',
+    'err_remove_bg_api' => 'Failed to remove background via external service.',
+    'err_img_format' => 'Photo format not accepted or upload error.',
+    'err_item_no_photo' => 'Your item is saved, but without its photo. Add it again.',
+
+    // Error messages: addItem.php and editItem.php category, season, color, and rating
+    'err_category' => 'The selected category is not valid.',
+    'err_season' => 'The selected season is not valid.',
+    'err_hue' => 'The hue value is not valid.',
+    'err_saturation' => 'The saturation value is not valid.',
+    'err_brightness' => 'The brightness value is not valid.',
+    'err_rate' => 'The selected rating is not between 1 and 5.',
+
+    // Error messages: addItem.php and editItem.php save and delete
+    'err_item_save' => 'Error while saving the item.',
+    'err_item_forbidden' => 'You are not allowed to edit this item.',
+    'err_item_delete' => 'Error while deleting the item.',
+
+    // Error messages: generateOutfit.php and index.php reroll
+    'err_item_not_found' => 'This item was not found in your wardrobe.',
+    'err_season_invalid' => 'The season is not valid.',
+    'err_color_harmony' => 'The color harmony is not valid.',
+    'err_season_harmony' => 'The season harmony is not valid.',
+    'err_missing_pieces_in_outfit' => 'Unable to compose an outfit: you need at least a top, a bottom and shoes.',
+    'err_no_params_defined' => 'No settings are defined to compose an outfit.',
+
+    // Error messages: login.php
+    'err_login_empty' => 'All fields are required.',
+    'err_login_invalid' => 'Incorrect email or password.',
+
+    // Error messages: register.php, forgotPassword.php and resetPassword.php
+    'err_register_empty' => 'All fields are required.',
+    'err_email_invalid' => 'The email address is not valid.',
+    'err_email_check' => 'Check your email address.',
+    'err_password_match' => 'The passwords do not match.',
+    'err_password_length' => 'The password must be at least 8 characters long.',
+    'err_email_taken' => 'This email address is already in use.',
+
+    // Error messages: account.php
+    'err_name_required' => 'First name cannot be empty.',
+    'err_password_current' => 'The current password is incorrect.',
+    'err_password_wrong' => 'Incorrect password.',
+    'err_account_delete' => 'Your account could not be deleted. Try again later.',
 ];

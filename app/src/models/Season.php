@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../utilsFunctions.php';
+require_once __DIR__ . '/../autoLoader.php';
 require_once __DIR__ . '/../constants.php';
 
 /*Season : représente une saison (hiver, printemps, été, automne, toutes saisons).*/

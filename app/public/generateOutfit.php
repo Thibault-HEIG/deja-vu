@@ -1,20 +1,16 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/databaseSecurity.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
 $seasonRepo = new SeasonRepository();
 $itemRepo = new ItemRepository();
 $outfitRepo = new OutfitRepository();
-$userRepo = new UserRepository();
 
 $seasons = $seasonRepo->getAll();
 
-$currentUserId = verifyLogin(allowDemo: true);
-$isDemo = isDemoSession();
-$t = setAndGetTranslations();
-$user = $userRepo->getById($currentUserId);
+$user = Auth::verifyUser(allowDemo: true);
+$isDemo = Auth::isDemo();
+$t = Translator::setAndGetTranslations();
 
 $latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
 $errors = [];
@@ -39,27 +35,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 // -----------------------------------------------
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $seedItem = isset($seedItemId) ? $itemRepo->getById($seedItemId) : null;
-    $seasonWish = isset($seasonId) ? $seasonRepo->getById($seasonId)->getAvgTemperature() : null;
+    $seedItem = (isset($seedItemId) && $itemRepo->isOwnedBy($seedItemId, $user->getId())) ? $itemRepo->getById($seedItemId) : null;
 
-    $errors = getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
+    $errors = InputValidator::getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
 
     if (empty($errors)) {
-        try {
-            $outfitGenerator = new OutfitGenerator(
-                $user->getId(),
-                $colorHarmony,
-                $seasonHarmony,
-                $seedItem,
-                $seasonId
-            );
-            $outfit = $outfitGenerator->generateOutfit();
-            $outfitRepo->insert($outfit);
-            header('Location: index.php');
-            exit;
-        } catch (Exception $e) {
-            $errors[] = $e->getMessage();
-        }
+        $outfitGenerator = new OutfitGenerator(
+            $user->getId(),
+            $colorHarmony,
+            $seasonHarmony,
+            $seedItem,
+            $seasonId
+        );
+        $outfit = $outfitGenerator->generateOutfit();
+        $outfitRepo->insert($outfit);
+        header('Location: index.php');
+        exit;
     }
 }
 ?>
@@ -108,7 +99,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
 
                 <div class="dv-harmony-range">
-                    <?php // A <button> cannot go inside a <label>: both sit in .heading instead. ?>
+                    <?php // A <button> cannot go inside a <label>: both sit in .heading instead. 
+                    ?>
                     <div class="heading">
                         <label for="harmony" class="label"><?= htmlspecialchars($t['harmony']) ?></label>
                         <?php render('hint', ['title' => $t['harmony'], 'text' => $t['hint_harmony']]); ?>

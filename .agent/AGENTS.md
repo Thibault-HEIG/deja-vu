@@ -62,20 +62,34 @@ See `app/README.md`
 Preserving clarity for HEIG-VD students is a **top priority**. Write explicit, straightforward, well-commented code rather than terse abstractions or advanced syntax tricks. Avoid oververifying everything or catching every possible edge case, focus on readability first while ensuring security best practises.
 
 ### A. PHP Conventions
-- **No namespaces or Composer:** Load dependencies explicitly at the top of the file with `require_once __DIR__ . '/...'` and use the auto-loader for classes.
+- **No namespaces or Composer:** At the top of the file, `require_once __DIR__ . '/...'` only what is not a class (`autoLoader.php`, `renderer.php`, `constants.php`). `app/src/autoLoader.php` then finds every class of `app/src/` by its file name, so one class per file, with the same name.
 - **Explicit class properties, constructors, and getters:** Declare typed `private` properties on separate lines, assign them manually in `__construct()`, and write explicit getter methods. **Do not** use PHP 8 constructor property promotion. Mark interface implementations with `#[Override]`.
 - **Classic, linear control flow:** Prefer readable `foreach` and standard `for ($i = 0; $i < count($arr); $i++)` loops over chained `array_map()` / `array_filter()` or arrow functions (`fn($x) => ...`). For `usort()`, write a standard anonymous `function ($a, $b) { ... }`.
-- **Explicit PDO queries:** Always use `$this->pdo->prepare(...)` with named placeholders (`:user_id`, `:category`), wrap database calls in `try / catch (PDOException $exception)`, and manually hydrate model entities (`new Item(...)`, `new Season(...)`, `new Color(...)`).
+- **Explicit PDO queries:** Always use `$this->pdo->prepare(...)` with named placeholders (`:user_id`, `:category`), and manually hydrate model entities (`new Item(...)`, `new Season(...)`, `new Color(...)`).
 - **Controller/view separation in public pages:** Put all `require_once`, repository calls, and `POST` handling above `?>`. Inside the HTML below, keep logic to simple `foreach` loops and `if` blocks, always escape output with `<?= htmlspecialchars(...) ?>`, and use `render('head', [...])` and `render('footer')` for shared partials.
+- **Shared static classes, never re-implemented in a page:** `Auth` (`verifyUser()`, `verifyAdmin()`, `login()`, `logout()`, `isDemo()`), `InputValidator` (form checks) and `Translator::setAndGetTranslations()` (fills `$t`). A page is closed to the shared demo account unless it calls `Auth::verifyUser(allowDemo: true)`.
+- **Errors shown to users are translation keys, never text:** validators and `catch` blocks add keys such as `'err_rate'` to `$errors`, and `(new Message('error', $errors, 'form_has_errors'))->display()` translates and shows them.
+- **Error handling:** pick the tool by situation:
+
+  | Situation | Tool |
+  | :--- | :--- |
+  | Invalid user input | `InputValidator` returns a list of keys, checked **before** creating any `Color`, `Season` or `Item` (their constructors throw) |
+  | Nothing found | Return `null` or `[]` (`getByEmail()` without a match is a normal answer) |
+  | An operation failed | `throw` an exception with a short English message for the log. Never return `false` or `''` |
+  | The page has a better reaction than `500.php` (e.g. `addItem.php` opens `editItem.php` to add the photo again) | `catch (Exception $exception)` in the page, starting with `error_log($exception)` |
+  | Every other exception | No `catch`: `app/src/errorHandler.php` logs it and shows `500.php` |
+  | Decoration is missing (icon, translation) | `error_log()` and continue |
+
+  - Classes of `app/src/` throw and never catch. Never show `$exception->getMessage()` to users.
 - **Keep constants centralized:** Put shared thresholds, HSV `LIMITS`, allowed MIME types, and algorithm weights in `app/src/constants.php`.
 
 ### B. JavaScript Conventions
-- **Plain, readable scripts:** Self-contained `.js` files per interactive page (`addItem.js`, `colorPicker.js`, `generateOutfit.js`) plus small progressive-enhancement UI scripts when shared across pages (e.g., slidable `itemRating.js`, password visibility toggle), loaded at the bottom of `<body>` with `<script src="js/..."></script>`. **No ES modules (`import`/`export`), no JS classes, no frameworks, no build step.**
+- **Plain, readable scripts:** Self-contained `.js` files per interactive page (`addItem.js`, `colorPicker.js`, `generateOutfit.js`) plus small progressive-enhancement UI scripts when shared across pages (`itemRating.js`, `passwordToggle.js`, `buttonLoading.js`, `confirmDialog.js`, `hint.js`), loaded at the bottom of `<body>` with `<script src="js/..."></script>`. **No ES modules (`import`/`export`), no JS classes, no frameworks, no build step.**
 - **Numbered overview header:** Start each script with a JSDoc comment explaining the user flow in numbered steps (`1.`, `2.`, `3.`, ...).
 - **DOM references at the top:** Group all `const` DOM lookups at the top of the file using `document.getElementById` or `document.querySelector` / `document.querySelectorAll`, with short comments describing each element.
 - **Named functions and readable event listeners:** Prefer clear `function myAction() { ... }` declarations and `addEventListener('click', function (event) { ... })` handlers. Briefly explain non-obvious browser APIs in comments (e.g., `event.target`, `dataset`, `setPointerCapture`, `DataTransfer`, `canvas`) so intermediate learners understand *why* it works.
 - **No hardcoded UI strings in JS:** Read translated strings from `data-*` attributes rendered by PHP (e.g., `photoStatus.dataset.loading`, `trigger.dataset.labelSelected`).
-- **State via 3-tier semantics:** Prefer native DOM/ARIA attributes (`disabled`, `aria-pressed`, `aria-invalid`, `aria-busy`, `aria-expanded`, `hidden`), and use classes or `data-*` attributes (`classList.add('open')`, `element.dataset.state = 'loading'`) only for custom UI states — never mutate inline CSS styles for state.
+- **State via 3-tier semantics:** Prefer native DOM/ARIA attributes (`disabled`, `aria-pressed`, `aria-invalid`, `aria-busy`, `aria-expanded`, `hidden`), and use classes or `data-*` attributes (`classList.add('open')`, `element.dataset.state = 'loading'`) only for custom UI states — never mutate inline CSS styles for state. Only exception: values computed at runtime, like the picked color and cursor position in `colorPicker.js`.
 - **Document every `fetch()` / API call:** Document endpoint, HTTP method, parameters, expected JSON response, and error fallback behavior.
 
 ### C. CSS Conventions
@@ -85,7 +99,7 @@ Preserving clarity for HEIG-VD students is a **top priority**. Write explicit, s
   - `app/public/css/components.css` defines reusable design-system components using explicit `.dv-*` root classes (`.dv-button`, `.dv-field`, `.dv-garment-tile`, etc.) with native CSS nesting for children and structural modifiers (`.primary`, `.md`, `.open`).
   - Page CSS files (`index.css`, `addItem.css`, `generateOutfit.css`, `account.css`, etc.) own **only page-level layout** and screen-specific sections, targeting semantic elements scoped inside their parent section.
 - **3-tier state styling:** Style interactive states with native pseudo-classes (`:hover`, `:active`, `:focus-visible`, `:disabled`) and semantic attributes (`&[aria-current="true"]`, `&[aria-pressed="true"]`, `&[aria-invalid="true"]`, `&[aria-busy="true"]`) instead of `.is-*` classes; reserve classes/`data-state` for structural variants or custom async states (`&[data-state="loading"]`, `&.open`).
-- **Mobile-only layout & footer clearance:** Target Figma's `390px` mobile frame (`343px` content reference) and skip desktop responsiveness. Keep `footer.php` at the bottom of every page with sufficient bottom clearance above fixed `bottom-navigation`.
+- **Mobile-only layout & footer clearance:** Target Figma's `390px` mobile frame (`343px` content reference) and skip desktop responsiveness. Keep `footer.php` at the bottom of every page (except `forgotPassword.php` and `resetPassword.php`, which have none in Figma). `theme.css` already keeps it clear of the fixed `bottom-navigation`: render the navigation right before the footer.
 
 ---
 

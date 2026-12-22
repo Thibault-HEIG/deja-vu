@@ -1,6 +1,6 @@
 <?php
 /**
- * Footer partial, shown at the bottom of every page (styled in theme.css).
+ * Footer partial, shown at the bottom of the pages (styled in theme.css).
  * When the page has a bottom navigation, theme.css adds space under the footer
  * so the fixed bar does not cover it.
  *

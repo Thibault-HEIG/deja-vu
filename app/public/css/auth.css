@@ -1,5 +1,6 @@
-/* auth.css — page layout for welcome.php (01 · Bienvenue), login.php (02 · Connexion)
-   and register.php (03 · Inscription). Components come from components.css. */
+/* auth.css — page layout for welcome.php (01 · Bienvenue), login.php,
+   forgotPassword.php, resetPassword.php (02 · Connexion) and register.php
+   (03 · Inscription). Components come from components.css. */
 
 /* --------------------------------------------------------------------------
    01 · Bienvenue — page body: 16px top, 24px bottom, 32px between

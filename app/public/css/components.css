@@ -247,9 +247,9 @@
 }
 
 /* --------------------------------------------------------------------------
-   .dv-hint-button — small "?" next to a field label (components/hint.php).
-   No Figma master: built from .dv-icon-button, in the secondary text colour
-   so it stays quieter than the label. Sits inline in the label's text line.
+   .dv-hint-button — small "?" next to a field label (components/hint.php),
+   Figma hint-button (141:1416). In the secondary text colour so it stays
+   quieter than the label. Sits inline in the label's text line.
    -------------------------------------------------------------------------- */
 .dv-hint-button {
 	position: relative;
@@ -508,7 +508,8 @@
 
 /* --------------------------------------------------------------------------
    .dv-auth-box — Figma login-box (14:647) / create-account-box (14:761)
-   Markup stays in login.php / register.php:
+   Markup stays in login.php / register.php / forgotPassword.php /
+   resetPassword.php:
      <form class="dv-auth-box">
        <div class="dv-auth-box-intro"><h1>…</h1><p>…</p></div>
        <div class="dv-auth-box-fields"> .dv-field … </div>
@@ -1667,8 +1668,8 @@
            <?php render('hint', [...]); ?>
        </div>
        <div class="endpoints" id="harmony-endpoints">
-           <span><?= $t['color'] ?></span>
-           <span><?= $t['season'] ?></span>
+           <span><?= $t['harmony_color'] ?></span>
+           <span><?= $t['harmony_season'] ?></span>
        </div>
        <input type="range" id="harmony" name="harmony" min="0" max="1" step="0.01"
            value="..." aria-describedby="harmony-endpoints">
@@ -2378,9 +2379,6 @@
 		color: var(--dv-color-text-secondary);
 	}
 
-	/* TODO: Figma only designs empty/filled/error; loading is styled from tokens.
-	   idle and done stay hidden: the photo itself shows that it worked
-	   (screen readers still hear "done" through role="status" when it changes). */
 	.status {
 		display: flex;
 		align-items: center;

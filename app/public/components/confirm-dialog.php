@@ -24,7 +24,7 @@
  *                            <form> of its own; the confirm button uses form="..."). Default: ''.
  *   - imageUrl     (string)  Photo of the piece (garment variant). Default: ''.
  *   - password     (bool)    Adds a password field (account variants). Default: false.
- *   - error        (string)  Error under the password field (account-error). When set,
+ *   - error        (string)  Translation key of the error under the password field (account-error). When set,
  *                            the dialog opens by itself on page load. Default: ''.
  *
  * Example:
@@ -71,7 +71,7 @@ $wrapperTag = $formId === '' ? 'form' : 'div';
                     <button type="button" class="dv-password-toggle" aria-controls="<?= htmlspecialchars($passwordId) ?>" aria-pressed="false" data-label-show="<?= htmlspecialchars($t['password_show']) ?>" data-label-hide="<?= htmlspecialchars($t['password_hide']) ?>" hidden><?= htmlspecialchars($t['password_show']) ?></button>
                 </div>
                 <?php if ($error !== '') { ?>
-                    <p class="dv-field-error" id="<?= htmlspecialchars($errorId) ?>"><?= htmlspecialchars($error) ?></p>
+                    <p class="dv-field-error" id="<?= htmlspecialchars($errorId) ?>"><?= htmlspecialchars($t[$error]) ?></p>
                 <?php } ?>
             </div>
         <?php } ?>

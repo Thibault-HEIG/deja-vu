@@ -1,16 +1,14 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/constants.php';
-require_once __DIR__ . '/../src/databaseSecurity.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
-$currentUserId = verifyLogin();
-$t = setAndGetTranslations();
+$user = Auth::verifyUser();
+$t = Translator::setAndGetTranslations();
 
 $seasonRepo = new SeasonRepository();
 $itemRepo  = new ItemRepository();
-$userRepo  = new UserRepository();
+$imageStorage = new ImageStorage();
 
 $seasons = $seasonRepo->getAll();
 $errors   = [];
@@ -25,27 +23,36 @@ $brightness = isset($_POST['brightness']) ? (int) $_POST['brightness'] : 0;
 
 $rate = isset($_POST['rate']) ? (int) $_POST['rate'] : 3; // default value
 
-$rawImg = $_FILES['photo'] ?? [];
-$tmpFile = $_POST['tmp_file'] ?? '';
+// Photo without its background: js/addItem.js replaced the original (or kept it if that failed)
+$uploadedPhoto = $_FILES['photo'] ?? ['error' => UPLOAD_ERR_NO_FILE];
 
 // ---------------------------------------------------------------------------
 // POST handler — resolve image path, validate, persist
 // ---------------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $color = new Color($hue, $saturation, $brightness);
-
-    $errors = getInputErrors($rawImg, $tmpFile, $category, $season_id, $color, $rate);
+    $errors = InputValidator::getInputErrors($uploadedPhoto, true, $category, $season_id, $hue, $saturation, $brightness, $rate);
 
     if (empty($errors)) {
-        $itemToBeAdded = new Item($category, new Season($season_id), $color, $rate, '');
-        $itemId = $itemRepo->insert($itemToBeAdded, $currentUserId);
-        $userToken = $userRepo->getById($currentUserId)->getSecretToken();
-        if ($itemRepo->moveToActualImgPath(!empty($tmpFile) ? $tmpFile : $rawImg, $userToken, $itemId)) {
+        $season = new Season($season_id);
+        $color = new Color($hue, $saturation, $brightness);
+
+        // The file name contains the id of the item: insert it first, then store its photo
+        $itemId = $itemRepo->insert(new Item($category, $season, $color, $rate, ''), $user->getId());
+    }
+
+    // Move the photo to the actual path
+    if (empty($errors) && isset($itemId)) {
+        try {
+            $imgUrl = $imageStorage->save($uploadedPhoto, $user->getSecretToken(), $itemId);
+            $itemRepo->update(new Item($category, $season, $color, $rate, $imgUrl, $itemId));
             header('Location: wardrobe.php');
             exit;
+        } catch (Exception $exception) {
+            error_log($exception);
+            header('Location: editItem.php?id=' . $itemId); // Go directly re-upload the photo
+            exit;
         }
-        $errors[] = $t['error_image_move'];
     }
 }
 
@@ -66,12 +73,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
-            <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
+            <?php (new Message('error', $errors, 'form_has_errors'))->display(); ?>
         <?php } ?>
 
         <form method="post" enctype="multipart/form-data" class="item-form">
 
-            <?php render('photo-upload', ['tmpFile' => $tmpFile]); ?>
+            <?php render('photo-upload'); ?>
 
             <?php render('color-picker', ['hue' => $hue, 'saturation' => $saturation, 'brightness' => $brightness]); ?>
 

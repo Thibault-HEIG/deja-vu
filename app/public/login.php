@@ -1,9 +1,8 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
-session_start();
+Auth::startSession();
 
 // Si l'utilisateur est déjà connecté, le rediriger vers l'accueil
 if (isset($_SESSION['user_id']) && ($_SESSION['role'] ?? 'demo') !== 'demo') {
@@ -11,7 +10,7 @@ if (isset($_SESSION['user_id']) && ($_SESSION['role'] ?? 'demo') !== 'demo') {
     exit();
 }
 
-$t = setAndGetTranslations();
+$t = Translator::setAndGetTranslations();
 
 $errors = [];
 
@@ -22,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Validation des données
     if (empty($email) || empty($password)) {
-        $errors[] = $t['err_login_empty'];
+        $errors[] = 'err_login_empty';
     } else {
         // Récupérer l'utilisateur de la base de données
         $userRepo = new UserRepository();
@@ -30,17 +29,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Vérifier le mot de passe
         if ($user && password_verify($password, $user->getPassword())) {
-            // Authentification réussie : stocker les informations dans la session
-            $_SESSION['user_id'] = $user->getId();
-            $_SESSION['username'] = $user->getName();
-            $_SESSION['role'] = $user->getRole();
+            Auth::login($user);
 
             // Rediriger vers la page d'accueil
             header('Location: index.php');
             exit();
         } else {
             // Authentification échouée
-            $errors[] = $t['err_login_invalid'];
+            $errors[] = 'err_login_invalid';
         }
     }
 }
@@ -55,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php render('top-menu', ['backHref' => 'welcome.php', 'logoHref' => 'welcome.php']); ?>
 
     <main class="dv-container auth-page">
-        <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
+        <?php (new Message('error', $errors, 'form_has_errors'))->display(); ?>
 
         <form class="dv-auth-box" method="post">
             <div class="dv-auth-box-intro">
