@@ -1,13 +1,13 @@
 <?php
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
-$t = setAndGetTranslations();
+$t = Translator::setAndGetTranslations();
 
 // "Try the demo" logs the visitor in as the demo account.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    setAndGetDemoUser();
+    $userRepo = new UserRepository();
+    Auth::login($userRepo->getById($userRepo->getDemoUserId()));
     header('Location: index.php');
     exit;
 }

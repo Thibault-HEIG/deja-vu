@@ -21,6 +21,7 @@ return [
     'status_success' => "C'est fait",
     'status_warning' => 'Attention',
     'status_information' => 'Information',
+    'err_unknown' => 'Une erreur est survenue. Réessaie plus tard.',
     'hint_open' => "Aide\u{00A0}: %s",
     'hint_close' => 'Compris',
 
@@ -53,7 +54,7 @@ return [
     'weather_rainy' => 'Pluvieux',
     'weather_snowy' => 'Neige',
 
-    // index.php: page heading (with an outfit) and greeting (without an outfit); all_seasons also on generateOutfit.php
+    // index.php: page heading (with an outfit) and greeting (without an outfit); all_seasons is used by season-select
     'nav_wardrobe' => 'Garde-robe',
     'index_title' => 'Ta tenue',
     'hello' => 'Bonjour',
@@ -69,7 +70,7 @@ return [
     'first_outfit_text' => 'Compose ta première tenue avec tes vêtements.',
     'first_outfit_button' => 'Composer une tenue',
 
-    // wardrobe.php and generateOutfit.php popup: wardrobe heading
+    // wardrobe.php: wardrobe heading
     'my_wardrobe' => 'Ma garde-robe',
     'wardrobe_count_one' => '%d pièce',
     'wardrobe_count_many' => '%d pièces',
@@ -83,7 +84,7 @@ return [
     'filter_shoes' => 'Chaussures',
     'add_item' => 'Ajouter un vêtement',
 
-    // addItem.php photo-upload group and generateOutfit.php seed-item preview
+    // addItem.php and editItem.php: photo-upload group
     'add_item_description' => 'Déjà-vu - Ajouter un vêtement',
     'preview' => 'Aperçu',
     'removing_background' => 'Suppression du fond en cours...',
@@ -129,7 +130,7 @@ return [
     'harmony_season' => 'Saison',
     'btn_compose_outfit' => 'Composer ma tenue',
 
-    // generateOutfit.php: starting-piece picker (bottom sheet)
+    // generateOutfit.php: starting-piece picker (dialog)
     'seed_picker_title' => 'Choisir une pièce de départ',
     'seed_picker_close' => 'Fermer',
     'seed_picker_empty' => 'Ta garde-robe est encore vide.',
@@ -225,7 +226,7 @@ return [
     'err_password_length' => 'Le mot de passe doit contenir au moins 8 caractères.',
     'err_email_taken' => 'Cette adresse e-mail est déjà utilisée.',
 
-    // logout.php
+    // Logout (the logout button is on account.php)
     'logout_title' => 'Déconnexion réussie',
     'logout_message' => 'Vous avez été déconnecté·e avec succès.',
     'back_home' => "Retour à l'accueil",
@@ -294,7 +295,7 @@ return [
     // addItem.php / editItem.php: colour picker
     'color_change' => 'Changer la couleur',
 
-    // Demo pages: banner and leading links
+    // Demo account: banner
     'demo_banner' => '%s : ces vêtements sont des exemples. Crée ton compte pour avoir tes propres habits.',
     'demo_banner_label' => 'Mode démo',
     'demo_try' => 'Tester',
@@ -342,7 +343,7 @@ return [
     'reset_email_fallback' => 'Le bouton ne fonctionne pas ? Copie ce lien dans ton navigateur :',
     'reset_email_ignore' => 'Tu n’as rien demandé ? Tu peux ignorer cet e-mail : ton mot de passe reste inchangé.',
 
-    // terms.php and privacy.php (Figma page-texte-long)
+    // terms.php and privacy.php (Figma long-text)
     'terms_title' => 'Conditions d’utilisation',
     'terms_intro' => 'Déjà-vu est un projet scolaire réalisé à la HEIG-VD. L’application te permet d’organiser tes vêtements et de composer des tenues.',
     'terms_sections' => [

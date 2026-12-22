@@ -1,5 +1,5 @@
 <?php
-// PHPMailer is loaded by hand: the autoloader of utilsFunctions.php looks for
+// PHPMailer is loaded by hand: the autoloader of autoLoader.php looks for
 // src/PHPMailer/PHPMailer/<Class>.php, so for emails/PHPMailer/ it would fall back
 // to scanning every file of src/ and load the first one with a matching name.
 require_once __DIR__ . '/PHPMailer/PHPMailer/Exception.php';

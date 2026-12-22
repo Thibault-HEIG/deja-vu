@@ -1,32 +1,31 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
-$t = setAndGetTranslations();
+$t = Translator::setAndGetTranslations();
 $userRepo = new UserRepository();
 $itemRepo = new ItemRepository();
 $outfitRepo = new OutfitRepository();
 
-$userId = verifyLogin();
-$user = $userRepo->getById($userId);
+$user = Auth::verifyUser();
+$userId = $user->getId();
 
 $errors = [];
 $successes = [];
-$deleteAccountError = ''; // wrong password in the "Supprimer mon compte" dialog (JS)
+$deleteAccountError = ''; // translation key: wrong password in the "Supprimer mon compte" dialog (JS)
 $name = $user->getName();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['update_profile'])) {
         $name = trim($_POST['name'] ?? '');
         if ($name === '') {
-            $errors[] = $t['account_name_required'];
+            $errors[] = 'account_name_required';
         } else {
             $updatedUser = new User($name, $user->getEmail(), $user->getPassword(), $user->getId(), $user->getSecretToken(), $user->getRole());
             if ($userRepo->update($updatedUser)) {
                 $_SESSION['username'] = $name;
                 $user = $updatedUser;
-                $successes[] = $t['account_profile_updated'];
+                $successes[] = 'account_profile_updated';
             }
         }
     }
@@ -36,9 +35,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $newPassword = $_POST['new_password'] ?? '';
 
         if (!password_verify($currentPassword, $user->getPassword())) {
-            $errors[] = $t['account_password_current'];
+            $errors[] = 'account_password_current';
         } elseif (strlen($newPassword) < 8) {
-            $errors[] = $t['err_password_length'];
+            $errors[] = 'err_password_length';
         } else {
             $updatedUser = new User(
                 $user->getName(),
@@ -50,27 +49,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             if ($userRepo->update($updatedUser)) {
                 $user = $updatedUser;
-                $successes[] = $t['account_password_updated'];
+                $successes[] = 'account_password_updated';
             }
         }
     }
 
     if (isset($_POST['logout'])) {
-        logoutUser('login.php');
+        Auth::logout('login.php');
     }
 
     // "Supprimer mon compte" dialog: the password is asked again before deleting.
     if (isset($_POST['delete_account'])) {
         if (!password_verify($_POST['password'] ?? '', $user->getPassword())) {
             // Shown under the field; the dialog reopens by itself (data-open-on-load)
-            $deleteAccountError = $t['delete_account_wrong_password'];
+            $deleteAccountError = 'delete_account_wrong_password';
         } elseif ($userRepo->deleteById($userId)) {
             // TODO: UserRepository::deleteById() is not implemented yet (returns false).
             // It must also delete the user's outfits, items and photo folder first,
             // because the foreign keys of schema.sql have no ON DELETE CASCADE.
-            logoutUser('welcome.php');
+            Auth::logout('welcome.php');
         } else {
-            $errors[] = $t['err_account_delete'];
+            $errors[] = 'err_account_delete';
         }
     }
 }
@@ -79,7 +78,7 @@ $itemsCount = $itemRepo->getCountByUserId($userId);
 $outfitsCount = $outfitRepo->getCountByUserId($userId);
 
 // Admins get a link to the administration page (Figma 09a · Mon compte · Administrateur)
-$isAdmin = ($_SESSION['role'] ?? '') === 'admin';
+$isAdmin = $user->getRole() === 'admin';
 
 ?>
 <!DOCTYPE html>
@@ -96,7 +95,7 @@ $isAdmin = ($_SESSION['role'] ?? '') === 'admin';
             <p><?= !empty($user->getEmail()) ? htmlspecialchars($user->getEmail()) : '' ?></p>
         </div>
 
-        <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
+        <?php (new Message('error', $errors, 'form_has_errors'))->display(); ?>
         <?php (new Message('success', $successes))->display(); ?>
 
         <div class="account-settings">

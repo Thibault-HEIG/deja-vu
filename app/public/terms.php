@@ -5,12 +5,11 @@
  * The text lives in the translations ($t['terms_sections']).
  */
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
 session_start();
 
-$t = setAndGetTranslations();
+$t = Translator::setAndGetTranslations();
 
 // "Retour": sign-up page for visitors (it links here), account page once logged in.
 $backHref = isset($_SESSION['user_id']) ? 'account.php' : 'register.php';

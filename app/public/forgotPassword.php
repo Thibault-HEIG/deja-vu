@@ -9,8 +9,7 @@
  *       addresses have an account.
  */
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
 session_start();
 
@@ -19,7 +18,7 @@ if (isset($_SESSION['user_id'])) {
     exit();
 }
 
-$t = setAndGetTranslations();
+$t = Translator::setAndGetTranslations();
 
 $errors = [];
 $requestSent = false;
@@ -28,7 +27,7 @@ $user = new UserRepository()->getByEmail($email);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = $t['err_email_invalid'];
+        $errors[] = 'err_email_invalid';
     } else {
         // TODO: password reset back-end. If an account has this address:
         //   1. create a random token (bin2hex(random_bytes(32))), store its hash and an
@@ -54,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="dv-auth-box-intro">
                     <h1><?= htmlspecialchars($t['forgot_sent_title']) ?></h1>
                 </div>
-                <?php (new Message('success', [$t['forgot_sent_text']], $t['forgot_sent_status']))->display(); ?>
+                <?php (new Message('success', ['forgot_sent_text'], 'forgot_sent_status'))->display(); ?>
                 <div class="dv-auth-box-actions">
                     <a class="dv-auth-box-link" href="login.php"><?= htmlspecialchars($t['back_to_login']) ?></a>
                 </div>

@@ -1,20 +1,16 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/databaseSecurity.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
 $seasonRepo = new SeasonRepository();
 $itemRepo = new ItemRepository();
 $outfitRepo = new OutfitRepository();
-$userRepo = new UserRepository();
 
 $seasons = $seasonRepo->getAll();
 
-$currentUserId = verifyLogin(allowDemo: true);
-$isDemo = isDemoSession();
-$t = setAndGetTranslations();
-$user = $userRepo->getById($currentUserId);
+$user = Auth::verifyUser(allowDemo: true);
+$isDemo = Auth::isDemo();
+$t = Translator::setAndGetTranslations();
 
 $latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
 $errors = [];
@@ -39,10 +35,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 // -----------------------------------------------
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    $seedItem = isset($seedItemId) ? $itemRepo->getById($seedItemId) : null;
+    $seedItem = (isset($seedItemId) && $itemRepo->isOwnedBy($seedItemId, $user->getId())) ? $itemRepo->getById($seedItemId) : null;
     $seasonWish = isset($seasonId) ? $seasonRepo->getById($seasonId)->getAvgTemperature() : null;
 
-    $errors = getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
+    $errors = InputValidator::getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
 
     if (empty($errors)) {
         try {

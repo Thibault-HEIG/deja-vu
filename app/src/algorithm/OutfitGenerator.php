@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../utilsFunctions.php';
+require_once __DIR__ . '/../autoLoader.php';
 require_once __DIR__ . '/../constants.php';
 
 /**
@@ -157,8 +157,7 @@ class OutfitGenerator {
         }
 
         if ($slots['top'] === null || $slots['bottom'] === null || $slots['shoes'] === null) {
-            global $t;
-            throw new RuntimeException($t['err_missing_pieces_in_outfit']);
+            throw new RuntimeException('err_missing_pieces_in_outfit'); // translation key, shown by the page
         }
 
         return new Outfit(

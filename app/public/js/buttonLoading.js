@@ -4,8 +4,7 @@
  *
  * 1. The browser fires `submit` only once the form passed its native checks
  *    (`required`, `type="email"`...), so an invalid form never shows a spinner.
- * 2. `event.submitter` is the button that was clicked (a form can have several,
- *    e.g. "Enregistrer" and "Supprimer" on editItem.php).
+ * 2. `event.submitter` is the button that was clicked (a form can have several).
  * 3. aria-busy="true" on that button draws the spinner (components.css) and
  *    tells screen readers the action is in progress. The CSS also sets
  *    pointer-events: none, so a second click cannot send the form twice.
@@ -59,8 +58,8 @@ loadingForms.forEach(function (form) {
         }
 
         // aria-busy and not `disabled`: the browser builds the sent data after this
-        // event, and a disabled button is left out of it. editItem.php needs the
-        // name of the clicked button to tell "save" from "delete".
+        // event, and a disabled button is left out of it. PHP may need the name of
+        // the clicked button to know which action was asked.
         startLoading(form, clickedButton);
     });
 });

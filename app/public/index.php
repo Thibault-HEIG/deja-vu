@@ -1,18 +1,14 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/constants.php';
-require_once __DIR__ . '/../src/databaseSecurity.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
-$userRepo = new UserRepository();
 $outfitRepo = new OutfitRepository();
 $itemRepo = new ItemRepository();
 
-$currentUserId = verifyLogin(allowDemo: true);
-$isDemo = isDemoSession();
-$t = setAndGetTranslations();
-$user = $userRepo->getById($currentUserId);
+$user = Auth::verifyUser(allowDemo: true);
+$isDemo = Auth::isDemo();
+$t = Translator::setAndGetTranslations();
 $name = $user->getName();
 
 $latestOutfit = $outfitRepo->getLatestByUserId($user->getId());
@@ -26,7 +22,7 @@ $canComposeOutfit = $itemRepo->hasRequiredOutfitCategories($user->getId());
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if (!isset($latestOutfit)) {
-        $errors[] = $t['err_no_params_defined'];
+        $errors[] = 'err_no_params_defined';
     } else {
         $seedItemId = $latestOutfit->getSeedItemId();
         $seedItem = isset($seedItemId) ? $itemRepo->getById($seedItemId) : null;
@@ -37,7 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $seasonHarmony = $latestOutfit->getSeasonHarmony();
         $colorHarmony = $latestOutfit->getColorHarmony();
 
-        $errors = getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
+        $errors = InputValidator::getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
 
         if (empty($errors)) {
             $outfitGenerator = new OutfitGenerator(
@@ -74,7 +70,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         } ?>
 
         <?php if (isset($latestOutfit)) { ?>
-            <!-- 08 · Votre tenue -->
+            <!-- 08 · Ta tenue -->
             <div class="dv-page-heading">
                 <h1><?= htmlspecialchars($t['index_title']) ?></h1>
             </div>

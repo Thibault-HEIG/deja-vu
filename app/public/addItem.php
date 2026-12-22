@@ -1,16 +1,14 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/constants.php';
-require_once __DIR__ . '/../src/databaseSecurity.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
-$currentUserId = verifyLogin();
-$t = setAndGetTranslations();
+$user = Auth::verifyUser();
+$t = Translator::setAndGetTranslations();
 
 $seasonRepo = new SeasonRepository();
 $itemRepo  = new ItemRepository();
-$userRepo  = new UserRepository();
+$imageStorage = new ImageStorage();
 
 $seasons = $seasonRepo->getAll();
 $errors   = [];
@@ -35,17 +33,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $color = new Color($hue, $saturation, $brightness);
 
-    $errors = getInputErrors($rawImg, $tmpFile, $category, $season_id, $color, $rate);
+    $errors = InputValidator::getInputErrors($rawImg, $tmpFile, $category, $season_id, $color, $rate);
 
     if (empty($errors)) {
-        $itemToBeAdded = new Item($category, new Season($season_id), $color, $rate, '');
-        $itemId = $itemRepo->insert($itemToBeAdded, $currentUserId);
-        $userToken = $userRepo->getById($currentUserId)->getSecretToken();
-        if ($itemRepo->moveToActualImgPath(!empty($tmpFile) ? $tmpFile : $rawImg, $userToken, $itemId)) {
+        // The file name contains the id of the item: insert it first, then store its photo
+        $season = new Season($season_id);
+        $itemId = $itemRepo->insert(new Item($category, $season, $color, $rate, ''), $user->getId());
+        try {
+            $imgUrl = $imageStorage->save($rawImg, $user->getSecretToken(), $itemId);
+            $itemRepo->update(new Item($category, $season, $color, $rate, $imgUrl, $itemId));
             header('Location: wardrobe.php');
             exit;
+        } catch (Exception $_e) {
+            $errors[] = 'error_image_move';
         }
-        $errors[] = $t['error_image_move'];
     }
 }
 
@@ -66,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- Affichage dynamique des erreurs -->
         <?php if ($_SERVER["REQUEST_METHOD"] === "POST") { ?>
-            <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
+            <?php (new Message('error', $errors, 'form_has_errors'))->display(); ?>
         <?php } ?>
 
         <form method="post" enctype="multipart/form-data" class="item-form">

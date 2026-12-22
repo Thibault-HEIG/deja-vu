@@ -1,7 +1,7 @@
 <?php
 /**
  * Outfit preview — display-only collage of one outfit (Figma "outfit-preview",
- * node 14:908, used on 08 Votre tenue).
+ * node 14:908, used on 08 Ta tenue).
  *
  * Layout (Figma): top + jacket / bottom + accessory / shoes.
  * Jacket and accessory are optional: when one is missing, the other piece of

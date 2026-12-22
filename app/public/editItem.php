@@ -1,15 +1,14 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/constants.php';
-require_once __DIR__ . '/../src/databaseSecurity.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
-$currentUserId = verifyLogin();
-$t = setAndGetTranslations();
+$user = Auth::verifyUser();
+$t = Translator::setAndGetTranslations();
 
 $seasonRepo = new SeasonRepository();
 $itemRepo  = new ItemRepository();
+$imageStorage = new ImageStorage();
 
 $seasons = $seasonRepo->getAll();
 $errors  = [];
@@ -29,7 +28,7 @@ if ($item === null) {
 // ---------------------------------------------------------------------------
 // 2. Autorisation : le vêtement doit appartenir à l'utilisateur connecté
 // ---------------------------------------------------------------------------
-$isOwner = $itemRepo->isOwnedBy($itemId, $currentUserId);
+$isOwner = $itemRepo->isOwnedBy($itemId, $user->getId());
 
 if (!$isOwner) {
     header('Location: wardrobe.php');
@@ -57,23 +56,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: wardrobe.php');
             exit;
         } else {
-            $errors[] = $t['err_item_delete'];
+            $errors[] = 'err_item_delete';
         }
     }
 
     if (isset($_POST['update_item'])) {
         $color = new Color($hue, $saturation, $brightness);
-        $errors = getInputErrors($rawImg, $tmpFile, $category, $season_id, $color, $rate);
+        $errors = InputValidator::getInputErrors($rawImg, $tmpFile, $category, $season_id, $color, $rate);
 
         if (empty($errors)) {
-            // The sent image goes in the Item: update() moves it if it differs from the stored one
-            $updatedItem = new Item($category, new Season($season_id), $color, $rate, $tmpFile, $itemId);
+            // js/addItem.js empties tmp_file when a new photo is chosen
+            $imgUrl = $item->getImgUrl();
+            if ($tmpFile !== $imgUrl) {
+                $imgUrl = $imageStorage->save($rawImg, $user->getSecretToken(), $itemId);
+            }
+            $updatedItem = new Item($category, new Season($season_id), $color, $rate, $imgUrl, $itemId);
 
-            if ($itemRepo->update($updatedItem, $rawImg)) {
+            if ($imgUrl !== '' && $itemRepo->update($updatedItem)) {
                 header('Location: wardrobe.php');
                 exit;
             }
-            $errors[] = $t['err_item_update'];
+            $errors[] = 'err_item_update';
         }
     }
 }
@@ -93,9 +96,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <h1><?= htmlspecialchars($t['edit_item']) ?></h1>
         </div>
 
-        <!-- Affichage dynamique des erreurs (aussi le message 403 si le vêtement n'est pas à l'utilisateur) -->
+        <!-- Affichage dynamique des erreurs -->
         <?php if (!empty($errors)) { ?>
-            <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
+            <?php (new Message('error', $errors, 'form_has_errors'))->display(); ?>
         <?php } ?>
 
         <form method="post" enctype="multipart/form-data" class="item-form" id="item-form">

@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../utilsFunctions.php';
+require_once __DIR__ . '/../autoLoader.php';
 
 class SeasonRepository extends Repository implements IGet {
 

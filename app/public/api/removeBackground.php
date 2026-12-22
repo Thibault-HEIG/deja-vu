@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../src/utilsFunctions.php';
+require_once __DIR__ . '/../../src/autoLoader.php';
 
 /**
  * Proxy endpoint: calls ClearBackdrop API to remove the background of an uploaded photo.
@@ -7,10 +7,8 @@ require_once __DIR__ . '/../../src/utilsFunctions.php';
  * Endpoint : POST removeBackground.php
  * Params   : multipart/form-data with "photo" (file)
  * Response : JSON { "tmpFile": "img/tmp/tmp_xyz.png" } on success
- *            JSON { "error": "Description" } on failure
+ *            JSON { "error": "translation_key" } on failure (js/addItem.js shows its own translated message)
  */
-require_once __DIR__ . '/../../src/i18n/translationsLoader.php';
-$t = setAndGetTranslations();
 
 header('Content-Type: application/json');
 
@@ -22,7 +20,7 @@ $tmpDir = __DIR__ . '/../img/tmp';
 // 1. Basic validation: verify an image was uploaded without errors
 if (empty($_FILES['photo']['tmp_name']) || $_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
     http_response_code(400);
-    echo json_encode(['error' => $t['no_image_received']]);
+    echo json_encode(['error' => 'no_image_received']);
     exit;
 }
 
@@ -52,7 +50,7 @@ $httpStatus = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
 if ($response === false || $httpStatus !== 200) {
     http_response_code(502);
-    echo json_encode(['error' => $t['remove_bg_api_error']]);
+    echo json_encode(['error' => 'remove_bg_api_error']);
     exit;
 }
 

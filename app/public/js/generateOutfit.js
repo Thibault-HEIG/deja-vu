@@ -91,7 +91,7 @@ closeButton.addEventListener('click', function () {
 });
 
 // A click on the backdrop is received by the <dialog> element itself
-// (`event.target`), because all the visible content is inside .sheet.
+// (`event.target`), because all the visible content is inside .content.
 picker.addEventListener('click', function (event) {
     if (event.target === picker) {
         picker.close();

@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../utilsFunctions.php';
+require_once __DIR__ . '/../autoLoader.php';
 
 class OutfitRepository extends Repository implements IGet {
     private ItemRepository $itemRepo;

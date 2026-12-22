@@ -1,6 +1,7 @@
 /**
  * passwordToggle.js — "Afficher / Masquer" button inside password fields
- * (Figma password-visibility-action 45:1630). Shared by login, register and account.
+ * (Figma password-visibility-action 45:1630). Shared by login, register,
+ * resetPassword and account.
  *
  * Expected markup (rendered by PHP):
  *   <div class="dv-password-field">

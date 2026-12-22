@@ -21,6 +21,7 @@ return [
     'status_success' => 'Erledigt',
     'status_warning' => 'Achtung',
     'status_information' => 'Hinweis',
+    'err_unknown' => 'Etwas ist schiefgelaufen. Versuche es später noch einmal.',
     'hint_open' => 'Hilfe: %s',
     'hint_close' => 'Verstanden',
 
@@ -53,7 +54,7 @@ return [
     'weather_rainy' => 'Regnerisch',
     'weather_snowy' => 'Schnee',
 
-    // index.php: page heading (with an outfit) and greeting (without an outfit); all_seasons also on generateOutfit.php
+    // index.php: page heading (with an outfit) and greeting (without an outfit); all_seasons is used by season-select
     'nav_wardrobe' => 'Kleiderschrank',
     'index_title' => 'Dein Outfit',
     'hello' => 'Hallo',
@@ -69,7 +70,7 @@ return [
     'first_outfit_text' => 'Stell dein erstes Outfit aus deinen Kleidern zusammen.',
     'first_outfit_button' => 'Outfit zusammenstellen',
 
-    // wardrobe.php and generateOutfit.php popup: wardrobe heading
+    // wardrobe.php: wardrobe heading
     'my_wardrobe' => 'Mein Kleiderschrank',
     'wardrobe_count_one' => '%d Teil',
     'wardrobe_count_many' => '%d Teile',
@@ -83,7 +84,7 @@ return [
     'filter_shoes' => 'Schuhe',
     'add_item' => 'Kleidungsstück hinzufügen',
 
-    // addItem.php photo-upload group and generateOutfit.php seed-item preview
+    // addItem.php and editItem.php: photo-upload group
     'add_item_description' => 'Déjà-vu - Kleidungsstück hinzufügen',
     'preview' => 'Vorschau',
     'removing_background' => 'Hintergrund wird entfernt...',
@@ -129,7 +130,7 @@ return [
     'harmony_season' => 'Jahreszeit',
     'btn_compose_outfit' => 'Mein Outfit zusammenstellen',
 
-    // generateOutfit.php: starting-piece picker (bottom sheet)
+    // generateOutfit.php: starting-piece picker (dialog)
     'seed_picker_title' => 'Ausgangsstück wählen',
     'seed_picker_close' => 'Schließen',
     'seed_picker_empty' => 'Dein Kleiderschrank ist noch leer.',
@@ -225,7 +226,7 @@ return [
     'err_password_length' => 'Das Passwort muss mindestens 8 Zeichen lang sein.',
     'err_email_taken' => 'Diese E-Mail-Adresse wird bereits verwendet.',
 
-    // logout.php
+    // Logout (the logout button is on account.php)
     'logout_title' => 'Erfolgreich abgemeldet',
     'logout_message' => 'Du wurdest erfolgreich abgemeldet.',
     'back_home' => 'Zurück zur Startseite',
@@ -294,7 +295,7 @@ return [
     // addItem.php / editItem.php: colour picker
     'color_change' => 'Farbe ändern',
 
-    // Demo pages: banner and leading links
+    // Demo account: banner
     'demo_banner' => '%s: Diese Kleidungsstücke sind Beispiele. Erstelle dein Konto für deine eigenen Kleider.',
     'demo_banner_label' => 'Demo-Modus',
     'demo_try' => 'Ausprobieren',
@@ -342,7 +343,7 @@ return [
     'reset_email_fallback' => 'Der Button funktioniert nicht? Kopiere diesen Link in deinen Browser:',
     'reset_email_ignore' => 'Du hast nichts angefordert? Dann kannst du diese E-Mail ignorieren – dein Passwort bleibt unverändert.',
 
-    // terms.php and privacy.php (Figma page-texte-long)
+    // terms.php and privacy.php (Figma long-text)
     'terms_title' => 'Nutzungsbedingungen',
     'terms_intro' => 'Déjà-vu ist ein Schulprojekt der HEIG-VD. Mit der App kannst du deine Kleider organisieren und Outfits zusammenstellen.',
     'terms_sections' => [
