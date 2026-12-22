@@ -8,7 +8,7 @@ class UserRepository extends Repository implements IDelete, IGet {
 
     public function getTotalCount(): int {
         $row = $this->pdo->query('SELECT COUNT(*) AS total FROM users')->fetch();
-        return (int) $row['total'] ?? 0;
+        return (int) $row['total'];
     }
 
     #[Override]
@@ -25,7 +25,7 @@ class UserRepository extends Repository implements IDelete, IGet {
             $row['email'],
             $row['password'],
             (int)$row['id'],
-            $row['secret_token'] ?? '',
+            $row['secret_token'],
             $row['role']
         );
     }
@@ -44,7 +44,7 @@ class UserRepository extends Repository implements IDelete, IGet {
             $row['email'],
             $row['password'],
             (int)$row['id'],
-            $row['secret_token'] ?? '',
+            $row['secret_token'],
             $row['role']
         );
     }

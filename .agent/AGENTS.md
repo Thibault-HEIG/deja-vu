@@ -76,11 +76,11 @@ Preserving clarity for HEIG-VD students is a **top priority**. Write explicit, s
   | Invalid user input | `InputValidator` returns a list of keys, checked **before** creating any `Color`, `Season` or `Item` (their constructors throw) |
   | Nothing found | Return `null` or `[]` (`getByEmail()` without a match is a normal answer) |
   | An operation failed | `throw` an exception with a short English message for the log. Never return `false` or `''` |
-  | A form writes something (insert, update, delete, photo, email) | `try / catch (Exception $exception)` **in the page**: `error_log($exception)`, then add a key to `$errors` if the user needs to know |
-  | Nobody caught it (e.g. the database is down on page load) | `app/src/errorHandler.php` logs it and shows `500.php` |
+  | The page has a better reaction than `500.php` (e.g. `addItem.php` opens `editItem.php` to add the photo again) | `catch (Exception $exception)` in the page, starting with `error_log($exception)` |
+  | Every other exception | No `catch`: `app/src/errorHandler.php` logs it and shows `500.php` |
+  | Decoration is missing (icon, translation) | `error_log()` and continue |
 
-  - Classes of `app/src/` throw and never catch: only the page knows how to react.
-  - Never show `$exception->getMessage()` to users: the `catch` chooses the key. If the user can't act on the problem, use `'err_unknown'`.
+  - Classes of `app/src/` throw and never catch. Never show `$exception->getMessage()` to users.
 - **Keep constants centralized:** Put shared thresholds, HSV `LIMITS`, allowed MIME types, and algorithm weights in `app/src/constants.php`.
 
 ### B. JavaScript Conventions

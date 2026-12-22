@@ -39,6 +39,6 @@ class SeasonRepository extends Repository implements IGet {
     #[Override]
     public function getTotalCount(): int {
         $row = $this->pdo->query('SELECT COUNT(*) AS total FROM seasons')->fetch();
-        return (int) $row['total'] ?? 0;
+        return (int) $row['total'];
     }
 }

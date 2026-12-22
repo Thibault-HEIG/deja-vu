@@ -11,7 +11,7 @@ class OutfitRepository extends Repository implements IGet {
 
     public function getTotalCount(): int {
         $row = $this->pdo->query('SELECT COUNT(*) AS total FROM outfits')->fetch();
-        return (int) $row['total'] ?? 0;
+        return (int) $row['total'];
     }
 
     public function insert(Outfit $outfit): int {
@@ -74,7 +74,7 @@ class OutfitRepository extends Repository implements IGet {
         $stmt->execute([':user_id' => $userId]);
         $row = $stmt->fetch();
 
-        return (int) ($row['count'] ?? 0);
+        return (int) ($row['count']);
     }
 
     /**

@@ -53,14 +53,9 @@ $rate       = isset($_POST['rate']) ? (int) $_POST['rate'] : $item->getRate();
 // ---------------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['delete_item'])) {
-        try {
-            $itemRepo->deleteById($itemId);
-            header('Location: wardrobe.php');
-            exit;
-        } catch (Exception $exception) {
-            error_log($exception);
-            $errors[] = 'err_item_delete';
-        }
+        $itemRepo->deleteById($itemId);
+        header('Location: wardrobe.php');
+        exit;
     }
 
     if (isset($_POST['update_item'])) {
@@ -71,18 +66,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $color = new Color($hue, $saturation, $brightness);
             $imgUrl = $item->getImgUrl();
 
-            try {
-                // Without a new photo, the item keeps its current one
-                if ($uploadedPhoto['error'] !== UPLOAD_ERR_NO_FILE) {
-                    $imgUrl = $imageStorage->save($uploadedPhoto, $user->getSecretToken(), $itemId);
-                }
-                $itemRepo->update(new Item($category, $season, $color, $rate, $imgUrl, $itemId));
-                header('Location: wardrobe.php');
-                exit;
-            } catch (Exception $exception) {
-                error_log($exception);
-                $errors[] = 'err_item_save';
+            // Without a new photo, the item keeps its current one
+            if ($uploadedPhoto['error'] !== UPLOAD_ERR_NO_FILE) {
+                $imgUrl = $imageStorage->save($uploadedPhoto, $user->getSecretToken(), $itemId);
             }
+            $itemRepo->update(new Item($category, $season, $color, $rate, $imgUrl, $itemId));
+            header('Location: wardrobe.php');
+            exit;
         }
     }
 } elseif ($photoIsRequired) {

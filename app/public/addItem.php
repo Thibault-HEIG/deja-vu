@@ -38,12 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $color = new Color($hue, $saturation, $brightness);
 
         // The file name contains the id of the item: insert it first, then store its photo
-        try {
-            $itemId = $itemRepo->insert(new Item($category, $season, $color, $rate, ''), $user->getId());
-        } catch (Exception $exception) {
-            error_log($exception);
-            $errors[] = 'err_item_save';
-        }
+        $itemId = $itemRepo->insert(new Item($category, $season, $color, $rate, ''), $user->getId());
     }
 
     // Move the photo to the actual path

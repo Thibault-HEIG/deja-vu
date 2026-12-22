@@ -22,15 +22,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'err_name_required';
         } else {
             $updatedUser = new User($name, $user->getEmail(), $user->getPassword(), $user->getId(), $user->getSecretToken(), $user->getRole());
-            try {
-                $userRepo->update($updatedUser);
-                $_SESSION['username'] = $name;
-                $user = $updatedUser;
-                $successes[] = 'account_profile_updated';
-            } catch (Exception $exception) {
-                error_log($exception);
-                $errors[] = 'err_unknown';
-            }
+            $userRepo->update($updatedUser);
+            $_SESSION['username'] = $name;
+            $user = $updatedUser;
+            $successes[] = 'account_profile_updated';
         }
     }
 
@@ -51,14 +46,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $user->getSecretToken(),
                 $user->getRole()
             );
-            try {
-                $userRepo->update($updatedUser);
-                $user = $updatedUser;
-                $successes[] = 'account_password_updated';
-            } catch (Exception $exception) {
-                error_log($exception);
-                $errors[] = 'err_unknown';
-            }
+            $userRepo->update($updatedUser);
+            $user = $updatedUser;
+            $successes[] = 'account_password_updated';
         }
     }
 
@@ -77,6 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // because the foreign keys of schema.sql have no ON DELETE CASCADE.
             try {
                 $userRepo->deleteById($userId);
+                // Delete all the user data
                 Auth::logout('welcome.php');
             } catch (Exception $exception) {
                 error_log($exception);

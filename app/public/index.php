@@ -36,22 +36,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors = InputValidator::getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
 
         if (empty($errors)) {
-            try {
-                $outfitGenerator = new OutfitGenerator(
-                    $user->getId(),
-                    $colorHarmony,
-                    $seasonHarmony,
-                    $seedItem,
-                    $seasonId
-                );
-                $outfit = $outfitGenerator->generateOutfit();
-                $outfitRepo->insert($outfit);
-                header('Location: index.php');
-                exit;
-            } catch (Exception $exception) {
-                error_log($exception);
-                $errors[] = 'err_unknown';
-            }
+            $outfitGenerator = new OutfitGenerator(
+                $user->getId(),
+                $colorHarmony,
+                $seasonHarmony,
+                $seedItem,
+                $seasonId
+            );
+            $outfit = $outfitGenerator->generateOutfit();
+            $outfitRepo->insert($outfit);
+            header('Location: index.php');
+            exit;
         }
     }
 }
@@ -116,7 +111,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <?php if (!$canComposeOutfit) { ?>
                     <?php render('wardrobe-empty'); ?>
                 <?php } else { ?>
-                    <?php // Figma "04 · Accueil · Aucune tenue" (110:2459): items but no outfit yet. ?>
+                    <?php // Figma "04 · Accueil · Aucune tenue" (110:2459): items but no outfit yet. 
+                    ?>
                     <?php render('wardrobe-empty', [
                         'title' => $t['first_outfit_title'],
                         'text' => $t['first_outfit_text'],

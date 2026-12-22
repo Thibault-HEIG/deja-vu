@@ -26,21 +26,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
             // Insérer le nouvel utilisateur
-            try {
-                $userId = $userRepo->insert(new User($name, $email, $hashedPassword));
-                $user = $userRepo->getById($userId);
-            } catch (Exception $exception) {
-                error_log($exception);
-                $errors[] = 'err_unknown';
-            }
+            $userId = $userRepo->insert(new User($name, $email, $hashedPassword));
+            $user = $userRepo->getById($userId);
         }
 
-        if (empty($errors)) {
+        if (empty($errors) && isset($user)) {
             Auth::login($user);
 
-            // The account exists even if its welcome email fails: log it and continue
             try {
-                new EmailManager($user->getEmail())->send(new WelcomeEmail($user));
+            // The account exists even if its welcome email fails: log it and continue
+            new EmailManager($user->getEmail())->send(new WelcomeEmail($user));
             } catch (Exception $exception) {
                 error_log($exception);
             }
@@ -110,7 +105,8 @@ $passwordsDiffer = in_array('err_password_match', $errors, true);
                 </div>
             </div>
 
-            <?php // TODO: consent is not saved (no back-end). "required" only blocks the form in the browser. ?>
+            <?php // TODO: consent is not saved (no back-end). "required" only blocks the form in the browser. 
+            ?>
             <?php
             // The two links are inserted into the translated sentence (%1$s, %2$s) because their position changes between languages.
             $termsLink = '<a href="terms.php" target="_blank" rel="noopener">' . htmlspecialchars($t['terms_link']) . '</a>';

@@ -9,7 +9,7 @@ class ItemRepository extends Repository implements IDelete, IGet {
     #[Override]
     public function getTotalCount(): int {
         $row = $this->pdo->query('SELECT COUNT(*) AS total FROM items WHERE is_deleted = false')->fetch();
-        return (int) $row['total'] ?? 0;
+        return (int) $row['total'];
     }
 
     public function getCountByCategory(): array {
