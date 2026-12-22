@@ -7,7 +7,7 @@
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/autoLoader.php';
 
-session_start();
+Auth::startSession();
 
 $t = Translator::setAndGetTranslations();
 

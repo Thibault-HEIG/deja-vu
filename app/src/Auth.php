@@ -37,8 +37,7 @@ class Auth {
      * Returns the logged-in user, or redirects to the welcome page.
      *
      * $allowDemo: true only on the pages the shared demo account may open
-     * (index, wardrobe, generateOutfit). Every other page refuses it server-side,
-     * so hiding a button is never the only protection.
+     * (index, wardrobe, generateOutfit). Every other page refuses it server-side.
      */
     public static function verifyUser(bool $allowDemo = false): User {
         $user = self::getSessionUser();
@@ -56,8 +55,7 @@ class Auth {
     }
 
     /**
-     * Returns the logged-in admin, or redirects: to the login page without a user,
-     * to the 403 page for any other role.
+     * Returns the logged-in admin, or redirects.
      */
     public static function verifyAdmin(): User {
         $user = self::getSessionUser();
@@ -99,8 +97,18 @@ class Auth {
         return $userRepo->getById($_SESSION['user_id']);
     }
 
-    private static function startSession(): void {
+    /**
+     * Opens the session with a protected cookie. Pages call this method instead of
+     * session_start(), which would create a cookie without these options.
+     */
+    public static function startSession(): void {
         if (session_status() === PHP_SESSION_NONE) {
+            // Additional security
+            session_set_cookie_params([
+                'httponly' => true, // JavaScript cannot read the cookie
+                'samesite' => 'Lax', // Not sent with forms posted from other sites
+                'secure' => getenv('APP_ENV') !== 'dev', // HTTPS only, except locally (HTTP)
+            ]);
             session_start();
         }
     }

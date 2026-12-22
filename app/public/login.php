@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/autoLoader.php';
 
-session_start();
+Auth::startSession();
 
 // Si l'utilisateur est déjà connecté, le rediriger vers l'accueil
 if (isset($_SESSION['user_id']) && ($_SESSION['role'] ?? 'demo') !== 'demo') {
