@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../src/autoLoader.php';
+require_once __DIR__ . '/../../src/constants.php';
 
 /**
  * Proxy endpoint: calls ClearBackdrop API to remove the background of an uploaded photo.
@@ -11,6 +12,14 @@ require_once __DIR__ . '/../../src/autoLoader.php';
  */
 
 header('Content-Type: application/json');
+
+// Seul un utilisateur connecté (pas démo) peut utiliser l'API
+Auth::startSession();
+if (!isset($_SESSION['user_id']) || Auth::isDemo()) {
+    http_response_code(401);
+    echo json_encode(['error' => 'err_not_logged_in']);
+    exit;
+}
 
 const CLEARBACKDROP_API = 'https://clearbackdrop.com/api/v1/remove-background';
 $CLEARBACKDROP_KEY = getenv('BG_REMOVER_API') ?: '';
@@ -26,6 +35,14 @@ if (empty($_FILES['photo']['tmp_name']) || $_FILES['photo']['error'] !== UPLOAD_
 
 if (!is_dir($tmpDir)) {
     mkdir($tmpDir, 0775, true);
+}
+
+// Seulement des images de 5 Mo maximum
+$mime = mime_content_type($_FILES['photo']['tmp_name']);
+if (!array_key_exists($mime, ALLOWED_IMAGE_TYPES) || $_FILES['photo']['size'] > 5 * 1024 * 1024) {
+    http_response_code(400);
+    echo json_encode(['error' => 'err_img_format']);
+    exit;
 }
 
 // This catch exists because js/addItem.js expects JSON: errorHandler.php would answer with a HTML page.
