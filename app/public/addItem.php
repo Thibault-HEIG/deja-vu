@@ -13,7 +13,8 @@ $imageStorage = new ImageStorage();
 $seasons = $seasonRepo->getAll();
 $errors   = [];
 
-$category = $_POST['category'] ?? '';
+    // is_string : refuse un tableau (category[]=x) qui ferait planter la page
+$category = is_string($_POST['category'] ?? null) ? $_POST['category'] : '';
 
 $season_id = isset($_POST['season_id']) ? (int) $_POST['season_id'] : ALL_SEASON_IDS['spring']; // default value
 

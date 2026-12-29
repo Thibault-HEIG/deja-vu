@@ -108,8 +108,9 @@ class InputValidator {
             if ($password !== $confirmPassword) {
                 $errors[] = 'err_password_match';
             }
-            if (strlen($password) < 8) {
-                $errors[] = 'err_password_length';
+            // Mêmes limites que la base de données (users.name et users.email)
+            if (mb_strlen($name) > 100 || mb_strlen($email) > 255) {
+                $errors[] = 'err_input_too_long';
             }
         }
         return $errors;

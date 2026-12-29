@@ -14,10 +14,11 @@ $t = Translator::setAndGetTranslations();
 
 $errors = [];
 
-$email = $_POST['email'] ?? '';
+// is_string : refuse un tableau (email[]=x) qui ferait planter la page
+$email = is_string($_POST['email'] ?? null) ? $_POST['email'] : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $password = $_POST['password'] ?? '';
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
     // Validation des données
     if (empty($email) || empty($password)) {

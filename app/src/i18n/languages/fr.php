@@ -356,6 +356,8 @@ return [
     'err_password_match' => 'Les mots de passe ne correspondent pas.',
     'err_password_length' => 'Le mot de passe doit contenir au moins 8 caractères.',
     'err_email_taken' => 'Cette adresse e-mail est déjà utilisée.',
+    'err_input_too_long' => 'Le nom (100 caractères max) ou l\'e-mail (255 max) est trop long.',
+
 
     // Error messages: account.php
     'err_name_required' => 'Le prénom ne peut pas être vide.',

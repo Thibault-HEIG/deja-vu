@@ -41,7 +41,7 @@ if (!$isOwner) {
 // Photo without its background: js/addItem.js replaced the original (or kept it if that failed)
 $uploadedPhoto = $_FILES['photo'] ?? ['error' => UPLOAD_ERR_NO_FILE];
 $photoIsRequired = $item->getImgUrl() === '';
-$category   = $_POST['category'] ?? $item->getCategory();
+$category   = is_string($_POST['category'] ?? null) ? $_POST['category'] : $item->getCategory();
 $season_id  = isset($_POST['season_id']) ? (int) $_POST['season_id'] : $item->getSeason()->getId();
 $hue        = isset($_POST['hue']) ? (int) $_POST['hue'] : (int) $item->getColor()->getHue();
 $saturation = isset($_POST['saturation']) ? (int) $_POST['saturation'] : (int) $item->getColor()->getSaturation();

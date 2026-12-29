@@ -356,6 +356,7 @@ return [
     'err_password_match' => 'Die Passwörter stimmen nicht überein.',
     'err_password_length' => 'Das Passwort muss mindestens 8 Zeichen lang sein.',
     'err_email_taken' => 'Diese E-Mail-Adresse wird bereits verwendet.',
+    'err_input_too_long' => 'Der Name (max. 100 Zeichen) oder die E-Mail (max. 255) ist zu lang.',
 
     // Error messages: account.php
     'err_name_required' => 'Der Vorname darf nicht leer sein.',

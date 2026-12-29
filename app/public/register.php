@@ -8,12 +8,13 @@ $t = Translator::setAndGetTranslations();
 
 $errors = [];
 
-$name = $_POST['name'] ?? '';
-$email = $_POST['email'] ?? '';
+// is_string : refuse un tableau (name[]=x) qui ferait planter la page
+$name = is_string($_POST['name'] ?? null) ? $_POST['name'] : '';
+$email = is_string($_POST['email'] ?? null) ? $_POST['email'] : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $password = $_POST['password'] ?? '';
-    $confirmPassword = $_POST['confirm_password'] ?? '';
+    $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+    $confirmPassword = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
 
     $errors = InputValidator::getPasswordInputErrors($name, $email, $password, $confirmPassword);
     if (empty($errors)) {
