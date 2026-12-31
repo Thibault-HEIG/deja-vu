@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
 
-    $errors = InputValidator::getPasswordInputErrors($name, $email, $password, $confirmPassword);
+    $errors = InputValidator::getPasswordFormErrors($name, $email, $password, $confirmPassword);
     if (empty($errors)) {
         $userRepo = new UserRepository();
 
@@ -34,8 +34,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Auth::login($user);
 
             try {
-            // The account exists even if its welcome email fails: log it and continue
-            new EmailManager($user->getEmail())->send(new WelcomeEmail($user));
+                // The account exists even if its welcome email fails: log it and continue
+                new EmailManager($user->getEmail())->send(new WelcomeEmail($user));
             } catch (Exception $exception) {
                 error_log($exception);
             }

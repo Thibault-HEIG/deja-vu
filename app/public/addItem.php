@@ -31,7 +31,7 @@ $uploadedPhoto = $_FILES['photo'] ?? ['error' => UPLOAD_ERR_NO_FILE];
 // ---------------------------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $errors = InputValidator::getInputErrors($uploadedPhoto, true, $category, $season_id, $hue, $saturation, $brightness, $rate);
+    $errors = InputValidator::getItemFormErrors($uploadedPhoto, true, $category, $season_id, $hue, $saturation, $brightness, $rate);
 
     if (empty($errors)) {
         $season = new Season($season_id);

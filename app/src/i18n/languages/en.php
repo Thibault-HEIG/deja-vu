@@ -322,6 +322,7 @@ return [
     'err_no_image_received' => 'No image received or upload error.',
     'err_remove_bg_api' => 'Failed to remove background via external service.',
     'err_img_format' => 'Photo format not accepted or upload error.',
+    'err_img_too_large' => 'This photo is too large. Choose a smaller one.',
     'err_item_no_photo' => 'Your item is saved, but without its photo. Add it again.',
 
     // Error messages: addItem.php and editItem.php category, season, color, and rating

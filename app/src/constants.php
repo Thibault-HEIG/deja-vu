@@ -12,6 +12,9 @@ const LIMITS = [
     'v' => [10, 95], // luminosité en %
 ];
 
+// Taille maximale (2 MB)
+const MAX_IMG_SIZE = 2 * 1024 * 1024;
+
 // Types d'images autorisés : type MIME => extension
 const ALLOWED_IMAGE_TYPES = [
     'image/jpeg' => 'jpg',
