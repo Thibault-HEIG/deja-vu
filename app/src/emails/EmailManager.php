@@ -22,8 +22,10 @@ class EmailManager {
     public function __construct(string $to, string $fromEmail = '', string $fromName = 'Déjà-vu') {
         $this->mailer = new PHPMailer(true); // true: PHPMailer throws exceptions when it fails
         $this->to = $to;
-        $this->fromEmail = ($fromEmail ?: getenv('FROM_EMAIL')) ?: 'no-reply@mailpit.localhost';
-        $this->fromName = $fromName;
+        $this->fromEmail = $fromEmail ?: (string) getenv('FROM_EMAIL');
+        if ($this->fromEmail === '') {
+            throw new RuntimeException('FROM_EMAIL is missing in the configuration.');
+        }        $this->fromName = $fromName;
     }
 
     /**
@@ -46,6 +48,7 @@ class EmailManager {
 
     private function configureMailer(): void {
         $this->mailer->isSMTP();
+        $this->mailer->Timeout = 10; // Abandonne après 10 s au lieu de 300 s
         $this->mailer->Host = getenv('MAIL_HOST');
         $this->mailer->Port = filter_var(getenv('MAIL_PORT'), FILTER_VALIDATE_INT);
         $this->mailer->SMTPAuth = filter_var(getenv('MAIL_AUTHENTICATION'), FILTER_VALIDATE_BOOLEAN);
