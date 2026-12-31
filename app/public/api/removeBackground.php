@@ -26,10 +26,17 @@ $CLEARBACKDROP_KEY = getenv('BG_REMOVER_API') ?: '';
 
 $tmpDir = __DIR__ . '/../img/tmp';
 
-// 1. Basic validation: verify an image was uploaded without errors
-if (empty($_FILES['photo']['tmp_name']) || $_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
+if (!isset($_FILES['photo'])) {
     http_response_code(400);
     echo json_encode(['error' => 'err_no_image_received']);
+    exit;
+}
+
+$errors = InputValidator::getImgInputErrors($_FILES['photo']);
+
+if (!empty($errors)) {
+    http_response_code(400);
+    echo json_encode(['error' => $errors[0]]); // Return only 1st error : it's simpler and we can never have more than 2 in the array
     exit;
 }
 
@@ -37,17 +44,9 @@ if (!is_dir($tmpDir)) {
     mkdir($tmpDir, 0775, true);
 }
 
-// Seulement des images de 5 Mo maximum
-$mime = mime_content_type($_FILES['photo']['tmp_name']);
-if (!array_key_exists($mime, ALLOWED_IMAGE_TYPES) || $_FILES['photo']['size'] > 5 * 1024 * 1024) {
-    http_response_code(400);
-    echo json_encode(['error' => 'err_img_format']);
-    exit;
-}
-
 // This catch exists because js/addItem.js expects JSON: errorHandler.php would answer with a HTML page.
 try {
-    // 2. Call ClearBackdrop API
+    // Call ClearBackdrop API
     // Forwarding $_FILES['photo']['name'] preserves the original file extension required by the API
     $ch = curl_init(CLEARBACKDROP_API);
     curl_setopt_array($ch, [
@@ -75,7 +74,7 @@ try {
         throw new Exception('ClearBackdrop answered HTTP ' . $httpStatus . ': ' . substr($response, 0, 200));
     }
 
-    // 3. Save the returned PNG into the temporary directory for client preview
+    // Save the returned PNG into the temporary directory for client preview
     $tmpFilename = uniqid('tmp_') . '.png';
     if (file_put_contents($tmpDir . '/' . $tmpFilename, $response) === false) {
         throw new Exception('Could not save the photo in ' . $tmpDir);

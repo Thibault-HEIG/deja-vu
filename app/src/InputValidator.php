@@ -8,7 +8,7 @@ require_once __DIR__ . '/constants.php';
  */
 class InputValidator {
 
-    public static function getInputErrors(array $uploadedPhoto, bool $photoIsRequired, string $category, int $season_id, int $hue, int $saturation, int $brightness, int $rate): array {
+    public static function getItemFormErrors(array $uploadedPhoto, bool $photoIsRequired, string $category, int $season_id, int $hue, int $saturation, int $brightness, int $rate): array {
         $errors = array_merge(
             self::getImgInputErrors($uploadedPhoto, $photoIsRequired),
             self::getCategoryInputErrors($category),
@@ -19,23 +19,31 @@ class InputValidator {
         return $errors;
     }
 
-    private static function getImgInputErrors(array $uploadedPhoto, bool $photoIsRequired): array {
-        // 1. No photo sent: fine if the item already has one
+    public static function getImgInputErrors(array $uploadedPhoto, bool $photoIsRequired = true): array {
+        $errors = [];
+
+        // No photo sent: fine if the item already has one
         if ($uploadedPhoto['error'] === UPLOAD_ERR_NO_FILE) {
-            return $photoIsRequired ? ['err_img_format'] : [];
+            return $photoIsRequired ? ['err_no_image_received'] : [];
         }
 
-        // 2. Photo sent, but the upload failed (e.g. file too large)
+        // Other upload error
         if ($uploadedPhoto['error'] !== UPLOAD_ERR_OK) {
-            return ['err_img_format'];
+            return ['err_no_image_received'];
         }
 
+        // Type not allowed
         $mime = mime_content_type($uploadedPhoto['tmp_name']);
-        if (!array_key_exists($mime, ALLOWED_IMAGE_TYPES)) { // Type not allowed
-            return ['err_img_format'];
+        if (!array_key_exists($mime, ALLOWED_IMAGE_TYPES)) {
+            $errors[] = 'err_img_format';
         }
 
-        return [];
+        // File too large
+        if ($uploadedPhoto['size'] > MAX_IMG_SIZE) {
+            $errors[] = 'err_img_format';
+        }
+
+        return $errors;
     }
 
     private static function getColorInputErrors(int $hue, int $saturation, int $brightness): array {
@@ -77,7 +85,7 @@ class InputValidator {
         }
     }
 
-    public static function getOutfitGenErrors(?int $seedItemId, ?int $seasonId, float $colorHarmony, float $seasonHarmony): array {
+    public static function getOutfitFormErrors(?int $seedItemId, ?int $seasonId, float $colorHarmony, float $seasonHarmony): array {
         $itemRepo = new ItemRepository();
         $seasonRepo = new SeasonRepository();
         $errors = [];
@@ -96,7 +104,7 @@ class InputValidator {
         return $errors;
     }
 
-    public static function getPasswordInputErrors(string $name, string $email, string $password, string $confirmPassword): array {
+    public static function getPasswordFormErrors(string $name, string $email, string $password, string $confirmPassword): array {
         $errors = [];
 
         if (empty($name) || empty($email) || empty($password) || empty($confirmPassword)) {
