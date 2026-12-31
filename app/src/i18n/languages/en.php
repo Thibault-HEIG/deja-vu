@@ -356,6 +356,7 @@ return [
     'err_password_match' => 'The passwords do not match.',
     'err_password_length' => 'The password must be at least 8 characters long.',
     'err_email_taken' => 'This email address is already in use.',
+    'err_input_too_long' => 'The name (max 100 characters) or e-mail (max 255) is too long.',
 
     // Error messages: account.php
     'err_name_required' => 'First name cannot be empty.',
