@@ -1,14 +1,13 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
-$t = setAndGetTranslations();
+$t = Translator::setAndGetTranslations();
 
-$userId = verifyLogin();
+Auth::verifyUser();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['logout'])) {
-    logoutUser('login.php');
+    Auth::logout('login.php');
 }
 
 // Refuser l'accès et afficher un message d'erreur avec un code 403 Forbidden

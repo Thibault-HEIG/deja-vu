@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../utilsFunctions.php';
+require_once __DIR__ . '/../autoLoader.php';
 
 /**
  * User repository : functions to manage users in the database.
@@ -7,23 +7,15 @@ require_once __DIR__ . '/../utilsFunctions.php';
 class UserRepository extends Repository implements IDelete, IGet {
 
     public function getTotalCount(): int {
-        try {
-            $row = $this->pdo->query('SELECT COUNT(*) AS total FROM users')->fetch();
-            return (int) $row['total'] ?? 0;
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $row = $this->pdo->query('SELECT COUNT(*) AS total FROM users')->fetch();
+        return (int) $row['total'];
     }
 
     #[Override]
     public function getById(int $userId): ?User {
-        try {
-            $stmt = $this->pdo->prepare("SELECT * FROM users WHERE id = :id");
-            $stmt->execute(['id' => $userId]);
-            $row = $stmt->fetch();
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $stmt = $this->pdo->prepare("SELECT * FROM users WHERE id = :id");
+        $stmt->execute(['id' => $userId]);
+        $row = $stmt->fetch();
 
         if (!$row) {
             return null;
@@ -33,20 +25,16 @@ class UserRepository extends Repository implements IDelete, IGet {
             $row['email'],
             $row['password'],
             (int)$row['id'],
-            $row['secret_token'] ?? '',
+            $row['secret_token'],
             $row['role']
         );
     }
 
 
     public function getByEmail(string $email): ?User {
-        try {
-            $stmt = $this->pdo->prepare("SELECT * FROM users WHERE email = :email");
-            $stmt->execute(['email' => $email]);
-            $row = $stmt->fetch();
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $stmt = $this->pdo->prepare("SELECT * FROM users WHERE email = :email");
+        $stmt->execute(['email' => $email]);
+        $row = $stmt->fetch();
 
         if (!$row) {
             return null;
@@ -56,62 +44,50 @@ class UserRepository extends Repository implements IDelete, IGet {
             $row['email'],
             $row['password'],
             (int)$row['id'],
-            $row['secret_token'] ?? '',
+            $row['secret_token'],
             $row['role']
         );
     }
 
     public function insert(User $user): int {
         $secretToken = bin2hex(random_bytes(16)); 
-        try {
-            $stmt = $this->pdo->prepare("INSERT INTO users (name, email, password, secret_token, role) VALUES (:name, :email, :password, :secret_token, :role)");
-            $stmt->execute([
-                'name' => $user->getName(),
-                'email' => $user->getEmail(),
-                'password' => $user->getPassword(),
-                'secret_token' => $secretToken,
-                'role' => $user->getRole(),
-            ]);
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $stmt = $this->pdo->prepare("INSERT INTO users (name, email, password, secret_token, role) VALUES (:name, :email, :password, :secret_token, :role)");
+        $stmt->execute([
+            'name' => $user->getName(),
+            'email' => $user->getEmail(),
+            'password' => $user->getPassword(),
+            'secret_token' => $secretToken,
+            'role' => $user->getRole(),
+        ]);
 
         return (int) $this->pdo->lastInsertId();
     }
 
-    public function update(User $user): bool {
+    public function update(User $user): void {
         if ($user->getId() === null) {
-            return false;
+            throw new InvalidArgumentException('Cannot update a user without an id.');
         }
 
-        try {
-            $stmt = $this->pdo->prepare(
-                'UPDATE users SET name = :name, email = :email, password = :password, role = :role WHERE id = :id'
-            );
-            return $stmt->execute([
-                'name' => $user->getName(),
-                'email' => $user->getEmail(),
-                'password' => $user->getPassword(),
-                'role' => $user->getRole(),
-                'id' => $user->getId(),
-            ]);
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $stmt = $this->pdo->prepare(
+            'UPDATE users SET name = :name, email = :email, password = :password, role = :role WHERE id = :id'
+        );
+        $stmt->execute([
+            'name' => $user->getName(),
+            'email' => $user->getEmail(),
+            'password' => $user->getPassword(),
+            'role' => $user->getRole(),
+            'id' => $user->getId(),
+        ]);
     }
 
     #[Override]
-    public function deleteById(int $userId): bool {
-        return false; // Not implemented yet
+    public function deleteById(int $userId): void {
+        throw new Exception('Account deletion is not implemented yet.');
     }
 
     public function getDemoUserId(): int {
-        try {
-            $stmt = $this->pdo->query("SELECT id FROM users WHERE role = 'demo' LIMIT 1");
-            $row = $stmt->fetch();
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $stmt = $this->pdo->query("SELECT id FROM users WHERE role = 'demo' LIMIT 1");
+        $row = $stmt->fetch();
 
         if (!$row) {
             throw new Exception("Demo user not found.");

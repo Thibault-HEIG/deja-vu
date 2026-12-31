@@ -66,7 +66,7 @@ Group keys in the following order:
 2. **Page-specific sections** — ordered by file (`index.php`, `wardrobe.php`, `addItem.php`, `generateOutfit.php`, etc.), and within each file, ordered **top-to-bottom as elements appear on the page**.
    - Use English comments in the format `// <file.php>: <section>` (e.g., `// index.php: header and hero`, `// addItem.php: category-select form group`).
    - When a key is shared across multiple pages, place it at its first appearance and name the pages in the comment (e.g., `// addItem.php and generateOutfit.php: season-select form groups`).
-3. **Error messages** — grouped at the bottom, also ordered by file and form/flow order (`// Error messages: <file.php> <section>`).
+3. **Error messages** — every `err_*` key, in one block at the very end of the file, ordered by file and form/flow order (`// Error messages: <file.php> <section>`). Reuse an existing key before adding one; `err_unknown` covers every failure the user can't act on.
 
 ### Key naming
 

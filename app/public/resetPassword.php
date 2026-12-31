@@ -9,12 +9,11 @@
  * POST: checks the two passwords, then saves the new one (TODO) and opens login.php.
  */
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
-session_start();
+Auth::startSession();
 
-$t = setAndGetTranslations();
+$t = Translator::setAndGetTranslations();
 
 $token = $_GET['token'] ?? '';
 
@@ -30,14 +29,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tokenIsValid) {
     $confirmPassword = $_POST['confirm_password'] ?? '';
 
     if ($password === '' || $confirmPassword === '') {
-        $errors[] = $t['err_register_empty'];
+        $errors[] = 'err_register_empty';
     } else {
         if ($password !== $confirmPassword) {
-            $errors[] = $t['err_password_match'];
+            $errors[] = 'err_password_match';
             $passwordsMatch = false;
         }
         if (strlen($password) < 8) {
-            $errors[] = $t['err_password_length'];
+            $errors[] = 'err_password_length';
         }
     }
 
@@ -64,14 +63,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tokenIsValid) {
                 <div class="dv-auth-box-intro">
                     <h1><?= htmlspecialchars($t['reset_title']) ?></h1>
                 </div>
-                <?php (new Message('error', [$t['reset_expired_text']], $t['reset_expired_status']))->display(); ?>
+                <?php (new Message('error', ['reset_expired_text'], 'reset_expired_status'))->display(); ?>
                 <div class="dv-auth-box-actions">
                     <a class="dv-button primary" href="forgotPassword.php"><?= htmlspecialchars($t['reset_request_new']) ?></a>
                     <a class="dv-auth-box-link" href="login.php"><?= htmlspecialchars($t['back_to_login']) ?></a>
                 </div>
             </div>
         <?php } else { ?>
-            <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
+            <?php (new Message('error', $errors, 'form_has_errors'))->display(); ?>
 
             <form class="dv-auth-box" method="post" action="resetPassword.php?token=<?= urlencode($token) ?>">
                 <div class="dv-auth-box-intro">

@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../src/utilsFunctions.php';
+require_once __DIR__ . '/../../src/autoLoader.php';
 
 /**
  * Proxy endpoint: calls ClearBackdrop API to remove the background of an uploaded photo.
@@ -7,10 +7,8 @@ require_once __DIR__ . '/../../src/utilsFunctions.php';
  * Endpoint : POST removeBackground.php
  * Params   : multipart/form-data with "photo" (file)
  * Response : JSON { "tmpFile": "img/tmp/tmp_xyz.png" } on success
- *            JSON { "error": "Description" } on failure
+ *            JSON { "error": "translation_key" } on failure (js/addItem.js shows its own translated message)
  */
-require_once __DIR__ . '/../../src/i18n/translationsLoader.php';
-$t = setAndGetTranslations();
 
 header('Content-Type: application/json');
 
@@ -22,7 +20,7 @@ $tmpDir = __DIR__ . '/../img/tmp';
 // 1. Basic validation: verify an image was uploaded without errors
 if (empty($_FILES['photo']['tmp_name']) || $_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
     http_response_code(400);
-    echo json_encode(['error' => $t['no_image_received']]);
+    echo json_encode(['error' => 'err_no_image_received']);
     exit;
 }
 
@@ -30,34 +28,46 @@ if (!is_dir($tmpDir)) {
     mkdir($tmpDir, 0775, true);
 }
 
-// 2. Call ClearBackdrop API
-// Forwarding $_FILES['photo']['name'] preserves the original file extension required by the API
-$ch = curl_init(CLEARBACKDROP_API);
-curl_setopt_array($ch, [
-    CURLOPT_POST           => true,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER     => ['X-API-Key: ' . $CLEARBACKDROP_KEY],
-    CURLOPT_POSTFIELDS     => [
-        'image' => new CURLFile(
-            $_FILES['photo']['tmp_name'],
-            $_FILES['photo']['type'] ?: null,
-            $_FILES['photo']['name']
-        ),
-    ],
-    CURLOPT_TIMEOUT        => 30,
-]);
+// This catch exists because js/addItem.js expects JSON: errorHandler.php would answer with a HTML page.
+try {
+    // 2. Call ClearBackdrop API
+    // Forwarding $_FILES['photo']['name'] preserves the original file extension required by the API
+    $ch = curl_init(CLEARBACKDROP_API);
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER     => ['X-API-Key: ' . $CLEARBACKDROP_KEY],
+        CURLOPT_POSTFIELDS     => [
+            'image' => new CURLFile(
+                $_FILES['photo']['tmp_name'],
+                $_FILES['photo']['type'] ?: null,
+                $_FILES['photo']['name']
+            ),
+        ],
+        CURLOPT_TIMEOUT        => 30,
+    ]);
 
-$response   = curl_exec($ch);
-$httpStatus = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $response   = curl_exec($ch);
+    $httpStatus = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
-if ($response === false || $httpStatus !== 200) {
+    if ($response === false) {
+        throw new Exception('ClearBackdrop did not answer: ' . curl_error($ch));
+    }
+    if ($httpStatus !== 200) {
+        // The body explains the refusal (invalid key, no credits left...)
+        throw new Exception('ClearBackdrop answered HTTP ' . $httpStatus . ': ' . substr($response, 0, 200));
+    }
+
+    // 3. Save the returned PNG into the temporary directory for client preview
+    $tmpFilename = uniqid('tmp_') . '.png';
+    if (file_put_contents($tmpDir . '/' . $tmpFilename, $response) === false) {
+        throw new Exception('Could not save the photo in ' . $tmpDir);
+    }
+} catch (Exception $exception) {
+    error_log($exception);
     http_response_code(502);
-    echo json_encode(['error' => $t['remove_bg_api_error']]);
+    echo json_encode(['error' => 'err_remove_bg_api']);
     exit;
 }
-
-// 3. Save the returned PNG into the temporary directory for client preview
-$tmpFilename = uniqid('tmp_') . '.png';
-file_put_contents($tmpDir . '/' . $tmpFilename, $response);
 
 echo json_encode(['tmpFile' => 'img/tmp/' . $tmpFilename]);

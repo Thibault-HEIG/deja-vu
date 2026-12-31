@@ -1,7 +1,7 @@
 <?php
 /**
  * Weather summary — weather context above the outfit (Figma "weather-summary",
- * node 14:979, used on 04 Accueil and 08 Votre tenue).
+ * node 14:979, used on 04 Accueil and 08 Ta tenue).
  *
  * TODO: Déjà-vu has no weather back-end yet. This partial shows static sample
  * data (6°C, cloudy, today, Yverdon-les-Bains) as in Figma. Pass real values

@@ -5,7 +5,7 @@
  * One partial for every tile of the design:
  * - wardrobe tile (05 Garde-robe): photo + read-only hearts, links to the item;
  * - example tile (01 Bienvenue): photo only, same 212px card;
- * - outfit tile (08 Votre tenue): photo frame used by outfit-preview.php.
+ * - outfit tile (08 Ta tenue): photo frame used by outfit-preview.php.
  *
  * Usage:
  *   render('garment-tile', [

@@ -21,4 +21,8 @@ tests
 .env.prod
 
 # External libraries
-src/PHPMailer
+app/src/PHPMailer
+
+# User images
+app/public/img/uploads
+app/public/img/tmp

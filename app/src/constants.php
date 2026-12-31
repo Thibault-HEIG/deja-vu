@@ -4,7 +4,7 @@ const AVAILABLE_LANGUAGES = ['fr', 'en', 'de'];
 const DEFAULT_LANGUAGE = 'fr';
 
 // Couleurs qu'on peut choisir : seule source de ces limites.
-// databaseSecurity.php les utilise pour valider le formulaire, et
+// InputValidator.php les utilise pour valider le formulaire, et
 // color-picker.php les transmet à colorPicker.js par des attributs data-*.
 const LIMITS = [
     'h' => [0, 360], // teinte en degrés
@@ -20,6 +20,7 @@ const ALLOWED_IMAGE_TYPES = [
 ];
 
 
+const CATEGORIES = ['top', 'bottom', 'jacket', 'accessory', 'shoes']; // As stored in the database
 const ALL_SEASON_IDS = ['winter' => 1, 'spring' => 2, 'summer' => 3, 'autumn' => 4, 'all' => 5]; // As stored in the database
 const SEASON_TEMPERATURE_MARGIN = 5; // Plage affichée d'une saison : température moyenne ± 5°C
 

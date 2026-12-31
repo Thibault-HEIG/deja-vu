@@ -4,7 +4,7 @@
    Source of truth: Figma file "Déjà-vu" (TOn5CsKjnT1tFKFv4m8CqS)
      - Variable collections: "Déjà-vu / Palette", "Déjà-vu / Layout",
        "Déjà-vu / Semantic"
-     - Text styles: type/* (page "Typographies")
+     - Text styles: type/* (page "Fonts")
      - Paint style control/harmony-blend, effect style focus/button
 
    Naming rule: Figma path "a/b/c" becomes "--dv-a-b-c" (lowercase).
@@ -100,7 +100,7 @@
 	--dv-color-action-tertiary-pressed: var(--dv-palette-primary-light);
 	--dv-color-action-disabled: var(--dv-palette-primary-white);
 
-	/* --- Rating (stars) -------------------------------------------------- */
+	/* --- Rating (hearts) ------------------------------------------------- */
 	--dv-color-rating-selected: var(--dv-palette-secondary-dark);
 	--dv-color-rating-outline: var(--dv-palette-secondary-dark);
 	/* Not used by any Figma component yet; kept for parity with Figma. */
@@ -111,7 +111,7 @@
 	--dv-color-status-success: var(--dv-palette-green);
 	--dv-color-status-warning: var(--dv-palette-warning);
 
-	/* --- Harmony range (generateOutfit sliders) -------------------------- */
+	/* --- Harmony range (generateOutfit slider) --------------------------- */
 	--dv-color-harmony-colour: var(--dv-palette-secondary-white);
 	--dv-color-harmony-season: var(--dv-palette-primary-white);
 	--dv-color-harmony-blend-peach: var(--dv-palette-secondary-light);

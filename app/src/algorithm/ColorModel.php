@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../utilsFunctions.php';
+require_once __DIR__ . '/../autoLoader.php';
 
 /**
  * Predicts color harmony score between two colors
@@ -10,7 +10,6 @@ class ColorModel {
     private const CHROMA_EPSILON = 1e-4; // same value as in pipeline.ipynb
 
     private string $modelPath;
-    private bool $isLoaded = false;
     private float $intercept;
     private array $scalerMean = [];
     private array $scalerScale = [];
@@ -29,10 +28,6 @@ class ColorModel {
      * Score is strictly symmetric: predict(A, B) === predict(B, A).
      */
     public function predict(Color $color1, Color $color2): float {
-        if (!$this->isLoaded) {
-            throw new Exception("Model is not loaded.");
-        }
-
         $features = $this->extractFeatures($color1, $color2);
         return $this->predictFromFeatures($features);
     }
@@ -92,15 +87,9 @@ class ColorModel {
      * Loads the model weights from the JSON file.
      */
     private function loadModel(): void {
-        if (!file_exists($this->modelPath)) {
-            $this->isLoaded = false;
-            return;
-        }
-
         $json = file_get_contents($this->modelPath);
         if ($json === false) {
-            $this->isLoaded = false;
-            return;
+            throw new Exception("Model file cannot be read.");
         }
 
         $data = json_decode($json, true);
@@ -108,18 +97,12 @@ class ColorModel {
             !is_array($data) ||
             !isset($data['intercept'], $data['scaler_mean'], $data['scaler_scale'], $data['weights'])
         ) {
-            $this->isLoaded = false;
-            return;
+            throw new Exception("Model file is missing some values.");
         }
 
         $this->intercept = (float)$data['intercept'];
         $this->scalerMean = $data['scaler_mean'];
         $this->scalerScale = $data['scaler_scale'];
         $this->weights = $data['weights'];
-        $this->isLoaded = true;
-    }
-
-    public function isLoaded(): bool {
-        return $this->isLoaded;
     }
 }

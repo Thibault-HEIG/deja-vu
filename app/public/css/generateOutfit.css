@@ -35,14 +35,14 @@
 		}
 	}
 
-	/* Season group + optional "Toutes saisons" text button below it */
+	/* Season group (components/season-select.php) */
 	.season {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
 		gap: var(--dv-space-8);
 
-		/* The season cards keep the full 343px width (only the clear button hugs its text) */
+		/* The season cards keep the full 343px width */
 		.dv-season-select {
 			align-self: stretch;
 		}

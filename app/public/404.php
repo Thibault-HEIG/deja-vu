@@ -1,8 +1,8 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
-$t = setAndGetTranslations();
+$t = Translator::setAndGetTranslations();
 
 // Page introuvable : code 404 Not Found (pas besoin d'être connecté).
 // index.php renvoie vers welcome.php si personne n'est connecté.

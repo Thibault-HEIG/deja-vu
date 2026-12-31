@@ -1,12 +1,10 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
-require_once __DIR__ . '/../src/databaseSecurity.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
-session_start();
+Auth::startSession();
 
-$t = setAndGetTranslations();
+$t = Translator::setAndGetTranslations();
 
 $errors = [];
 
@@ -17,12 +15,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
 
-    $errors = getPasswordInputErrors($name, $email, $password, $confirmPassword);
+    $errors = InputValidator::getPasswordInputErrors($name, $email, $password, $confirmPassword);
     if (empty($errors)) {
         $userRepo = new UserRepository();
 
         if ($userRepo->getByEmail($email)) {
-            $errors[] = $t['err_email_taken'];
+            $errors[] = 'err_email_taken';
         } else {
             // Hacher le mot de passe
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
@@ -30,16 +28,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Insérer le nouvel utilisateur
             $userId = $userRepo->insert(new User($name, $email, $hashedPassword));
             $user = $userRepo->getById($userId);
+        }
 
-            $name = '';
-            $email = '';
+        if (empty($errors) && isset($user)) {
+            Auth::login($user);
 
-            $_SESSION['user_id'] = $user->getId();
-            $_SESSION['username'] = $user->getName();
-            $_SESSION['role'] = $user->getRole();
-
-            // Send welcome email
+            try {
+            // The account exists even if its welcome email fails: log it and continue
             new EmailManager($user->getEmail())->send(new WelcomeEmail($user));
+            } catch (Exception $exception) {
+                error_log($exception);
+            }
 
             // Rediriger vers la page d'accueil
             header('Location: index.php');
@@ -50,8 +49,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Inline field errors (Figma "Inscription · Erreurs de validation" 110:4940): the
 // list at the top keeps every message, the fields concerned get aria-invalid + a caption.
-$emailIsInvalid = in_array($t['err_email_invalid'], $errors, true) || in_array($t['err_email_taken'], $errors, true);
-$passwordsDiffer = in_array($t['err_password_match'], $errors, true);
+$emailIsInvalid = in_array('err_email_invalid', $errors, true) || in_array('err_email_taken', $errors, true);
+$passwordsDiffer = in_array('err_password_match', $errors, true);
 ?>
 
 <!DOCTYPE html>
@@ -63,7 +62,7 @@ $passwordsDiffer = in_array($t['err_password_match'], $errors, true);
     <?php render('top-menu', ['backHref' => 'welcome.php', 'logoHref' => 'welcome.php']); ?>
 
     <main class="dv-container auth-page">
-        <?php (new Message('error', $errors, $t['form_has_errors']))->display(); ?>
+        <?php (new Message('error', $errors, 'form_has_errors'))->display(); ?>
 
         <form class="dv-auth-box" method="post">
             <div class="dv-auth-box-intro">
@@ -106,7 +105,8 @@ $passwordsDiffer = in_array($t['err_password_match'], $errors, true);
                 </div>
             </div>
 
-            <?php // TODO: consent is not saved (no back-end). "required" only blocks the form in the browser. ?>
+            <?php // TODO: consent is not saved (no back-end). "required" only blocks the form in the browser. 
+            ?>
             <?php
             // The two links are inserted into the translated sentence (%1$s, %2$s) because their position changes between languages.
             $termsLink = '<a href="terms.php" target="_blank" rel="noopener">' . htmlspecialchars($t['terms_link']) . '</a>';

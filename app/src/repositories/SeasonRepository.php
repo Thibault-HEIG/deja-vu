@@ -1,15 +1,11 @@
 <?php
-require_once __DIR__ . '/../utilsFunctions.php';
+require_once __DIR__ . '/../autoLoader.php';
 
 class SeasonRepository extends Repository implements IGet {
 
     public function getAll(): array {
-        try {
-            $stmt = $this->pdo->query("SELECT * FROM seasons ORDER BY id;");
-            $rows = $stmt->fetchAll();
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $stmt = $this->pdo->query("SELECT * FROM seasons ORDER BY id;");
+        $rows = $stmt->fetchAll();
 
         $seasons = [];
         foreach ($rows as $row) {
@@ -25,13 +21,9 @@ class SeasonRepository extends Repository implements IGet {
 
     #[Override]
     public function getById(int $seasonId): ?Season {
-        try {
-            $stmt = $this->pdo->prepare("SELECT * FROM seasons WHERE id = :id");
-            $stmt->execute(['id' => $seasonId]);
-            $row = $stmt->fetch();
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $stmt = $this->pdo->prepare("SELECT * FROM seasons WHERE id = :id");
+        $stmt->execute(['id' => $seasonId]);
+        $row = $stmt->fetch();
         if (!$row) {
             return null;
         }
@@ -39,22 +31,14 @@ class SeasonRepository extends Repository implements IGet {
     }
 
     public function getMaxTemperatureDifference(): int {
-        try {
-            $stmt = $this->pdo->query("SELECT MAX(avg_temperature) AS max, MIN(avg_temperature) AS min FROM seasons;");
-            $results = $stmt->fetch();
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $stmt = $this->pdo->query("SELECT MAX(avg_temperature) AS max, MIN(avg_temperature) AS min FROM seasons;");
+        $results = $stmt->fetch();
         return (int) $results['max'] - (int) $results['min'];
     }
 
     #[Override]
     public function getTotalCount(): int {
-        try {
-            $row = $this->pdo->query('SELECT COUNT(*) AS total FROM seasons')->fetch();
-            return (int) $row['total'] ?? 0;
-        } catch (PDOException $exception) {
-            throw $exception;
-        }
+        $row = $this->pdo->query('SELECT COUNT(*) AS total FROM seasons')->fetch();
+        return (int) $row['total'];
     }
 }
