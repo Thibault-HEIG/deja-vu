@@ -1,4 +1,5 @@
 <?php
+
 /**
  * forgotPassword.php — "Mot de passe oublié" (Figma 110:2564) and
  * "Demande envoyée" (Figma 110:2605).
@@ -26,9 +27,9 @@ $email = $_POST['email'] ?? '';
 $user = new UserRepository()->getByEmail($email);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'err_email_invalid';
-    } else {
+    $errors = InputValidator::getForgotPasswordErrors($email);
+    if (empty($errors)) {
+
         // TODO: password reset back-end. If an account has this address:
         //   1. create a random token (bin2hex(random_bytes(32))), store its hash and an
         //      expiry date (e.g. 1 hour) for that user (needs a new table or columns);

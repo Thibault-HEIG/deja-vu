@@ -15,35 +15,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
 
-    $errors = InputValidator::getPasswordFormErrors($name, $email, $password, $confirmPassword);
+    $errors = InputValidator::getRegisterFormErrors($name, $email, $password, $confirmPassword);
     if (empty($errors)) {
         $userRepo = new UserRepository();
+        // Hacher le mot de passe
+        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-        if ($userRepo->getByEmail($email)) {
-            $errors[] = 'err_email_taken';
-        } else {
-            // Hacher le mot de passe
-            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+        // Insérer le nouvel utilisateur
+        $userId = $userRepo->insert(new User($name, $email, $hashedPassword));
+        $user = $userRepo->getById($userId);
+    }
 
-            // Insérer le nouvel utilisateur
-            $userId = $userRepo->insert(new User($name, $email, $hashedPassword));
-            $user = $userRepo->getById($userId);
+    if (empty($errors) && isset($user)) {
+        Auth::login($user);
+
+        try {
+            // The account exists even if its welcome email fails: log it and continue
+            new EmailManager($user->getEmail())->send(new WelcomeEmail($user));
+        } catch (Exception $exception) {
+            error_log($exception);
         }
 
-        if (empty($errors) && isset($user)) {
-            Auth::login($user);
-
-            try {
-                // The account exists even if its welcome email fails: log it and continue
-                new EmailManager($user->getEmail())->send(new WelcomeEmail($user));
-            } catch (Exception $exception) {
-                error_log($exception);
-            }
-
-            // Rediriger vers la page d'accueil
-            header('Location: index.php');
-            exit();
-        }
+        // Rediriger vers la page d'accueil
+        header('Location: index.php');
+        exit();
     }
 }
 

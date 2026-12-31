@@ -109,7 +109,7 @@ class InputValidator {
         return $errors;
     }
 
-    public static function getPasswordFormErrors(string $name, string $email, string $password, string $confirmPassword): array {
+    public static function getRegisterFormErrors(string $name, string $email, string $password, string $confirmPassword): array {
         $errors = [];
 
         if (empty($name) || empty($email) || empty($password) || empty($confirmPassword)) {
@@ -117,6 +117,9 @@ class InputValidator {
         } else {
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $errors[] = 'err_email_invalid';
+            }
+            if (new UserRepository()->getByEmail($email)) {
+                $errors[] = 'err_email_taken';
             }
             if ($password !== $confirmPassword) {
                 $errors[] = 'err_password_match';
@@ -127,5 +130,13 @@ class InputValidator {
             }
         }
         return $errors;
+    }
+
+    public static function getForgotPasswordErrors(string $email): array {
+        $userRepo = new UserRepository();
+        if ((!filter_var($email, FILTER_VALIDATE_EMAIL)) || !isset($userRepo->getByEmail($email))) {
+            return ['err_email_invalid'];
+        }
+        return [];
     }
 }
