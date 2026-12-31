@@ -81,16 +81,16 @@ class OutfitRepository extends Repository implements IGet {
      * Creates an Outfit entity from an outfits table row.
      */
     private function createFromItemIds(array $row): ?Outfit {
-        $top = $this->itemRepo->getById((int)$row['id_top']);
-        $bottom = $this->itemRepo->getById((int)$row['id_bottom']);
-        $shoes = $this->itemRepo->getById((int)$row['id_shoes']);
+        $top = $this->itemRepo->getById((int)$row['id_top'], true);
+        $bottom = $this->itemRepo->getById((int)$row['id_bottom'], true);
+        $shoes = $this->itemRepo->getById((int)$row['id_shoes'], true);
 
         if ($top === null || $bottom === null || $shoes === null) { // constraints
             return null;
         }
 
-        $jacket = $row['id_jacket'] !== null ? $this->itemRepo->getById((int)$row['id_jacket']) : null;
-        $accessory = $row['id_accessory'] !== null ? $this->itemRepo->getById((int)$row['id_accessory']) : null;
+        $jacket = $row['id_jacket'] !== null ? $this->itemRepo->getById((int)$row['id_jacket'], true) : null;
+        $accessory = $row['id_accessory'] !== null ? $this->itemRepo->getById((int)$row['id_accessory'], true) : null;
 
         return new Outfit(
             $top,

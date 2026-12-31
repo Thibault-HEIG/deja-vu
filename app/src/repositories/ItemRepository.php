@@ -27,10 +27,13 @@ class ItemRepository extends Repository implements IDelete, IGet {
     }
 
     #[Override]
-    public function getById(int $id): ?Item {
+    public function getById(int $id, bool $acceptDeleted = false): ?Item {
         $sql = "SELECT items.*, seasons.name AS season_name, seasons.avg_temperature, seasons.icon_name
                 FROM items LEFT JOIN seasons ON items.season_id = seasons.id
-                WHERE items.id = :id AND items.is_deleted = false";
+                WHERE items.id = :id";
+        if (!$acceptDeleted) {
+            $sql .= " AND items . is_deleted = false;";
+        }
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(['id' => $id]);
