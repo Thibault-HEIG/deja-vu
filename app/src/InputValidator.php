@@ -115,9 +115,8 @@ class InputValidator {
         if (empty($name) || empty($email) || empty($password) || empty($confirmPassword)) {
             $errors[] = 'err_register_empty';
         } else {
-            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $errors[] = 'err_email_invalid';
-            }
+            $errors = array_merge($errors, self::getEmailInputError($email));
+
             if (new UserRepository()->getByEmail($email)) {
                 $errors[] = 'err_email_taken';
             }
@@ -132,9 +131,8 @@ class InputValidator {
         return $errors;
     }
 
-    public static function getForgotPasswordErrors(string $email): array {
-        $userRepo = new UserRepository();
-        if ((!filter_var($email, FILTER_VALIDATE_EMAIL)) || !isset($userRepo->getByEmail($email))) {
+    public static function getEmailInputError(string $email): array {
+        if ((!filter_var($email, FILTER_VALIDATE_EMAIL))) {
             return ['err_email_invalid'];
         }
         return [];

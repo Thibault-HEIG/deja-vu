@@ -125,6 +125,7 @@ clothes-match/
         │   ├── ImageStorage.php        # Saves item photos in img/uploads/<user_secret_token>/
         │   ├── ItemRepository.php      # Item queries, insert, update and soft delete
         │   ├── OutfitRepository.php    # Outfit insert, getById, and getLatestByUserId()
+        │   ├── PasswordResetRepository.php # Stores the hashed token and expiry date of a password reset
         │   ├── SeasonRepository.php    # Season queries and getMaxTemperatureDifference()
         │   └── UserRepository.php      # User lookup, insert, update and demo account id
         ├── algorithm/
@@ -144,5 +145,6 @@ clothes-match/
 ### Database Schema (`modele-de-donnees/schema.sql`)
 - `seasons`: `id` (`1` winter, `2` spring, `3` summer, `4` autumn, `5` all seasons; also the display order), `name`, `avg_temperature`, `icon_name` (file name in `img/icons/` without `.svg`, e.g. `weather-snowy`)
 - `users`: `id`, `name`, `email` (unique), `password`, `secret_token` (32-char unique token used as the user's upload folder name), `role`
+- `password_resets`: `id`, `hashed_token` (SHA-256 of the token sent by email, unique), `expires_at`, `user_id`
 - `items`: `id`, `img_url`, `category` (`top`, `bottom`, `shoes`, `jacket`, `accessory`), `season_id`, `hue` (`0`–`360`), `saturation`, `brightness`, `user_rate` (`1`–`5`), `user_id`, `is_deleted` (soft delete: hidden everywhere except in past outfits)
 - `outfits`: `id`, `id_top`, `id_bottom`, `id_shoes`, `id_jacket` (nullable), `id_accessory` (nullable), `timestamp`, `season_harmony` (`0`–`1`, where `color_harmony = 1 - season_harmony`), `seed_item_id` (nullable), `season_wish_id` (nullable)
