@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (isset($_POST['update_item'])) {
-        $errors = InputValidator::getInputErrors($uploadedPhoto, $photoIsRequired, $category, $season_id, $hue, $saturation, $brightness, $rate);
+        $errors = InputValidator::getItemFormErrors($uploadedPhoto, $photoIsRequired, $category, $season_id, $hue, $saturation, $brightness, $rate);
 
         if (empty($errors)) {
             $season = new Season($season_id);
