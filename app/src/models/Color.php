@@ -64,8 +64,11 @@ class Color {
             }
         }
 
-        // 3. Response of the eye's three types of cones (long, medium, short
-        //    wavelengths). The cube root imitates our sensitivity to dark shades.
+        /*
+        * 3. Response of the eye's three types of cones (long, medium, short
+        *    wavelengths). The cube root imitates our sensitivity to dark shades.
+        */
+        // Published OKLab matrices (Björn Ottosson, 2020)
         $long   = pow(0.4122214708 * $linear['red'] + 0.5363325363 * $linear['green'] + 0.0514459929 * $linear['blue'], 1 / 3);
         $medium = pow(0.2119034982 * $linear['red'] + 0.6806995451 * $linear['green'] + 0.1073969566 * $linear['blue'], 1 / 3);
         $short  = pow(0.0883024619 * $linear['red'] + 0.2817188376 * $linear['green'] + 0.6299787005 * $linear['blue'], 1 / 3);
