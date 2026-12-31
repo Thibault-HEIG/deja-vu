@@ -12,7 +12,6 @@
 const photoInput   = document.getElementById('photo');
 const previewImg   = document.getElementById('photo-preview');
 const photoStatus  = document.getElementById('photo-status');
-const tmpFileInput = document.getElementById('tmp_file');
 const submitBtn    = document.querySelector('[type="submit"]');
 
 // Alpha goes from 0 (transparent) to 255 (opaque). Below this value a pixel is
@@ -30,9 +29,9 @@ photoInput.addEventListener('change', async () => {
     setStatus('loading', photoStatus.dataset.loading);
     submitBtn.disabled = true;
 
-    // The server prefers the hidden path over the file input: empty it so that
-    // the new photo is saved, and not the one already stored for this item.
-    tmpFileInput.value  = '';
+    // The preview now shows a new photo, so the form must send one. Reopening the
+    // photo picker and cancelling can empty the input: without `required`,
+    // editItem.php would silently keep the old photo.
     photoInput.required = true;
 
     try {

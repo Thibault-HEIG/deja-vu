@@ -2,7 +2,7 @@
 lien vers le site: https://deja-vu.nouveau-souffle.ch/
 ## Overview
 
-Server-side PHP app (no framework). The entry points in `public/` handle HTTP requests, delegate business logic to repositories in `src/`, and render reusable PHP components. The outfit-generation algorithm lives in its own sub-namespace under `src/algorithm/`.
+Server-side PHP app (no framework). The entry points in `public/` handle HTTP requests, delegate business logic to repositories in `src/`, and render reusable PHP components. The outfit-generation algorithm lives in its own folder, `src/algorithm/`.
 
 ---
 
@@ -10,12 +10,14 @@ Server-side PHP app (no framework). The entry points in `public/` handle HTTP re
 
 ```text
 clothes-match/
-├── .agent/skills/                      # Figma-to-code prompt skills (figma-sync-tokens, figma-sync-component, figma-sync-screen)
+├── .agent/
+│   ├── AGENTS.md                       # Project rules for coding agents (loaded by CLAUDE.md)
+│   ├── figma.md                        # Rules for writing in the Figma file
+│   └── skills/                         # Figma-to-code skills (figma-sync-tokens, figma-sync-component, figma-sync-screen)
 ├── compose.yaml                        # Docker Compose stack (Apache+PHP 8.5, MariaDB 12, phpMyAdmin, Mailpit)
 ├── links.md                            # Link to Figma mockup and MCD/MLD references
 ├── information/
-│   ├── cahier-des-charges.md           # Old project specifications & feature priorities (MVP 1/2/3)
-│   └── figma-design-system-bugs.md     # Verified audit of Figma Design System defects & gaps
+│   └── cahier-des-charges.md           # Old project specifications & feature priorities (MVP 1/2/3)
 ├── modele-de-donnees/
 │   ├── schema.sql                      # DDL for seasons, users, items, outfits
 │   ├── MCD.drawio.png                  # Conceptual data model
@@ -31,21 +33,21 @@ clothes-match/
     │   ├── login.php / register.php    # 02 / 03 · Authentication forms
     │   ├── forgotPassword.php          # Password reset request + "Demande envoyée" (TODO: no token back-end)
     │   ├── resetPassword.php           # New password form + "Lien expiré" (TODO: no token back-end)
-    │   ├── terms.php / privacy.php     # Conditions d'utilisation / Confidentialité (long-text partial)
+    │   ├── terms.php / privacy.php     # 13 / 14 · Conditions d'utilisation / Confidentialité (long-text partial)
     │   ├── index.php                   # 04 / 08 · Home: latest outfit + reroll, or empty state
     │   ├── wardrobe.php                # 05 · Wardrobe grid with category filters (counts) & heart ratings
     │   ├── addItem.php                 # 06 · Form to add a clothing item (photo + HSV picker + metadata)
-    │   ├── editItem.php                # Edit / delete a clothing item (reuses the 06 layout)
+    │   ├── editItem.php                # 06 · Edit / delete a clothing item (same layout as addItem.php)
     │   ├── generateOutfit.php          # 07 · Starting piece picker, optional season & harmony slider
     │   ├── account.php                 # 09 · Profile, password, language, stats, logout
     │   ├── admin.php                   # 10 · Admin overview (counts + category distribution)
     │   ├── 404.php / 403.php           # 11 / 12 · Error pages
-    │   ├── demo/                       # Read-only demo copies of index.php and wardrobe.php (+ demo banner)
+    │   ├── 500.php                     # Technical failure, displayed by src/errorHandler.php
     │   ├── api/
     │   │   ├── removeBackground.php    # cURL proxy to ClearBackdrop API
     │   │   └── ClearDropAPI.md         # Background-removal documentation
     │   ├── components/                 # Flat shared PHP partials, rendered with render('<name>', [...])
-    │   │   ├── head.php                # Shared <head> (Google Fonts + css/styles.css + meta; basePath for demo/)
+    │   │   ├── head.php                # Shared <head> (Google Fonts + css/styles.css + meta)
     │   │   ├── footer.php              # Shared <footer> (always kept at page bottom)
     │   │   ├── top-menu.php            # Sticky top menu: logo + optional back / cancel / account action
     │   │   ├── bottom-navigation.php   # Fixed tab bar (Garde-robe, Tenues, Compte) on logged-in pages
@@ -59,7 +61,10 @@ clothes-match/
     │   │   ├── wardrobe-empty.php      # Empty-state card with call to action
     │   │   ├── color-picker.php        # Colour swatch that opens the HSV area + hue slider (addItem / editItem)
     │   │   ├── confirm-dialog.php      # Confirmation <dialog> (logout, delete account, delete item)
-    │   │   ├── demo-banner.php         # "Mode démo" banner + link to register.php (demo pages)
+    │   │   ├── hint.php                # "?" button next to a field label
+    │   │   ├── hint-dialog.php         # The single <dialog> that shows the text of the tapped "?" button
+    │   │   ├── demo-banner.php         # "Mode démo" banner + link to register.php (demo account)
+    │   │   ├── message.php             # Status message (error, success...): translates the keys of Message
     │   │   ├── long-text.php           # Title, intro and sections of terms.php / privacy.php
     │   │   └── photo-upload.php        # Photo card used by addItem.js (background removal)
     │   ├── css/
@@ -67,13 +72,13 @@ clothes-match/
     │   │   ├── reset.css               # Global reset (+ [hidden] rule)
     │   │   ├── theme.css               # Figma-synced --dv-* tokens (:root), shared body & footer rules
     │   │   ├── components.css          # Shared .dv-* component styles (imported right after theme.css)
-    │   │   ├── auth.css                # Layout for welcome.php, login.php, register.php
-    │   │   ├── error.css               # Layout for 403.php and 404.php
-    │   │   ├── index.css               # Layout for index.php (and demo/demo-index.php)
+    │   │   ├── auth.css                # Layout for welcome, login, register, forgotPassword and resetPassword
+    │   │   ├── error.css               # Layout for 403.php, 404.php and 500.php
+    │   │   ├── index.css               # Layout for index.php
     │   │   ├── generateOutfit.css      # Layout for generateOutfit.php
-    │   │   ├── wardrobe.css            # Layout for wardrobe.php (and demo/demo-wardrobe.php)
+    │   │   ├── wardrobe.css            # Layout for wardrobe.php
     │   │   ├── addItem.css             # Layout for addItem.php and editItem.php
-    │   │   ├── colorPicker.css         # Placeholder (picker styles moved to .dv-color-picker in components.css)
+    │   │   ├── colorPicker.css         # Empty (the picker is styled by .dv-color-picker in components.css)
     │   │   ├── account.css             # Layout for account.php
     │   │   └── admin.css               # Layout for admin.php
     │   ├── js/
@@ -82,12 +87,13 @@ clothes-match/
     │   │   ├── colorPicker.js          # Canvas-based HSV square + hue slider + hidden inputs sync + open/close
     │   │   ├── confirmDialog.js        # Opens confirm-dialog.php from buttons with data-dialog="<id>"
     │   │   ├── generateOutfit.js       # Starting-piece picker (<dialog>): mark a tile, then "Choisir"
+    │   │   ├── hint.js                 # Opens hint-dialog.php with the text of the tapped "?" button
     │   │   ├── itemRating.js           # Slide across the heart rating with a finger / mouse
     │   │   └── passwordToggle.js       # "Afficher / Masquer" password visibility toggle
     │   └── img/
     │       ├── logo_light.svg / logo_dark.svg
     │       ├── icons/                  # Figma-exported SVG icons (currentColor, inlined with renderIcon())
-    │       ├── illustrations/          # 403 / 404 illustrations
+    │       ├── illustrations/          # Illustrations of the error pages
     │       ├── examples/               # Example garment photos for welcome.php
     │       ├── tmp/                    # Temporary background-removed PNGs before form submit
     │       └── uploads/                # Final item photos: <user_secret_token>/item_<id>.<ext>
@@ -95,8 +101,10 @@ clothes-match/
         ├── Database.php                # Singleton PDO wrapper reading DB_* env vars
         ├── constants.php               # Language list, HSV LIMITS, ALLOWED_IMAGE_TYPES, algorithm constants
         ├── renderer.php                # render($component, $data) + renderIcon($name, $attrs) inline-SVG helper
-        ├── databaseSecurity.php        # Form input validation helpers (image, category, season, HSV, rate)
-        ├── utilsFunctions.php          # Error handler, login verifier, auto class loader
+        ├── autoLoader.php              # Loads the classes of src/ automatically
+        ├── errorHandler.php            # Logs every exception nobody caught, then shows 500.php
+        ├── Auth.php                    # Static: login, logout, verifyUser, verifyAdmin, isDemo
+        ├── InputValidator.php          # Static: form validation, returns translation keys (never translated text)
         ├── emails/
         │   ├── Email.php               # Abstract e-mail: subject, HTML body, plain-text body
         │   ├── EmailManager.php        # Sends Emails to one recipient over SMTP with PHPMailer (MAIL_* and FROM_EMAIL env vars)
@@ -107,16 +115,18 @@ clothes-match/
         ├── models/
         │   ├── Color.php               # HSV color value object + toOklab() perceptual conversion
         │   ├── Season.php              # Season entity (id 1..5, name, avgTemperature, iconName)
+        │   ├── Message.php             # Status message: holds translation keys, rendered by components/message.php
         │   ├── Item.php                # Clothing item entity (id, category, color, season, user_rate, img_url)
         │   ├── Outfit.php              # Outfit entity (top, bottom, shoes, optional jacket/accessory + metadata)
         │   └── User.php                # User entity (id, name, email, password, secretToken, role)
         ├── repositories/
         │   ├── Repository.php          # Abstract base repository holding protected PDO $pdo
         │   ├── IGet.php / IDelete.php  # Minimal CRUD interfaces
-        │   ├── ItemRepository.php      # Item queries, insert, soft delete, and moveToActualImgPath()
-        │   ├── OutfitRepository.php    # Outfit insert, getById, and getLatestOutfitByUserId()
+        │   ├── ImageStorage.php        # Saves item photos in img/uploads/<user_secret_token>/
+        │   ├── ItemRepository.php      # Item queries, insert, update and soft delete
+        │   ├── OutfitRepository.php    # Outfit insert, getById, and getLatestByUserId()
         │   ├── SeasonRepository.php    # Season queries and getMaxTemperatureDifference()
-        │   └── UserRepository.php      # User lookup and secret_token retrieval
+        │   └── UserRepository.php      # User lookup, insert, update and demo account id
         ├── algorithm/
         │   ├── OutfitGenerator.php     # Core outfit selection engine
         │   ├── ColorModel.php          # Pure-PHP linear model: weighted sum of 8 color-pair features
@@ -124,7 +134,7 @@ clothes-match/
         │   └── pipeline.ipynb          # Python training notebook for model.json
         └── i18n/
             ├── AGENTS.md               # Mandatory rules for translation files
-            ├── translationsLoader.php  # Reads ?lang= / language cookie and returns translation array
+            ├── Translator.php          # Static: reads ?lang= / language cookie and returns translation array
             └── languages/
                 ├── fr.php              # Default language (French)
                 ├── en.php              # English

@@ -1,6 +1,6 @@
 # API ClearBackdrop & Documentation du workflow
 
-Voir [cleardrop.com](https://clearbackdrop.com/api) pour la documentation.
+Voir [clearbackdrop.com](https://clearbackdrop.com/api) pour la documentation.
 
 ---
 
@@ -16,10 +16,10 @@ Voir [cleardrop.com](https://clearbackdrop.com/api) pour la documentation.
    `cropTransparentBorders()` enlève les bords transparents du PNG (max 800px, pour rester sous 2 Mo) et place le résultat dans le champ `photo` du formulaire.
 
 4. **Soumission ([`addItem.php`](public/addItem.php)) :**  
-   Le formulaire valide les champs ([`databaseSecurity.php`](src/databaseSecurity.php)) et insère la ligne en base ([`insert()`](src/repositories/ItemRepository.php)) pour générer l'identifiant `$itemId`.
+   Le formulaire valide les champs ([`InputValidator.php`](src/InputValidator.php)) et insère la ligne en base ([`insert()`](src/repositories/ItemRepository.php)) pour générer l'identifiant `$itemId`.
 
-5. **Déplacement final ([`moveToActualImgPath()`](src/repositories/ItemRepository.php)) :**  
-   Le PNG recadré (ou l'image brute si l'API a échoué) est déplacé vers `app/public/img/uploads/user_<id>/item_<itemId>.png` et la DB est mise à jour. Le PNG non recadré reste dans `app/public/img/tmp/`.
+5. **Déplacement final ([`ImageStorage::save()`](src/repositories/ImageStorage.php)) :**  
+   Le PNG recadré (ou l'image brute si l'API a échoué) est déplacé vers `app/public/img/uploads/<secret_token>/item_<itemId>.png`, puis `ItemRepository::update()` enregistre ce chemin en base. Le PNG non recadré reste dans `app/public/img/tmp/`.
 
 ---
 
@@ -37,8 +37,8 @@ Voir [cleardrop.com](https://clearbackdrop.com/api) pour la documentation.
 ## 3. Stockage
 
 - **Temporaire :** `app/public/img/tmp/`
-- **Définitif :** `app/public/img/uploads/user_<id>/item_<itemId>.png`
-- **En base :** chemin relatif stocké dans la colonne `items.img_url` (ex: `img/uploads/user_1/item_42.png`)
+- **Définitif :** `app/public/img/uploads/<secret_token>/item_<itemId>.<ext>`
+- **En base :** chemin relatif stocké dans la colonne `items.img_url` (ex: `img/uploads/<secret_token>/item_42.png`)
 
 ---
 

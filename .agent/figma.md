@@ -30,7 +30,7 @@ Every page has one job. Choose the page **before** drawing: a component is never
 
 Nothing floats loose on a page. Add to the existing group that fits; create a new one only if none does.
 
-- **`Small components`** — `Component library · Buttons & ratings`, `Brand & text actions`, section `Compact controls, tiles & feedback`.
+- **`Small components`** — `Buttons · Déjà-vu` (usage guide, no component inside), `Component library · Buttons & ratings`, `Brand & text actions`, section `Compact controls, tiles & feedback`.
 - **`Big components`** — `Mobile components · Navigation & account`, `· Outfit controls`, `· Outfit & pieces`, `· Wardrobe & capture`, `· Dialogs`, `· E-mails`, and `Component library · Mobile screen sections`.
 - **`All pages`** — one section per part of the journey: `Accès`, `Accueil`, `Garde-robe`, `Ajouter & modifier`, `Composer une tenue`, `Ta tenue`, `Mon compte`, `Pages légales`.
 - **`Special screens`** — sections `Administration`, `Erreurs`, `E-mails`.
@@ -66,7 +66,17 @@ A hardcoded value keeps its old look when the token changes, and the code sync c
 
 ## 3. Naming
 
-- **Components:** English kebab-case, same name as the CSS class without `dv-` (`confirm-dialog` → `.dv-confirm-dialog`).
+- **Components:** English kebab-case, same name as the CSS class without `dv-` (`confirm-dialog` → `.dv-confirm-dialog`). Existing exceptions, where the class named in the Figma description may not exist in the code:
+
+  | Figma | Code |
+  | :--- | :--- |
+  | `text-field` | `.dv-field` |
+  | `password-visibility-action` | `.dv-password-toggle` |
+  | `login-box`, `create-account-box` | `.dv-auth-box` |
+  | `button-tertiary` | `.dv-button.tertiary` |
+  | `navigation-tab` | `a` inside `.dv-bottom-navigation` |
+  | `piece-picker-tile` | `.piece` inside `.dv-piece-picker` |
+  | `status-message-list` | `.dv-status-message` with several messages |
 - **Variants:** lowercase English, `property=value` (`state=default`, `size=md`). Never `État=…` or `Property 1=…`.
 - **Screens:** `NN · Écran · État` in French, with ` · ` as the only separator (`06 · Ajouter une pièce · Aide couleur`). A state keeps the number of its screen. E-mails: `E-mail · Sujet`.
 - **Description:** every component has one: CSS class, properties, and the PHP partial that renders it.

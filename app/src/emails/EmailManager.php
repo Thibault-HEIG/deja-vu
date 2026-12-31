@@ -1,5 +1,5 @@
 <?php
-// PHPMailer is loaded by hand: the autoloader of utilsFunctions.php looks for
+// PHPMailer is loaded by hand: the autoloader of autoLoader.php looks for
 // src/PHPMailer/PHPMailer/<Class>.php, so for emails/PHPMailer/ it would fall back
 // to scanning every file of src/ and load the first one with a matching name.
 require_once __DIR__ . '/PHPMailer/PHPMailer/Exception.php';
@@ -20,35 +20,35 @@ class EmailManager {
     private string $fromName;
 
     public function __construct(string $to, string $fromEmail = '', string $fromName = 'Déjà-vu') {
-        $this->mailer = new PHPMailer(true);
+        $this->mailer = new PHPMailer(true); // true: PHPMailer throws exceptions when it fails
         $this->to = $to;
-        $this->fromEmail = ($fromEmail ?: getenv('FROM_EMAIL')) ?: 'no-reply@mailpit.localhost';
-        $this->fromName = $fromName;
+        $this->fromEmail = $fromEmail ?: (string) getenv('FROM_EMAIL');
+        if ($this->fromEmail === '') {
+            throw new RuntimeException('FROM_EMAIL is missing in the configuration.');
+        }        $this->fromName = $fromName;
     }
 
-    public function send(Email $email): bool {
+    /**
+     * Throws an exception when the email cannot be sent.
+     */
+    public function send(Email $email): void {
         $this->configureMailer();
 
-        try {
-            // Expéditeur et destinataire
-            $this->mailer->setFrom($this->fromEmail, $this->fromName);
-            $this->mailer->addAddress($this->to);
+        // Expéditeur et destinataire
+        $this->mailer->setFrom($this->fromEmail, $this->fromName);
+        $this->mailer->addAddress($this->to);
 
-            // Contenu
-            $this->mailer->Subject = $email->getSubject();
-            $this->mailer->Body = $email->getHtmlBody();
-            $this->mailer->AltBody = $email->getTextBody();
+        // Contenu
+        $this->mailer->Subject = $email->getSubject();
+        $this->mailer->Body = $email->getHtmlBody();
+        $this->mailer->AltBody = $email->getTextBody();
 
-            return $this->mailer->send();
-
-        } catch (Exception $_e) {
-            error_log($this->mailer->ErrorInfo);
-            return false;
-        }
+        $this->mailer->send();
     }
 
     private function configureMailer(): void {
         $this->mailer->isSMTP();
+        $this->mailer->Timeout = 10; // Abandonne après 10 s au lieu de 300 s
         $this->mailer->Host = getenv('MAIL_HOST');
         $this->mailer->Port = filter_var(getenv('MAIL_PORT'), FILTER_VALIDATE_INT);
         $this->mailer->SMTPAuth = filter_var(getenv('MAIL_AUTHENTICATION'), FILTER_VALIDATE_BOOLEAN);

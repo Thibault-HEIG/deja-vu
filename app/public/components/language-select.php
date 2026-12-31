@@ -2,7 +2,7 @@
 /**
  * Language select partial (Figma "language-select" 72:1547, account screen 09).
  * Three pill links (Français / English / Deutsch); the current language is highlighted.
- * Each link reloads the current page with ?lang=xx (handled by translationsLoader.php).
+ * Each link reloads the current page with ?lang=xx (handled by Translator.php).
  *
  * Usage:
  *   render('language-select');

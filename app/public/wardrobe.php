@@ -1,13 +1,13 @@
 <?php
 require_once __DIR__ . '/../src/renderer.php';
-require_once __DIR__ . '/../src/i18n/translationsLoader.php';
-require_once __DIR__ . '/../src/utilsFunctions.php';
+require_once __DIR__ . '/../src/constants.php';
+require_once __DIR__ . '/../src/autoLoader.php';
 
 $itemRepo = new ItemRepository();
 
-$currentUserId = verifyLogin(allowDemo: true);
-$isDemo = isDemoSession();
-$t = setAndGetTranslations();
+$user = Auth::verifyUser(allowDemo: true);
+$isDemo = Auth::isDemo();
+$t = Translator::setAndGetTranslations();
 
 $category = $_GET['category'] ?? '';
 
@@ -15,12 +15,12 @@ $category = $_GET['category'] ?? '';
 // Fetch every item of the user once, then count them per category (filter
 // chips) and keep only the items of the selected category (gallery).
 // ---------------------------------------------------------------------------
-$allItems = $itemRepo->getAllByUserIdAndCategory($currentUserId);
+$allItems = $itemRepo->getAllByUserIdAndCategory($user->getId());
 $clothesCount = count($allItems);
 
 // Fill table with keys
 $categoryCounts = ['all' => $clothesCount];
-foreach ($t['categories'] as $categoryKey => $categoryLabel) {
+foreach (CATEGORIES as $categoryKey) {
     $categoryCounts[$categoryKey] = 0;
 }
 
@@ -36,9 +36,9 @@ foreach ($allItems as $item) {
 
 // Singular / Plural
 if ($clothesCount === 1) {
-    $countLabel = sprintf($t['wardrobe_count_one'], $clothesCount);
+    $countLabelKey = 'wardrobe_count_one';
 } else {
-    $countLabel = sprintf($t['wardrobe_count_many'], $clothesCount);
+    $countLabelKey = 'wardrobe_count_many';
 }
 ?>
 
@@ -57,7 +57,7 @@ if ($clothesCount === 1) {
 
         <div class="dv-page-heading">
             <h1><?= htmlspecialchars($t['my_wardrobe']) ?></h1>
-            <p><?= htmlspecialchars($countLabel) ?></p>
+            <p><?= htmlspecialchars(sprintf($t[$countLabelKey], $clothesCount)) ?></p>
         </div>
 
         <?php if ($clothesCount === 0) { ?>

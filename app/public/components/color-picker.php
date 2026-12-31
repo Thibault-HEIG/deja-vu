@@ -39,8 +39,6 @@ global $t;
         <?php render('hint', ['title' => $t['color'], 'text' => $t['hint_color']]); ?>
     </p>
     <div class="box">
-        <?php // TODO: Figma asks for a human-readable colour name ("Bleu clair") as the accessible
-              // name of the button. There is no colour naming yet, so it reads "Changer la couleur". ?>
         <button type="button" class="swatch" id="color-toggle" aria-label="<?= htmlspecialchars($t['color_change']) ?>"
             aria-describedby="color-title" aria-expanded="false" aria-controls="zone color-controls"></button>
         <?php // `inert` keeps the folded parts out of the tab order and screen readers. ?>

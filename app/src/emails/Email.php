@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../i18n/translationsLoader.php';
+require_once __DIR__ . '/../autoLoader.php';
 
 /**
  * Base class of every email.
@@ -20,7 +20,7 @@ abstract class Email {
 
     public function __construct() {
         // Same language as the page that sends the email (cookie or ?lang=)
-        $this->t = setAndGetTranslations();
+        $this->t = Translator::setAndGetTranslations();
         if (getenv('APP_ENV') === 'dev') {
             $this->appUrl = getenv('APP_URL') ?: 'http://localhost:8080/app/public/';
         } else {

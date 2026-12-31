@@ -40,7 +40,9 @@ function renderIcon(string $name, array $attrs = []): string {
     // basename() keeps only the file name, so "../../secret" cannot escape the folder.
     $iconPath = __DIR__ . '/../public/img/icons/' . basename($name) . '.svg';
 
+    // Logged instead of thrown: a missing icon must not replace the whole page with 500.php.
     if (!is_file($iconPath)) {
+        error_log('Missing icon: ' . $name);
         return '';
     }
 
@@ -66,6 +68,7 @@ function renderIcon(string $name, array $attrs = []): string {
     // Insert them right after "<svg" (only the first occurrence).
     $position = strpos($svg, '<svg');
     if ($position === false) {
+        error_log('Icon without <svg> tag: ' . $name);
         return '';
     }
 
