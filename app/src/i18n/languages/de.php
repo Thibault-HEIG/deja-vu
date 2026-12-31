@@ -322,6 +322,7 @@ return [
     'err_no_image_received' => 'Kein Bild empfangen oder Upload-Fehler.',
     'err_remove_bg_api' => 'Fehler beim Entfernen des Hintergrunds über den externen Dienst.',
     'err_img_format' => 'Fotoformat nicht unterstützt oder Fehler beim Hochladen.',
+    'err_img_too_large' => 'Dieses Foto ist zu groß. Wähle ein kleineres.',
     'err_item_no_photo' => 'Dein Kleidungsstück ist gespeichert, aber ohne Foto. Lade das Foto noch einmal hoch.',
 
     // Error messages: addItem.php and editItem.php category, season, color, and rating

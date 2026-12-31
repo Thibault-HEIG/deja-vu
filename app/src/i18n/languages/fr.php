@@ -322,6 +322,7 @@ return [
     'err_no_image_received' => 'Aucune image reçue ou erreur de téléchargement.',
     'err_remove_bg_api' => 'Échec du détourage par le service externe.',
     'err_img_format' => 'Format de photo non accepté ou erreur lors du téléchargement.',
+    'err_img_too_large' => 'Cette photo est trop lourde. Choisis-en une plus légère.',
     'err_item_no_photo' => 'Ton vêtement est enregistré, mais sans photo. Ajoute-la à nouveau.',
 
     // Error messages: addItem.php and editItem.php category, season, color, and rating

@@ -23,8 +23,13 @@ class InputValidator {
         $errors = [];
 
         // No photo sent: fine if the item already has one
-        if ($uploadedPhoto['error'] === UPLOAD_ERR_NO_FILE) {
-            return $photoIsRequired ? ['err_no_image_received'] : [];
+        if ($uploadedPhoto['error'] === UPLOAD_ERR_NO_FILE && $photoIsRequired) {
+            return ['err_no_image_received'];
+        }
+
+        // PHP refuses a file above its own limit (upload_max_filesize) before this code runs
+        if ($uploadedPhoto['error'] === UPLOAD_ERR_INI_SIZE) {
+            return ['err_img_too_large'];
         }
 
         // Other upload error
@@ -40,7 +45,7 @@ class InputValidator {
 
         // File too large
         if ($uploadedPhoto['size'] > MAX_IMG_SIZE) {
-            $errors[] = 'err_img_format';
+            $errors[] = 'err_img_too_large';
         }
 
         return $errors;
