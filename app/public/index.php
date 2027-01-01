@@ -33,7 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $seasonHarmony = $latestOutfit->getSeasonHarmony();
         $colorHarmony = $latestOutfit->getColorHarmony();
 
-        $errors = InputValidator::getOutfitGenErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
+        $errors = InputValidator::getOutfitFormErrors($seedItemId, $seasonId, $colorHarmony, $seasonHarmony);
 
         if (empty($errors)) {
             $outfitGenerator = new OutfitGenerator(

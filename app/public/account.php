@@ -33,21 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $currentPassword = $_POST['current_password'] ?? '';
         $newPassword = $_POST['new_password'] ?? '';
 
-        if (!password_verify($currentPassword, $user->getPassword())) {
-            $errors[] = 'err_password_current';
-        } elseif (strlen($newPassword) < 8) {
-            $errors[] = 'err_password_length';
-        } else {
-            $updatedUser = new User(
-                $user->getName(),
-                $user->getEmail(),
-                password_hash($newPassword, PASSWORD_DEFAULT),
-                $user->getId(),
-                $user->getSecretToken(),
-                $user->getRole()
-            );
-            $userRepo->update($updatedUser);
-            $user = $updatedUser;
+        $errors = InputValidator::getChangePasswordErrors($currentPassword, $newPassword, $user);
+        if (empty($errors)) {
+            new PasswordResetRepository()->updatePassword($newPassword, $userId);
             $successes[] = 'account_password_updated';
         }
     }

@@ -1,4 +1,5 @@
 <?php
+
 /**
  * forgotPassword.php — "Mot de passe oublié" (Figma 110:2564) and
  * "Demande envoyée" (Figma 110:2605).
@@ -11,29 +12,30 @@
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/autoLoader.php';
 
-Auth::startSession();
+Auth::startSession(); // User not logged in.
 
 if (isset($_SESSION['user_id'])) {
-    header('Location: index.php');
+    header('Location: index.php'); // Don't allow logged-in users here.
     exit();
 }
+
+$userRepo = new UserRepository();
 
 $t = Translator::setAndGetTranslations();
 
 $errors = [];
 $requestSent = false;
 $email = $_POST['email'] ?? '';
-$user = new UserRepository()->getByEmail($email);
+$user = $userRepo->getByEmail($email);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'err_email_invalid';
-    } else {
-        // TODO: password reset back-end. If an account has this address:
-        //   1. create a random token (bin2hex(random_bytes(32))), store its hash and an
-        //      expiry date (e.g. 1 hour) for that user (needs a new table or columns);
-        //   2. send it: new EmailManager($user->getEmail())->send(new ResetPasswordEmail($user, $token));
-        //      ResetPasswordEmail builds the link to resetPassword.php itself.
+    $errors = InputValidator::getEmailInputError($email);
+    if (empty($errors)) {
+        if ($userRepo->getByEmail($email) !== null) {
+            $token = bin2hex(random_bytes(32));
+            new PasswordResetRepository()->storeToken($token, $user->getId());
+            new EmailManager($user->getEmail())->send(new ResetPasswordEmail($user, $token));
+        }
         $requestSent = true;
     }
 }

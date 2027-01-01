@@ -25,7 +25,8 @@ class EmailManager {
         $this->fromEmail = $fromEmail ?: (string) getenv('FROM_EMAIL');
         if ($this->fromEmail === '') {
             throw new RuntimeException('FROM_EMAIL is missing in the configuration.');
-        }        $this->fromName = $fromName;
+        }
+        $this->fromName = $fromName;
     }
 
     /**

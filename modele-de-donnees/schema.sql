@@ -16,6 +16,13 @@ CREATE TABLE IF NOT EXISTS users (
     role VARCHAR(20) NOT NULL DEFAULT 'user'
 );
 
+CREATE TABLE IF NOT EXISTS password_resets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    hashed_token CHAR(64) NOT NULL UNIQUE, -- SHA-256 of the token sent by email, never the token itself
+    expires_at DATETIME NOT NULL,
+    user_id INT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id)
+);
 
 
 CREATE TABLE IF NOT EXISTS items (

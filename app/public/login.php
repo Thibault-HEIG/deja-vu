@@ -14,7 +14,7 @@ $t = Translator::setAndGetTranslations();
 
 $errors = [];
 
-$email = $_POST['email'] ?? '';
+$email = $_POST['email'] ?? ($_SESSION['user_email'] ?? '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
