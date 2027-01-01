@@ -150,4 +150,13 @@ class InputValidator {
         }
         return $errors;
     }
+
+    public static function getChangePasswordErrors(string $currentPassword, string $newPassword, User $user): array {
+        $errors = [];
+        if (!password_verify($currentPassword, $user->getPassword())) {
+            $errors[] = 'err_password_current';
+        }
+        $errors = array_merge($errors, self::getPasswordSetErrors($newPassword, $newPassword)); // Give 2x $password because no confirm here
+        return $errors;
+    }
 }
