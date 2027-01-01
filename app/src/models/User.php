@@ -49,6 +49,10 @@ class User {
         return $this->password;
     }
 
+    public function setPassword(string $hashedPassword): void {
+        $this->password = $hashedPassword;
+    }
+
     public function getRole(): string {
         return $this->role;
     }

@@ -6,7 +6,7 @@
  *
  * GET : the form when the token is valid, otherwise the "Lien expiré" message
  *       with a link to ask for a new one (forgotPassword.php).
- * POST: checks the two passwords, then saves the new one (TODO) and opens login.php.
+ * POST: checks the two passwords, then saves the new one and opens login.php.
  */
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/autoLoader.php';
@@ -17,32 +17,27 @@ $t = Translator::setAndGetTranslations();
 
 $token = $_GET['token'] ?? '';
 
-// TODO: password reset back-end. Look up the stored hash of $token and check that
-// it is not expired. Until tokens exist, any non-empty token shows the form.
-$tokenIsValid = $token !== '';
+$pwRepo = new PasswordResetRepository();
+
+$userId = $pwRepo->verifyToken($token);
+$tokenIsValid = isset($userId); // verifyToken() returns the id of the user if a row matches the token.
 
 $errors = [];
-$passwordsMatch = true;
+$passwordsMatch = true; // Inline error hidden by default
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $tokenIsValid) {
     $password = $_POST['password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
 
-    if ($password === '' || $confirmPassword === '') {
-        $errors[] = 'err_register_empty';
-    } else {
-        if ($password !== $confirmPassword) {
-            $errors[] = 'err_password_match';
-            $passwordsMatch = false;
-        }
-        if (strlen($password) < 8) {
-            $errors[] = 'err_password_length';
-        }
+    $errors = InputValidator::getPasswordSetErrors($password, $confirmPassword);
+    if (in_array('err_password_match', $errors)) {
+        $passwordsMatch = false;
     }
 
     if (empty($errors)) {
-        // TODO: password reset back-end. Save password_hash($password, PASSWORD_DEFAULT)
-        // for the user of the token, then delete the token so the link works only once.
+        $pwRepo->updatePassword($password, $userId);
+        $pwRepo->deleteUserTokens($userId);
+        $_SESSION['user_email'] = new UserRepository()->getById($userId)->getEmail(); // Auto-fill login page
         header('Location: login.php');
         exit();
     }

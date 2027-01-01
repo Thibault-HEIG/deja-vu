@@ -112,7 +112,7 @@ class InputValidator {
     public static function getRegisterFormErrors(string $name, string $email, string $password, string $confirmPassword): array {
         $errors = [];
 
-        if (empty($name) || empty($email) || empty($password) || empty($confirmPassword)) {
+        if (empty($name) || empty($email)) {
             $errors[] = 'err_register_empty';
         } else {
             $errors = array_merge($errors, self::getEmailInputError($email));
@@ -120,9 +120,8 @@ class InputValidator {
             if (new UserRepository()->getByEmail($email)) {
                 $errors[] = 'err_email_taken';
             }
-            if ($password !== $confirmPassword) {
-                $errors[] = 'err_password_match';
-            }
+            $errors = array_merge($errors, self::getPasswordSetErrors($password, $confirmPassword));
+
             // Mêmes limites que la base de données (users.name et users.email)
             if (mb_strlen($name) > 100 || mb_strlen($email) > 255) {
                 $errors[] = 'err_input_too_long';
@@ -136,5 +135,19 @@ class InputValidator {
             return ['err_email_invalid'];
         }
         return [];
+    }
+
+    public static function getPasswordSetErrors(string $password, string $confirmPassword): array {
+        $errors = [];
+        if ($password === '' || $confirmPassword === '') {
+            $errors[] = 'err_register_empty';
+        }
+        if ($password !== $confirmPassword) {
+            $errors[] = 'err_password_match';
+        }
+        if (strlen($password) < 8) {
+            $errors[] = 'err_password_length';
+        }
+        return $errors;
     }
 }

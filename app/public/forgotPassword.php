@@ -12,10 +12,10 @@
 require_once __DIR__ . '/../src/renderer.php';
 require_once __DIR__ . '/../src/autoLoader.php';
 
-Auth::startSession();
+Auth::startSession(); // User not logged in.
 
 if (isset($_SESSION['user_id'])) {
-    header('Location: index.php');
+    header('Location: index.php'); // Don't allow logged-in users here.
     exit();
 }
 
@@ -33,8 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($errors)) {
         if ($userRepo->getByEmail($email) !== null) {
             $token = bin2hex(random_bytes(32));
-            $hashedToken = hash('sha256', $token);
-            new PasswordResetRepository($user->getId())->storeHashedToken($hashedToken);
+            new PasswordResetRepository()->storeToken($token, $user->getId());
             new EmailManager($user->getEmail())->send(new ResetPasswordEmail($user, $token));
         }
         $requestSent = true;
